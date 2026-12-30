@@ -17,7 +17,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
   to 2,000 px JPEG on the phone. Gallery: /gallery?view=v2-machine-photos&step=1|2|3 (made-up plate).
 - Seed: plan/machine-photos-seed (ADR 0380, S91 wireframe + approval, route-count 367, new tests). "Add from photos"
   hidden until plate reading is on; plate photos only on Bedrock ap-south-1.
-- Also on main: Daytime shared-parts round 12 (PR 1302): while a wide table hides columns under its pinned Open button, the pinned column casts a soft shadow (table-fit `data-more`, rhythm.css 37). Rounds 1294, 1296, 1298 and 1299 are merged; 1298 is live on all three sites, and 1299 is waiting for the release. Polish only.
+- Also on main: Daytime shared-parts round 13 (PR 1305): when a word column follows, a short first column is as wide as its values (rhythm.css 38). Data checklist Order column: 734 → 97 px. 1299 is live on all three sites, and 1302 is merged and waiting for the release. Polish only. Gallery analytics-breakdown-pages.spec.ts sometimes misses its 5 s chart wait on main, and it did so before these rounds too.
 
 ## Next
 
