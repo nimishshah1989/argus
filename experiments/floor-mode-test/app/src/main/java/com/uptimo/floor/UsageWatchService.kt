@@ -69,7 +69,11 @@ class UsageWatchService : Service() {
 
     private val tick = object : Runnable {
         override fun run() {
-            check()
+            // Never let one unexpected error crash Floor Mode in a loop (that leaves the phone
+            // unprotected). Log it, keep checking.
+            try { check() } catch (e: RuntimeException) {
+                Prefs(this@UsageWatchService).logAtMostEvery("checkerr", 600_000, "Floor Mode error, still running: ${e.javaClass.simpleName} ${e.stackTrace.firstOrNull()?.let { "${it.fileName}:${it.lineNumber}" } ?: ""}")
+            }
             handler.postDelayed(this, POLL_MS)
         }
     }
@@ -284,8 +288,13 @@ class UsageWatchService : Service() {
         // Heartbeat, then send: the newest event in each upload is "now", so Uptimo can spot a wrong clock.
         if (p.linked && now - lastHeartbeat >= p.heartbeatSeconds * 1000L) {
             lastHeartbeat = now
-            if (now - lastConfigAt > 6 * 3_600_000L) { lastConfigAt = now; Link.fetchConfigSoon(this) }
-            Link.heartbeat(this, when (mode) { FloorRules.Mode.ON_BREAK -> "break"; FloorRules.Mode.PHONE_AREA -> "phone_area"; else -> "blocking" })
+            // The link to Uptimo must never stop blocking: any error here is logged and skipped.
+            try {
+                if (now - lastConfigAt > 6 * 3_600_000L) { lastConfigAt = now; Link.fetchConfigSoon(this) }
+                Link.heartbeat(this, when (mode) { FloorRules.Mode.ON_BREAK -> "break"; FloorRules.Mode.PHONE_AREA -> "phone_area"; else -> "blocking" })
+            } catch (e: RuntimeException) {
+                p.logAtMostEvery("linkerr", 3_600_000, "Couldn't report to Uptimo: ${e.javaClass.simpleName}")
+            }
         }
         if (mode != lastMode) {
             // A break that ran out by itself (an ended-by-code break is recorded where it ends).

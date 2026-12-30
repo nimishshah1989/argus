@@ -99,7 +99,9 @@ object Link {
             .put("network", network(c)).put("mode", mode))
     }
 
-    private fun network(c: Context): String {
+    private fun network(c: Context): String = try { networkKind(c) } catch (e: RuntimeException) { "none" }
+
+    private fun networkKind(c: Context): String {
         val cm = c.getSystemService(android.net.ConnectivityManager::class.java) ?: return "none"
         val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return "none"
         return when {
