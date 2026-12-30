@@ -134,6 +134,7 @@ export const plantEn = {
   'plant.registers.empty': 'No service lines yet.',
   'plant.registers.add': 'Add a line',
   'plant.registers.kind': 'Kind',
+  'plant.registers.service': 'Service',
   'plant.registers.kind.amc': 'AMC',
   'plant.registers.kind.warranty': 'Warranty',
   'plant.registers.kind.legal': 'Legal test',

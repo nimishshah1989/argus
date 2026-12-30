@@ -525,7 +525,7 @@ function Bar<R>({
  * On a phone a row reads as a card (Nimish, 30 Dec): its name and buttons on top, each other value under its column's
  * name, so nothing scrolls sideways and no pinned button covers a column (rhythm.css 39). Two columns already fit a
  * phone as rows. A ranking, share or figures table keeps its scrolling rows: its numbers are compared down a column,
- * many rows to a screen. That is a table with a measure (ranked worst first, barred, folded), a share column (a `cut`
+ * many rows to a screen. That is a table with a measure (ranked worst first, barred, folded), a "#" rank first, a share column (a `cut`
  * is given: running share and shaded half-the-total rows), three or more number columns, more than seven columns, or quarter summaries.
  */
 function asCards<R>({
@@ -534,7 +534,11 @@ function asCards<R>({
   phoneRows,
 }: Pick<TableProps<R>, 'columns' | 'cut' | 'phoneRows'>): boolean {
   const numbers = columns.filter((c) => c.numeric).length;
-  const ranks = columns.some((c) => c.meaning || c.summary) || cut !== undefined || phoneRows;
+  const ranks =
+    columns.some((c) => c.meaning || c.summary) ||
+    cut !== undefined ||
+    columns[0]?.label.trim() === '#' ||
+    phoneRows;
   return columns.length >= 3 && columns.length <= 7 && numbers <= 2 && !ranks;
 }
 
