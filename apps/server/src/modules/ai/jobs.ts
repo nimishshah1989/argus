@@ -1,8 +1,8 @@
 import type { PgBoss } from 'pg-boss';
 import type { Pool } from 'pg';
 import { logFailures, type JobRole } from '../../kernel/index.js';
-import { createClaudeProvider } from './claude.js';
-import { aiLookupConfigFromEnv, type AiConfig } from './config.js';
+import { aiLookupConfigFromEnv, aiPlateConfigFromEnv, type AiConfig } from './config.js';
+import { createConverseProvider } from './converse.js';
 import { diagnosisFeature } from './diagnosis.js';
 import { pickProvider, type AiProvider } from './provider.js';
 import { ensureAiQueue } from './queue.js';
@@ -25,16 +25,20 @@ export interface AiJobDeps {
   features?: AiFeatures;
   now?: () => Date;
   log?: (line: AiLogLine) => void;
-  /** The online lookup (ADR 0380). Default: Anthropic's API when `ANTHROPIC_API_KEY` is set, else none. */
+  /** The online lookup (ADR 0383). Default: Nova with Web Grounding on the Bedrock key, else none. */
   lookup?: { config: AiConfig; provider: AiProvider | null } | null;
+  /** The plate reader (ADR 0383). Default: a vision model on the Bedrock key in Mumbai, else none. */
+  plate?: { config: AiConfig; provider: AiProvider | null } | null;
 }
 
-/** The lookup's settings and provider from the environment; none without a key (never the fake: it would invent). */
-function lookupFromEnv(): { config: AiConfig; provider: AiProvider } | null {
-  const config = aiLookupConfigFromEnv(process.env);
+type Own = { config: AiConfig; provider: AiProvider };
+
+/** A Converse model's settings and provider; none without a Bedrock key (never the fake: it would invent). */
+function converseOf(config: AiConfig | null): Own | null {
   if (!config?.apiKey) return null;
-  const provider = createClaudeProvider({
+  const provider = createConverseProvider({
     apiKey: config.apiKey,
+    region: config.bedrockRegion ?? 'ap-south-1',
     model: config.model,
     maxOutputTokens: config.maxOutputTokens,
     timeoutMs: config.timeoutMs,
@@ -42,9 +46,12 @@ function lookupFromEnv(): { config: AiConfig; provider: AiProvider } | null {
   return { config, provider };
 }
 
-function lookupOf(deps: AiJobDeps) {
-  const lookup = deps.lookup === undefined ? lookupFromEnv() : deps.lookup;
-  return lookup ? { lookup } : {};
+function ownOf(deps: AiJobDeps) {
+  const lookup =
+    deps.lookup === undefined ? converseOf(aiLookupConfigFromEnv(process.env)) : deps.lookup;
+  const plate =
+    deps.plate === undefined ? converseOf(aiPlateConfigFromEnv(process.env)) : deps.plate;
+  return { ...(lookup ? { lookup } : {}), ...(plate ? { plate } : {}) };
 }
 
 /**
@@ -63,7 +70,7 @@ export async function startAiJobs(boss: PgBoss, deps: AiJobDeps, role: JobRole):
     features,
     now: deps.now ?? (() => new Date()),
     log: deps.log ?? ((line: AiLogLine) => console.log(JSON.stringify(line))),
-    ...lookupOf(deps),
+    ...ownOf(deps),
   };
   await boss.work(
     AI_SUGGEST_QUEUE,
