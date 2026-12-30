@@ -69,3 +69,9 @@ Nothing is MISSING or DROPPED. The wireframe's own coverage panel agrees: "Nothi
 | --------------------------- | ------------------------------------ | ---- | --------------------------------------------------------------------------------------- |
 | Worst month pill, bar hours | design sweep checklist (polish only) | same | the pill names the report year's own worst month; hours print with one decimal, grouped |
 | Machines-added legend       | design sweep checklist (polish only) | same | reads "Fewer added / More added"; hidden when no machine was added                      |
+
+## Polish only (30 Dec 2026, analytics sweep round 12)
+
+| Item                       | Source                               | v2   | Where in v2                                                                            |
+| -------------------------- | ------------------------------------ | ---- | -------------------------------------------------------------------------------------- |
+| Costliest machines' shares | design sweep checklist (polish only) | same | each bar's share and the tail's running share print with one decimal ("14.0%", "6.9%") |
