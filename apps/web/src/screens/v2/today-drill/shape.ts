@@ -6,6 +6,7 @@ import type { FigureData } from '../../../ui/v2/figure-tile.js';
 import type { PrintedCell, PrintedTable } from '../../../ui/v2/domain/printed-table.js';
 import { machineChip } from '../printed-page/printed.js';
 import { bareCell } from '../cell-name.js';
+import { plantDay } from '../../../ui/v2/format.js';
 
 /** One drill-down as the page draws it: what it is, how it is counted, its figures, charts, tables and one Excel. */
 export interface DrillPage {
@@ -66,7 +67,12 @@ export const dmy = (iso: string): string => {
   return y && m && d ? `${d}-${m}-${y}` : iso;
 };
 
-export const dateCell = (iso: string): PrintedCell => ({ text: dmy(iso), sort: iso, chips: [] });
+/** A plant date as every table prints it ("24-Mar-2026"); it still sorts by the ISO day. */
+export const dateCell = (iso: string): PrintedCell => ({
+  text: plantDay(iso),
+  sort: iso,
+  chips: [],
+});
 
 /** A table from header labels (numeric where the column holds numbers) and its rows. */
 export function table(
@@ -96,3 +102,4 @@ export const kpi = (id: string, label: string, value: string, sub: string): Figu
 export function sheetOf(title: string, header: string[], rows: (string | number)[][]): Sheet {
   return { name: 'Data', rows: [[title], [], header, ...rows] };
 }
+export { plantDay };

@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { apiError, floorExportQuerySchema } from '@uptimo/shared';
 import { workbookBytes, type Sheet } from '@uptimo/shared/xlsx';
 import {
+  floorDetailText,
   plantTime,
   shiftSummary,
   type LogLine,
@@ -60,12 +61,6 @@ function localText(at: Date | null, tz: string, withDay = false): string {
   }).format(at);
   return text.replace(',', '');
 }
-
-const detailText = (data: Record<string, unknown>) =>
-  Object.entries(data)
-    .filter(([k]) => k !== 'byPersonId')
-    .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' ') : String(v)}`)
-    .join(', ');
 
 function daysOf(from: string, to: string): string[] {
   const out: string[] = [];
@@ -141,7 +136,7 @@ function logSheet(g: Gathered): { rows: Row[]; notes: Map<string, number> } {
       who(l.personId),
       cell.get(l.personId) ?? '',
       WORDS[l.type] ?? l.type,
-      detailText(l.data),
+      floorDetailText(l.data, (at) => localText(at, g.tz)),
       l.delayed ? 'yes' : '',
       who(l.authorPersonId),
       l.note ?? '',

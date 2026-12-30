@@ -25,6 +25,7 @@ describe('the company screen is built from its field config', () => {
       'features:general',
       'features:pause',
       'features:floorLive',
+      'features:plateReading',
     ]);
   });
 
@@ -43,6 +44,10 @@ describe('company values and the save', () => {
     expect(values['company.timeZone']).toBe('Asia/Kolkata');
     expect(values['features:general']).toBe('true');
     expect(values['features:floorLive']).toBe('false');
+    // ADR 0382: reading plate photos with AI is on unless the company turned it off.
+    expect(values['features:plateReading']).toBe('true');
+    const off = companyValues([{ key: 'features', value: { plateReading: false } }]);
+    expect(off['features:plateReading']).toBe('false');
   });
 
   it('saves one key per changed detail, and the whole feature record once', () => {
@@ -58,7 +63,10 @@ describe('company values and the save', () => {
 
     const live = companyChanges(original, { ...original, 'features:floorLive': 'true' }, features);
     expect(live).toEqual([
-      { key: 'features', value: { general: true, pause: true, floorLive: true } },
+      {
+        key: 'features',
+        value: { general: true, pause: true, floorLive: true, plateReading: true },
+      },
     ]);
   });
 
@@ -80,6 +88,7 @@ describe('company values and the save', () => {
           general: false,
           pause: false,
           floorLive: true,
+          plateReading: true,
         },
       },
     ]);

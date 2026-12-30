@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { floorNow, shiftSummary, type LogLine } from '../src/floor/index.js';
+import { floorDetailText, floorNow, shiftSummary, type LogLine } from '../src/floor/index.js';
 
 const t = (hhmm: string) => new Date(`2026-12-29T${hhmm}:00Z`);
 const line = (type: string, at: string, data: Record<string, unknown> = {}): LogLine => ({
@@ -52,6 +52,10 @@ describe('floorNow', () => {
       since: t('11:42'),
       detail: { battery: 64 },
     });
+    // A plant that sets a short quiet rule (5 min) sees it after 5 min, not after the 10-min "reports late" mark.
+    expect(
+      floorNow({ ...base, quietMinutes: 5, now: t('11:49'), phone: phone('11:42'), lines }).status,
+    ).toBe('quiet');
   });
 
   it('a flat or announced switch-off is "switched off", never "stopped reporting"', () => {
@@ -103,6 +107,40 @@ describe('floorNow', () => {
         ],
       }).status,
     ).toBe('on_floor');
+    // An app that keeps crashing protects nothing: its failed check is a live problem until a check passes.
+    const crashing = [
+      ...started,
+      line('phone_check', '10:05', { passed: false, failed: ['crash_loop'] }),
+    ];
+    expect(
+      floorNow({ ...base, now: t('10:30'), phone: phone('10:29'), lines: crashing }),
+    ).toMatchObject({
+      status: 'protection_off',
+      since: t('10:05'),
+      detail: { protection: ['crash_loop'] },
+    });
+    expect(
+      floorNow({
+        ...base,
+        now: t('10:30'),
+        phone: phone('10:29'),
+        lines: [...crashing, line('phone_check', '10:12', { passed: true })],
+      }).status,
+    ).toBe('on_floor');
+    // The full check runs only at shift start, so 10 minutes of normal reports with no new crash also clear it.
+    const recovered = (beat: string) =>
+      floorNow({
+        ...base,
+        now: t('10:30'),
+        phone: phone('10:29'),
+        lines: [
+          ...crashing,
+          line('app_was_off', '10:06', { reason: 'crash', seconds: 20 }),
+          line('heartbeat', beat, { battery: 80 }),
+        ],
+      }).status;
+    expect(recovered('10:12')).toBe('protection_off');
+    expect(recovered('10:16')).toBe('on_floor');
     expect(
       floorNow({
         ...base,
@@ -194,5 +232,26 @@ describe('plant time', () => {
     const picked = pickShift([a, c], new Date('2026-12-29T05:00:00Z'));
     expect(picked.current?.code).toBe('A');
     expect(picked.next?.code).toBe('C');
+  });
+});
+
+describe('log details in words', () => {
+  const clock = (at: Date) => at.toISOString().slice(11, 16);
+  it('reads like a sentence, with plant times and no field names', () => {
+    expect(floorDetailText({ reason: 'crash', seconds: 49 }, clock)).toBe(
+      'why: app crashed, for: 49 s',
+    );
+    expect(floorDetailText({ reason: 'user_requested', seconds: 509 }, clock)).toBe(
+      'why: stopped from phone settings, for: 8 min 29 s',
+    );
+    expect(
+      floorDetailText(
+        { told: 2, since: '2026-12-30T04:39:34.000Z', status: 'left_without_code' },
+        clock,
+      ),
+    ).toBe('people told: 2, since: 04:39, problem: left without the exit code');
+    expect(floorDetailText({ byPersonId: 'x', installs: 1, kind: 'picture' }, clock)).toBe(
+      'what: picture',
+    );
   });
 });

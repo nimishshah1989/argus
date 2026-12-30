@@ -5,6 +5,7 @@ import type { PrintedCell } from '../../../ui/v2/domain/printed-table.js';
 import {
   dateCell,
   dmy,
+  plantDay,
   kpi,
   machineCell,
   num,
@@ -216,8 +217,8 @@ export function timePage(reply: ResponseRepairReply, kind: TimeKind, t: TFunctio
     desc: t(`todayDrill.time.desc.${kind}`),
     note: t('todayDrill.time.note', {
       scope: reply.segments.join(', '),
-      from: dmy(reply.from),
-      to: dmy(reply.to),
+      from: plantDay(reply.from),
+      to: plantDay(reply.to),
       n: grouped(reply.tickets),
     }),
     kpis: kpis(reply, kind, t),

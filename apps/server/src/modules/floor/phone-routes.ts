@@ -279,6 +279,7 @@ function phoneFacts(lines: NewLine[], now: Date) {
     android: check.android as string | undefined,
     model: check.model as string | undefined,
     screens: check.screens as number | undefined,
+    appVersion: (check.appVersion ?? beat.appVersion) as string | undefined,
   };
 }
 

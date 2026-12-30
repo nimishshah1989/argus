@@ -14,7 +14,8 @@ export const machinePhotosEn = {
   'machinePhotos.machinePhoto': 'Machine photo',
   'machinePhotos.machinePhotoNote': 'Kept in {{product}} only. Never sent anywhere.',
   'machinePhotos.plate': 'Details plate',
-  'machinePhotos.plateNote': 'Fill the photo with the plate. Wipe off oil first.',
+  'machinePhotos.plateNote':
+    'Fill the photo with the plate. Wipe off oil first. AI in India reads this photo; you check every value.',
   'machinePhotos.take': 'Take photo',
   'machinePhotos.retake': 'Take again',
   'machinePhotos.enlarge': 'Tap to see it full size',

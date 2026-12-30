@@ -28,7 +28,7 @@ import {
 } from '../../../kernel/index.js';
 import { machinePhoto } from '../../files/index.js';
 import { requireAuth } from '../../identity/index.js';
-import { actorOf, forbidden, machineMakeModel } from '../../plant/index.js';
+import { actorOf, forbidden, machineMakeModel, setting } from '../../plant/index.js';
 import { aiConfigFromEnv, aiLookupConfigFromEnv, type AiConfig } from '../config.js';
 import { gateRealCalls } from '../gates.js';
 import { ensureAiQueue } from '../queue.js';
@@ -49,11 +49,23 @@ const PLATE_OFF = 'Reading plates is off';
 const PLATE_WHY: Record<string, string> = {
   no_key: `${PLATE_OFF}: this server has no AI key.`,
   not_india: `${PLATE_OFF}: plate photos are read only by Claude on Amazon Bedrock in Mumbai, not set up here.`,
-  no_residency: `${PLATE_OFF}: the AI data-protection record is not filed yet.`,
   no_consent: `${PLATE_OFF}: this company has not recorded its consent for AI.`,
+  switched_off: `${PLATE_OFF}: this company has it switched off in Settings > Company.`,
   cap_reached: `${PLATE_OFF}: this company has no monthly AI limit set.`,
 };
 const LOOKUP_OFF = 'Looking models up online is off: this server has no key for it.';
+const LOOKUP_SWITCHED_OFF =
+  'Looking models up online is off: this company has it switched off in Settings > Company.';
+
+/** ADR 0382: a company admin may turn AI reading off (Settings > Company); it is on unless set to false. */
+async function switchedOff(tx: Db, tenantId: string): Promise<boolean> {
+  const features = await setting(tx, tenantId, 'features');
+  return (
+    typeof features === 'object' &&
+    features !== null &&
+    (features as Record<string, unknown>).plateReading === false
+  );
+}
 
 /**
  * Whether a plate photo can be read for this company now (ADR 0380): a real key (the test provider reads nothing, and
@@ -68,7 +80,8 @@ export async function plateReading(tx: Db, tenantId: string, ai: AiConfig): Prom
   const india =
     ai.provider === 'bedrock' && ai.bedrockRegion === 'ap-south-1' && ai.model.startsWith('in.');
   if (!india) return off('not_india');
-  if (ai.production && ai.residencyRecord === null) return off('no_residency');
+  // ADR 0382 is the residency record for plate reading: production needs no AI_RESIDENCY_RECORD for it.
+  if (await switchedOff(tx, tenantId)) return off('switched_off');
   const gate = await gateRealCalls(tx, tenantId, ai, 'machine_plate');
   return gate ? off(gate) : { available: true, reason: null };
 }
@@ -78,6 +91,16 @@ export const modelLookupSwitch = (env: NodeJS.ProcessEnv = process.env): Switch 
   aiLookupConfigFromEnv(env)
     ? { available: true, reason: null }
     : { available: false, reason: LOOKUP_OFF };
+
+/** The lookup for this company: its key, and not switched off by the company (ADR 0382). */
+export async function lookupReading(
+  tx: Db,
+  tenantId: string,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<Switch> {
+  if (await switchedOff(tx, tenantId)) return { available: false, reason: LOOKUP_SWITCHED_OFF };
+  return modelLookupSwitch(env);
+}
 
 /** A reading that has not answered after this long will not: its tries and their waits are long over. */
 const GIVE_UP_MS = 10 * 60_000;
@@ -236,7 +259,9 @@ async function askLookup(
   const { id } = request.params as { id: string };
   if (!idOrNotFound(reply, id, 'machine')) return;
   const boss = deps.config.jobBoss;
-  const lookup = modelLookupSwitch();
+  const lookup = await withTenant(deps.config.pool, ctx.tenantId, (tx) =>
+    lookupReading(tx, ctx.tenantId),
+  );
   if (!lookup.available || !boss) return conflict(reply, lookup.reason ?? LOOKUP_OFF);
   const sent = await withTenant(deps.config.pool, ctx.tenantId, async (tx) => {
     const made = await machineMakeModel(tx, ctx.tenantId, id);
@@ -298,10 +323,11 @@ export function registerMachinePhotoRoutes(app: FastifyInstance, config: AppConf
   app.get(
     '/api/v1/machine-photos/reading',
     run(async (_deps, ctx, _request, reply) => {
-      const plate = await withTenant(config.pool, ctx.tenantId, (tx) =>
-        plateReading(tx, ctx.tenantId, deps.ai),
-      );
-      return reply.send({ plate, lookup: modelLookupSwitch() } satisfies PhotoReadingReply);
+      const [plate, lookup] = await withTenant(config.pool, ctx.tenantId, async (tx) => [
+        await plateReading(tx, ctx.tenantId, deps.ai),
+        await lookupReading(tx, ctx.tenantId),
+      ]);
+      return reply.send({ plate, lookup } satisfies PhotoReadingReply);
     }),
   );
   app.post(

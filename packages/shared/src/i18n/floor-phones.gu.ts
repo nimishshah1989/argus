@@ -29,6 +29,7 @@ export const floorPhonesGu = gujarati(floorPhonesEn, {
   'fphone.look.left': '{{time}} એ એક્ઝિટ કોડ વગર શિફ્ટ પૂરી કરી',
   'fphone.look.left.why': 'ફોન {{time}} થી અનલૉક છે. શિફ્ટ {{end}} એ પૂરી થાય છે.',
   'fphone.look.off': '{{time}} થી સુરક્ષા બંધ: {{what}} બંધ કરાયું',
+  'fphone.look.crash': '{{time}} થી ફ્લોર મોડ વારંવાર બંધ થાય છે: 5 મિનિટમાં 3 વાર ક્રૅશ થયો',
   'fphone.look.off.why': 'આ ફરી ચાલુ ન થાય ત્યાં સુધી આ ફોન પર કંઈ બ્લૉક થતું નથી.',
   'fphone.look.notStarted': 'શિફ્ટ {{start}} એ શરૂ થઈ; ફોન પર ફ્લોર મોડ શરૂ થયો નથી',
   'fphone.look.notStarted.why': 'છેલ્લે {{when}} એ સંભળાયો.',

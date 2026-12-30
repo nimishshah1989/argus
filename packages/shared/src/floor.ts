@@ -52,6 +52,8 @@ export const FLOOR_MODES = ['blocking', 'break', 'phone_area', 'off_shift'] as c
 export const FLOOR_NETWORKS = ['wifi', 'mobile', 'none'] as const;
 
 const howStart = z.enum(['tap', 'entry_code', 'roster']);
+/** The Floor app's own version, sent again after an update so HR's version column stays true. */
+const appVersion = z.string().min(1).max(40);
 const pct = z.number().int().min(0).max(100);
 
 /** `data` per phone event: unknown keys are dropped, never stored. */
@@ -61,6 +63,7 @@ export const FLOOR_EVENT_DATA: Record<FloorPhoneEvent, z.ZodType<Record<string, 
     charging: z.boolean().optional(),
     network: z.enum(FLOOR_NETWORKS).optional(),
     mode: z.enum(FLOOR_MODES).optional(),
+    appVersion: appVersion.optional(),
   }),
   shift_started: z.object({ how: howStart.optional() }),
   phone_check: z.object({
@@ -72,6 +75,7 @@ export const FLOOR_EVENT_DATA: Record<FloorPhoneEvent, z.ZodType<Record<string, 
     android: z.string().max(20).optional(),
     model: z.string().max(80).optional(),
     screens: z.number().int().min(1).max(4).optional(),
+    appVersion: appVersion.optional(),
   }),
   break_started: z.object({ minutes: z.number().int().min(1).max(120).optional() }),
   break_ended: z.object({ how: z.enum(['tap', 'entry_code', 'timeout']).optional() }),
