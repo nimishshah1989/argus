@@ -33,3 +33,10 @@ transcribed with Sarvam (transcript in the project files, `bhaven-video-30dec/tr
 - Figures do not change. The 29 old rows stay in the production log's figures (Today, A1–A4) as before. Whether the
   old tool left them out of its CNC figures is being checked, and any figure change goes to Bhaven first.
 - The page name is the shell header's `h1`. A page left before its header was drawn is called "Back".
+
+## Amendment, 30 Dec (link check)
+
+The kit drawer's Back follows the same rule. A drawer that came with its page from a link on another page, before
+anything was pressed on it (a ticket opened from PM dates beside the Desk list, Action Center's "Open Team Focus",
+Settings' "Add machine"), goes back to that page and is named for it, instead of closing onto the screen under it. A
+drawer opened on its own screen, or an item beside its own list (`/desk` and `/desk/<ticket>`), still just closes.

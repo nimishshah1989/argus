@@ -2,7 +2,8 @@ import type { AnalyticsProfile } from '@uptimo/shared';
 import { observedDays, type Period } from './availability.js';
 import { metadataNumber, roundValue } from './format.js';
 import { machineAge } from './machine-facts.js';
-import { countedLog, effectiveHours, isPm, type SourcedReport } from './rows.js';
+import { isProduction } from './machine-facts.js';
+import { breakdownLog, countedLog, effectiveHours, isPm, type SourcedReport } from './rows.js';
 import type { Computer, EngineData, FigureValue, MachineRow } from './types.js';
 
 /**
@@ -293,17 +294,24 @@ function uptimeOf(
   return roundValue(Math.max(0, 1 - record.breakdowns.hours / available) * 100, 2);
 }
 
-/** One record per machine, keyed by machine id, drilling to every machine's page. */
+/**
+ * One record per machine, keyed by machine id, drilling to every machine's page. A production machine's page reads the
+ * counted log; any other machine's page (a band saw, a stabiliser, the Robot) reads every breakdown on it, history and
+ * app alike, so a breakdown the CNC figures leave out still shows on its own machine (ADR 0397).
+ */
 export const machinePage: Computer = ({ data, asOf, profile }) => {
-  const history = countedLog(data);
+  const counted = countedLog(data);
+  const every = breakdownLog(data);
   const annual = annualHours(profile);
   const byMachine: Record<string, MachineRecord> = {};
-  const window = uptimeWindow(data, history, asOf);
+  const window = uptimeWindow(data, counted, asOf);
   const perDay = annual / 365;
   const uptime: MachineUptime = { ...window, byCode: {} };
   for (const machine of data.machines) {
     byMachine[machine.id] = recordOf(machine, {
-      rows: history.filter((row) => row.report.machineId === machine.id),
+      rows: (isProduction(machine) ? counted : every).filter(
+        (row) => row.report.machineId === machine.id,
+      ),
       annual,
       period: data.period,
       efficiencyPct: profile.efficiencyFactor,

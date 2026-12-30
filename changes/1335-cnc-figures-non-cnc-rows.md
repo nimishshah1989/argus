@@ -1,0 +1,1 @@
+The CNC figures (Today's breakdown count, complaints per day, the data checklist, machines that hurt most) no longer count old breakdown rows on band saws, compressors, stabilisers and other non-CNC machines, as in Bhavin's tool. Those machines' own pages still show their history.

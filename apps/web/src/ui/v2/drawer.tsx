@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './icons.js';
 import { reducedMotion } from './motion.js';
+import { useWayBack } from './drawer-way-back.js';
 import './back.css';
 
 /**
@@ -29,6 +30,8 @@ export function Drawer({ drawer }: { drawer: DrawerSpec | null }) {
   const open = drawer?.label;
   const onClose = useRef(drawer?.onClose);
   onClose.current = drawer?.onClose;
+  // A drawer that came with the page from another page goes back there, by its name (link check, 30 Dec).
+  const way = useWayBack(drawer !== null);
   useEffect(() => {
     if (open === undefined) return;
     back.current ??= document.activeElement as HTMLElement | null;
@@ -53,10 +56,10 @@ export function Drawer({ drawer }: { drawer: DrawerSpec | null }) {
                 ref={close}
                 type="button"
                 className="v2-btn v2-btn-ghost v2-btn-small"
-                onClick={drawer.onClose}
+                onClick={way.go ?? drawer.onClose}
               >
                 <Icon name="chevronRight" size={16} />
-                {t('common.back')}
+                {way.name ?? t('common.back')}
               </button>
             </div>
             {drawer.content}

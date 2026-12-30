@@ -5,7 +5,7 @@ import { ENGINE_DATA } from './answer-key/fixture.js';
 
 type Log = {
   pages: { tables: { rows: string[][]; rowTicketIds: string[] }[] }[];
-  extra: { rows: { group?: string }[] };
+  extra: { rows: { group?: string }[]; other?: { rows: string[][]; group: string[] } };
 };
 
 const run = (data: typeof ENGINE_DATA): Log => {
@@ -18,8 +18,9 @@ const run = (data: typeof ENGINE_DATA): Log => {
 };
 
 /**
- * Bhaven's video, 30 Dec: the old log kept a band saw and stabilisers beside the CNC machines. Every history row stays
- * in the production log; a row on a machine outside CNC carries that machine's type, so the screen can show it apart.
+ * Bhaven's video, 30 Dec: the old log kept a band saw and stabilisers beside the CNC machines. A history row on a
+ * machine outside CNC leaves the production log for the other machines' log, under that machine's type (ADR 0397);
+ * nothing is lost between the two.
  */
 describe('the Breakdown log names the type of a non-CNC machine in its rows', () => {
   it('sends no type for a CNC machine', () => {
@@ -27,7 +28,7 @@ describe('the Breakdown log names the type of a non-CNC machine in its rows', ()
     expect(extra.rows.every((row) => row.group === undefined)).toBe(true);
   });
 
-  it("sends a history row's machine type when its machine is not CNC, and keeps the row in the log", () => {
+  it('moves a history row on a machine outside CNC to the other log under its type, losing none', () => {
     const before = run(ENGINE_DATA);
     const at = 0;
     const reportOf = (log: Log) => log.pages[0]!.tables[0]!.rowTicketIds[at];
@@ -40,9 +41,13 @@ describe('the Breakdown log names the type of a non-CNC machine in its rows', ()
       ),
     };
     const after = run(data);
-    expect(after.pages[0]!.tables[0]!.rows).toHaveLength(before.pages[0]!.tables[0]!.rows.length);
-    const marked = after.extra.rows.filter((row) => row.group === 'Conventional');
-    expect(marked.length).toBeGreaterThan(0);
-    expect(after.extra.rows.filter((row) => row.group !== undefined)).toEqual(marked);
+    const conventional = (log: Log) =>
+      (log.extra.other?.group ?? []).filter((group) => group === 'Conventional').length;
+    const moved = conventional(after) - conventional(before);
+    expect(moved).toBeGreaterThan(0);
+    expect(after.pages[0]!.tables[0]!.rows.length + moved).toBe(
+      before.pages[0]!.tables[0]!.rows.length,
+    );
+    expect(after.pages[0]!.tables[0]!.rowTicketIds).not.toContain(id);
   });
 });

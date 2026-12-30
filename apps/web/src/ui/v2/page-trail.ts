@@ -85,3 +85,38 @@ export function wayBack(
   const pathname = stop.path.split(/[?#]/)[0] ?? '';
   return { kind: 'history', to: stop.path, label: names[pathname] ?? (stop.name || fallback) };
 }
+
+/**
+ * Whether the reader has pressed or typed anything on this history entry yet. PlaceKeeper clears it on every new entry
+ * and sets it on the first press or key, so a drawer that opens before any input came with the page from a link (the
+ * Action Center's "Open Team Focus", Settings' "Add machine"), not from something pressed on the page under it.
+ */
+let pressed = false;
+export const notePress = (): void => {
+  pressed = true;
+};
+export const newEntry = (): void => {
+  pressed = false;
+};
+export const pressedOnEntry = (): boolean => pressed;
+
+/** A page's place without its drawer: its path and the screen it shows (`?screen=` on the analytics pages). */
+const placeOf = (path: string): string => {
+  const [pathname = '', query = ''] = path.split('#')[0]!.split('?');
+  const screen = new URLSearchParams(query).get('screen');
+  return screen ? `${pathname}?screen=${screen}` : pathname;
+};
+
+/**
+ * The page a drawer at history place `idx` (showing `here`) was opened from, when it is another page: Back then goes
+ * there rather than to the screen under the drawer (link check, 30 Dec). Undefined when the page behind is this same
+ * screen or the list the drawer's item belongs to, or nothing of the app is behind it.
+ */
+export function cameFrom(idx: number, here: string): TrailStop | undefined {
+  if (idx <= 0) return undefined;
+  const stop = stopAt(idx - 1);
+  if (!stop) return undefined;
+  const [left, now] = [placeOf(stop.path), placeOf(here)];
+  // The same screen, or a list and its own item beside it (`/desk` and `/desk/<ticket>`): the drawer closes onto it.
+  return left === now || now.startsWith(`${left}/`) ? undefined : stop;
+}

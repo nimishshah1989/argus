@@ -1,7 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 import { entryKey, forgetFrom, readPlace, writePlace } from './kept-place.js';
-import { forgetTrail, historyIdx, recordStop, shownPageName } from './page-trail.js';
+import {
+  forgetTrail,
+  historyIdx,
+  newEntry,
+  notePress,
+  recordStop,
+  shownPageName,
+} from './page-trail.js';
 
 const PAGE = 'page-y';
 /** How long a returning page may take to grow tall enough for its old scroll position (its data is loading). */
@@ -61,6 +68,7 @@ export function PlaceKeeper() {
       forgetTrail();
     }
     seen.current = key;
+    newEntry();
     if (how === 'PUSH') {
       // The page being left is still the one on screen: its address and header name go with the place behind.
       if (left.current !== '')
@@ -71,6 +79,13 @@ export function PlaceKeeper() {
   }
   useEffect(() => {
     window.history.scrollRestoration = 'manual';
+    // A press or a key on this entry: a drawer opening after it was asked for on this page (page-trail `cameFrom`).
+    window.addEventListener('pointerdown', notePress, true);
+    window.addEventListener('keydown', notePress, true);
+    return () => {
+      window.removeEventListener('pointerdown', notePress, true);
+      window.removeEventListener('keydown', notePress, true);
+    };
   }, []);
   useEffect(() => {
     if (how !== 'POP') return;
