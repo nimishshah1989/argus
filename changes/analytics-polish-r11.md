@@ -1,0 +1,1 @@
+- Gallery: the breakdown pages' axe and phone checks wait for their first chart to be drawn and then ready, so they no longer fail at random under CI load.
