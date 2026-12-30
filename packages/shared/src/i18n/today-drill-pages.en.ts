@@ -54,7 +54,7 @@ export const todayDrillPagesEn = {
   'todayDrill.permachine.desc':
     'Every CNC machine ranked by total downtime hours. A machine opens its page.',
   'todayDrill.permachine.note':
-    'average BD hours per machine = total downtime {{total}} hrs ÷ {{n}} CNC machines = {{avg}} hrs. “vs average” = the machine’s hours ÷ that average. The median is the middle machine when all are sorted by hours, so a few bad machines do not pull it up.',
+    'average BD hours per machine = total downtime on every machine {{total}} hrs ÷ {{n}} CNC machines = {{avg}} hrs, as the old dashboard counted it. The table lists only the CNC machines; their own downtime is {{cnc}} hrs. “vs average” = the machine’s hours ÷ that average. The median is the middle machine when all are sorted by hours, so a few bad machines do not pull it up.',
   'todayDrill.permachine.kpiAvg': 'Average per machine',
   'todayDrill.permachine.kpiAvgSub': '{{n}} CNC machines',
   'todayDrill.permachine.kpiMedian': 'Median machine',
