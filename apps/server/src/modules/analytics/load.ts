@@ -63,10 +63,17 @@ const numberOrNull = (value: unknown): number | null => {
 const leftOutByPlant = (row: Row): boolean =>
   (row.metadata as Record<string, unknown> | null)?.excludedFromProduction === true;
 
-const machine = (row: Row): MachineRow => ({
+/**
+ * The plant files its Robot in a segment of its own; Bhavin's tool keeps it on the CNC master with category Robot, and
+ * the engine's registers, tiles and checks are written for that (ADR 0397 point 4).
+ */
+const engineSegment = (segment: string | null): string | null => (segment === 'Robot' ? 'CNC' : segment);
+
+/** A machine row as the engine reads it. */
+export const engineMachine = (row: Row): MachineRow => ({
   id: row.id as string,
   code: row.code as string,
-  segment: text(row.segment),
+  segment: engineSegment(text(row.segment)),
   category: text(row.category),
   cell: text(row.cell),
   location: text(row.location),
@@ -332,7 +339,7 @@ export async function loadEngineData(tx: Db, tenantId: string, redact = true): P
   const plantLists = listsOf(lists);
   return {
     timeZone,
-    machines: machines.map(machine),
+    machines: machines.map(engineMachine),
     moves: moves.map(move),
     tickets: tickets.filter((row) => row.parent_id === null).map(ticket),
     tasks: tickets.filter((row) => row.parent_id !== null).map(task),
@@ -386,7 +393,7 @@ export async function loadDrillData(
 ): Promise<DrillData> {
   const none: DrillData = { machines: [], moves: [], tickets: [], tasks: [] };
   if (type === 'machine')
-    return { ...none, machines: (await machinesForEngine(tx, ids)).map(machine) };
+    return { ...none, machines: (await machinesForEngine(tx, ids)).map(engineMachine) };
   if (type === 'move') return { ...none, moves: (await movesForEngine(tx, ids)).map(move) };
   const rows = await ticketsForEngine(tx, ids);
   return {
