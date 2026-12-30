@@ -71,7 +71,7 @@ test('settings is not part of the desk, and its menu still leads to it', async (
   await signIn(page, 'admin');
   await page.goto(wide ? '/settings/machines' : '/settings');
   const settings = page.getByRole('navigation', { name: 'Settings' });
-  await expect(settings.getByRole('heading', { name: 'Name, logo and time zone', exact: true })).toBeVisible();
+  await expect(settings.getByRole('heading', { name: 'Company', exact: true })).toBeVisible();
   await expect(settings.getByRole('link', { name: 'Open', exact: true })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Back to desk', exact: true })).toHaveCount(0);
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
