@@ -40,3 +40,9 @@ The kit drawer's Back follows the same rule. A drawer that came with its page fr
 anything was pressed on it (a ticket opened from PM dates beside the Desk list, Action Center's "Open Team Focus",
 Settings' "Add machine"), goes back to that page and is named for it, instead of closing onto the screen under it. A
 drawer opened on its own screen, or an item beside its own list (`/desk` and `/desk/<ticket>`), still just closes.
+
+## Amendment, 30 Dec (machine page)
+
+A reference in a kit table cell (a ticket ref in a machine's breakdown history) is a router link inside the app, not a
+plain link. A plain link reloaded the app, so nothing was behind the ticket and its Back said "Open tickets" and went to
+the Desk. Now the machine's page is behind it, and Back returns there by name.
