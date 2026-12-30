@@ -51,7 +51,8 @@ function bounceItems(source: FirstFix, input: InsightInput): InboxItem[] {
         rupeesYear: rupeesYear(b.repeatDowntimeHours, input),
       },
       action: {
-        label: 'Open both tickets',
+        // It opens one ticket (the repeat; the first fix only when the repeat has none): the words say which.
+        label: b.repeatTicketId ? 'Open the repeat ticket' : 'Open the first ticket',
         destination: ticketPath(b.repeatTicketId ?? b.firstTicketId ?? ''),
       },
       owner: null,

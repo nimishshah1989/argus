@@ -4,7 +4,7 @@ import { signIn } from './fixtures.js';
 /**
  * 45f: the Guide. A head opens `/analytics/guide`, reads the key's contents, finds entry 14 "Reports (Monthly and
  * Annual)" and follows its first figure link to the Reports group, then comes back and follows the Dashboard
- * entry's first figure link to Today. The journey proves the headings and the links the screen builds from
+ * entry's first figure link to the Machines register. The journey proves the headings and the links the screen builds from
  * `guide-entries.ts`; the entry rules themselves are pinned by `guide-entries.test.ts`, not by copied prose.
  */
 test('a head opens the Guide, reads the Reports entry and follows its figure links', async ({
@@ -33,10 +33,11 @@ test('a head opens the Guide, reads the Reports entry and follows its figure lin
 
   await page.goBack();
   const dashboard = page.locator('#guide-dashboard');
+  // Its first figure, the machine count, moved off Today to the Machines register (ADR 0078; link check 30 Dec).
   const firstTile = dashboard.getByRole('link').first();
-  await expect(firstTile).toHaveAttribute('href', /^\/analytics\/today\?screen=dashboard$/);
+  await expect(firstTile).toHaveAttribute('href', /^\/analytics\/machines\?screen=registers$/);
   await firstTile.click();
-  await expect(page).toHaveURL(/\/analytics\/today\?screen=dashboard$/);
+  await expect(page).toHaveURL(/\/analytics\/machines\?screen=registers$/);
 
   await page.goto('/analytics/guide');
   // 50c built the PM calendar and ticket 814 built OEM, so both entries now explain their screen.

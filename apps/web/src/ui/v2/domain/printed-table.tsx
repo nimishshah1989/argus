@@ -108,6 +108,12 @@ function openFirstChip(row: Row, open: (ref: EntityRef) => void): void {
   if (first) open(first);
 }
 
+/** What a row's Open reads out: the thing it opens (its first chip), else its first cell; never the row's index. */
+function rowName(row: Row): string {
+  const first = row.cells.flatMap((c) => c.chips)[0];
+  return first?.label ?? row.cells[0]?.text ?? row.id;
+}
+
 /**
  * Any table the engine printed, as the kit's table: every column the engine sent, sortable (the order its numbers
  * and dates carry), searchable, ten rows a page, with a machine or a person in a cell as a chip. A row opens the first
@@ -147,6 +153,7 @@ export function PrintedDataTable({
     <DataTable
       rows={rows}
       rowKey={(r) => r.id}
+      rowLabel={rowName}
       columns={withHeat(withRunning(columns, table, rows, t('elevate.running')), table, rows)}
       filters={filtersOf(table)}
       text={(r) => r.cells.map((c) => c.text).join(' ')}

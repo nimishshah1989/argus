@@ -2,7 +2,7 @@
 import { useContext, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fill } from '../../i18n/fill.js';
-import { EntityOpenContext } from './entity-chip.js';
+import { EntityOpenContext, EntityOpensContext } from './entity-chip.js';
 import { entityOfRow } from './row-entity.js';
 import { MOTION } from './motion.js';
 import {
@@ -22,7 +22,7 @@ import {
 import { RowOpenButton } from './paged-table.js';
 import { isSmall } from './table-rules.js';
 import { useKeptScrollTop, useKeptState } from './kept-place.js';
-import { foldAt, missesTarget, tablePage, worstFirst } from './table-model.js';
+import { foldAt, missesTarget, rowName, tablePage, worstFirst } from './table-model.js';
 import { Takeaway, type Meaning, type TakeawayData } from './takeaway.js';
 import type { Status } from './status.js';
 import { applyFilters, optionsOf, type TableSelect } from './table-filters.js';
@@ -276,6 +276,12 @@ function Selects<R>({
   );
 }
 
+/** A row's first column when it sorts by words (a machine, a name), else the row's search text. */
+function firstWords<R>(t: TableProps<R>, row: R): string {
+  const v = t.columns[0]?.sortBy?.(row);
+  return typeof v === 'string' && v.trim() ? v : t.text(row);
+}
+
 /** A row's action cell: its expand button and the button that opens it in the drawer. */
 function RowActions<R>({
   t,
@@ -288,7 +294,7 @@ function RowActions<R>({
   open: boolean;
   onToggle: () => void;
 }) {
-  const name = t.rowLabel?.(row) ?? t.rowKey(row);
+  const name = rowName(row, t.rowKey, t.rowLabel, (r) => firstWords(t, r));
   return (
     <td className="v2-row-action">
       {t.action ? <span className="v2-row-buttons">{t.action(row)}</span> : null}
@@ -460,19 +466,25 @@ function TotalFoot<R>({ columns, cells }: { columns: Column<R>[]; cells: ReactNo
 /** The table as drawn: when its screen wired no row action, a row opens the thing it names, in the drawer. */
 function useRowOpen<R>(table: TableProps<R>): TableProps<R> {
   const open = useContext(EntityOpenContext);
+  const opens = useContext(EntityOpensContext);
   const { t } = useTranslation();
   // A table with no rows at all says so plainly; "Nothing matches this filter" is for a filter that hid them (29 Dec sweep).
   const given =
     table.rows.length === 0
       ? { ...table, words: { ...table.words, noResults: t('analytics.table.empty') } }
       : table;
-  if (given.onOpen || !given.rows.some((row) => entityOfRow(row))) return given;
+  // A row whose thing this login may not open gets no Open button (link check, 30 Dec).
+  const ref = (row: R) => {
+    const found = entityOfRow(row);
+    return found && opens(found) ? found : null;
+  };
+  if (given.onOpen || !given.rows.some((row) => ref(row))) return given;
   return {
     ...given,
     words: { ...given.words, open: given.words.open ?? t('v2m.open') },
     onOpen: (row) => {
-      const ref = entityOfRow(row);
-      if (ref) open(ref);
+      const found = ref(row);
+      if (found) open(found);
     },
   };
 }

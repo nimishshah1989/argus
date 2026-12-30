@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Readiness checks that need the running app (ADR 0240): builds the demo company in an empty database, starts the
 # API and worker as production does, serves the web build through the production Caddyfile, then runs Schemathesis,
-# k6, Lighthouse, the page crawl, the data checks, lychee and a signed-in ZAP scan. Never points at Cosmos or the live demo.
+# k6, Lighthouse, the page crawl, the link check, the data checks, lychee and a signed-in ZAP scan. Never points at Cosmos or the live demo.
 #
 # Needs: OWNER_URL (superuser URL of an EMPTY Postgres 16 database), OUT (output folder), node 24 + pnpm install done,
 # docker, k6, schemathesis, lychee and lighthouse on PATH. CHROMIUM_PATH optional.
@@ -50,6 +50,34 @@ k6 run -q -e BASE="http://127.0.0.1:8080" -e HOSTHDR="$HOST" -e PW="$PW" -e USER
 # 3. Page crawl and Lighthouse, signed in.
 TOKEN_FILE="$OUT/login.json" BASE="$BASE" pnpm exec tsx tools/readiness/crawl.ts "$OUT/crawl.json" >"$OUT/crawl.log" 2>&1 || true
 OUT="$OUT" BASE="$BASE" TOKEN_FILE="$OUT/login.json" bash tools/readiness/lighthouse.sh || true
+
+# 3b. Link check (apps/web/e2e/links, 30 Dec 2026): as each role on a laptop, every button, link, tab and row is
+# pressed and where it lands is written down, then Back from every page a press opened. Presses never write: any change
+# a press asks for is answered inside the browser. Its own API with the e2e rate limits (one person pressing hundreds of
+# things a minute), behind the web build's own preview server, whose proxy sends the API the default company's host.
+# Each role has a time limit; pages found but not opened are counted in the report, never dropped silently.
+PORT=3001 ROLE=api NODE_ENV=test E2E_RATE_LIMIT_MAX=1000000 nohup pnpm exec tsx apps/server/src/index.ts \
+  >"$OUT/server-links.log" 2>&1 &
+LINKS_API=$!
+(cd apps/web && nohup pnpm exec vite preview --host 127.0.0.1 --port 3005 --strictPort >"$OUT/preview-links.log" 2>&1 &)
+for _ in $(seq 60); do curl -sf 127.0.0.1:3005/api/v1/health >/dev/null && break; sleep 2; done
+mkdir -p "$OUT/links"
+# The pages are taken in an order set by the date, so a time-boxed night reaches different pages each night. Other
+# roles press only what admin did not (--pressed): the same control on the same page goes to the same place.
+for pair in admin:12:1440 head:5:1440 supervisor:4:1440 technician:3:390 operator:3:390; do
+  role=${pair%%:*}
+  rest=${pair#*:}
+  user=$(psql "$OWNER_URL" -Atc "SELECT username FROM login WHERE role = '$role' AND NOT shared ORDER BY username LIMIT 1")
+  [ -n "$user" ] || continue
+  pnpm exec tsx apps/web/e2e/links/crawl.ts --base http://127.0.0.1:3005 --user "$user" --password "$PW" \
+    --width "${rest#*:}" --workers 2 --minutes "${rest%%:*}" --samples 1 --shuffle "$(date -u +%F)" \
+    --out "$OUT/links/$role" --known "$OUT/links/admin" --pressed "$OUT/links/admin" \
+    --start /settings --start /analytics/guide >"$OUT/links/$role.log" 2>&1 || true
+done
+pnpm exec tsx apps/web/e2e/links/report.ts --openapi "$OUT/openapi.json" --out "$OUT" "$OUT"/links/*/ \
+  >"$OUT/links.log" 2>&1 || true
+kill "$LINKS_API" 2>/dev/null || true
+pkill -f "vite preview --host 127.0.0.1 --port 3005" 2>/dev/null || true
 
 # 4. Data checks: structure, then every figure on every ticket.
 integrity=$(psql "$OWNER_URL" -f tools/readiness/integrity.sql)

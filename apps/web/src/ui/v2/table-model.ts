@@ -109,3 +109,23 @@ export function foldAt(values: number[], meaning: Meaning): number {
     : 5;
   return values.length - n <= 1 ? values.length : n;
 }
+
+/** A key made for the code (`fixg|Door …`, a uuid, a row number), not for reading out on the row's buttons. */
+const CODE_KEY = /\||^\d+$|[0-9a-f]{8}-[0-9a-f]{4}-/i;
+
+/**
+ * What a row's buttons say they open ("Open TC-04"): its label, else its key when that reads as a name, else its
+ * first column's words (link check, 30 Dec: buttons read "Open 0" and "Open ww|<uuid>").
+ */
+export function rowName<R>(
+  row: R,
+  key: (row: R) => string,
+  label: ((row: R) => string) | undefined,
+  first: (row: R) => number | string,
+): string {
+  const given = label?.(row);
+  if (given) return given;
+  const own = key(row);
+  if (!CODE_KEY.test(own)) return own;
+  return String(first(row)).trim().slice(0, 60) || own;
+}

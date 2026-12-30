@@ -51,6 +51,13 @@ export const EntityOpenContext = createContext<(ref: EntityRef) => void>(() => {
  */
 export const EntityHrefContext = createContext<(ref: EntityRef) => string | null>(() => null);
 
+/**
+ * Whether this login may open the thing at all. A cell, person or decision opens from the plant's figures, which a
+ * login without Analytics is refused; for it the chip is plain words, never a button to "cannot open this page" (link
+ * check, 30 Dec: a technician's machine page offered Cell A and the people who worked on it).
+ */
+export const EntityOpensContext = createContext<(ref: EntityRef) => boolean>(() => true);
+
 const isPlain = (e: MouseEvent) =>
   e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
@@ -62,6 +69,7 @@ const isPlain = (e: MouseEvent) =>
 export function EntityChip({ kind, id, label, cat, seg, category, mkind }: EntityChipProps) {
   const open = useContext(EntityOpenContext);
   const href = useContext(EntityHrefContext)({ kind, id });
+  const opens = useContext(EntityOpensContext)({ kind, id });
   const machine =
     kind === 'machine' ? (mkind ?? machineKind({ category, seg, code: label })) : null;
   const glyph: IconName =
@@ -103,6 +111,7 @@ export function EntityChip({ kind, id, label, cat, seg, category, mkind }: Entit
         {body}
       </a>
     );
+  if (!opens) return <span {...common}>{body}</span>;
   return (
     <button
       type="button"
