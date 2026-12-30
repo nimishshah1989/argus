@@ -4,7 +4,7 @@ import type { Drills } from './read.js';
 import {
   cellLabel,
   dateCell,
-  dmy,
+  plantDay,
   kpi,
   num,
   numCell,
@@ -349,8 +349,8 @@ export function dailyPage(d: Drills, t: TFunction): DrillPage {
     title: t('todayDrill.daily.title'),
     desc: t('todayDrill.daily.desc'),
     note: t('todayDrill.daily.note', {
-      from: dmy(days[0]?.date ?? ''),
-      to: dmy(days.at(-1)?.date ?? ''),
+      from: plantDay(days[0]?.date ?? ''),
+      to: plantDay(days.at(-1)?.date ?? ''),
       days: grouped(n),
       count: grouped(count),
       perDay: num(share(count, n)),
@@ -374,7 +374,7 @@ export function dailyPage(d: Drills, t: TFunction): DrillPage {
         'busiest',
         t('todayDrill.daily.kpiBusiest'),
         t('todayDrill.daily.kpiBusiestValue', { n: busiest[0]?.breakdowns ?? 0 }),
-        dmy(busiest[0]?.date ?? ''),
+        plantDay(busiest[0]?.date ?? ''),
       ),
       kpi(
         'none',

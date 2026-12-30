@@ -5,7 +5,7 @@ import type { Drills, Free } from './read.js';
 import {
   cellLabel,
   dateCell,
-  dmy,
+  plantDay,
   kpi,
   machineCell,
   num,
@@ -228,7 +228,7 @@ export function bdFreePage(f: Free, t: TFunction): DrillPage {
         'record',
         t('todayDrill.bdfree.kpiRecord'),
         t('todayDrill.ofN', { n: grouped(f.record), of: grouped(f.inService) }),
-        dmy(f.recordDay),
+        plantDay(f.recordDay),
       ),
       kpi(
         'longest',
