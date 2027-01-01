@@ -162,6 +162,7 @@ function Ends({
   const set = (ends: RepeatEnd) => onChange({ ...value, ends });
   return (
     <div className="v2-stack v2-ticket-gap-sm">
+      <span className="v2-label">{t('repeat.ends')}</span>
       <Segmented
         label={t('repeat.ends')}
         options={[
