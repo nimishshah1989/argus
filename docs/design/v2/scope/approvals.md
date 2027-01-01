@@ -17,3 +17,9 @@ New page, nothing in v1 to carry over. Wireframe `design/wireframes/S87-approval
 | ---------------------------- | ------------------- | --- | ----------------------------------------------------------------------------------------------- |
 | Access switch with one admin | coordinator, 29 Dec | new | Switch stays off and says why ("Needs a second admin…") while the plant has one admin           |
 | Spares stock file            | ADR 0349            | new | "Upload that replaces existing rows" also holds a stock file that changes a known spare's stock |
+
+## Travel claims (1 Jan 2027, ADR 0420)
+
+| Item                    | Source | v2  | Where in v2                                                                 |
+| ----------------------- | ------ | --- | --------------------------------------------------------------------------- |
+| Who signs travel claims | S92    | new | "Who signs requests" shows Travel claims under Leave requests (same editor) |
