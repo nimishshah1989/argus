@@ -16,8 +16,7 @@ export function WordPairs({ id, words }: { id: string; words: Record<string, str
     return known.length > 0 ? known : [{ manual: '', ours: '' }];
   });
   // Save is on only once the whole pairs differ from what is saved.
-  const changed =
-    JSON.stringify(pairsToWords(pairs)) !== JSON.stringify(pairsToWords(wordsToPairs(words)));
+  const changed = !sameWords(pairsToWords(pairs), pairsToWords(wordsToPairs(words)));
   const save = useMutation({
     mutationFn: () => saveWords(id, pairsToWords(pairs)),
     onSuccess: (m) => client.setQueryData(['manual', id], m),
@@ -64,4 +63,10 @@ export function WordPairs({ id, words }: { id: string; words: Record<string, str
       </div>
     </Panel>
   );
+}
+
+/** The same pairs, in any order (the server may return them in another key order). */
+function sameWords(a: Record<string, string>, b: Record<string, string>): boolean {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => b[k] === a[k]);
 }

@@ -11,18 +11,22 @@ export function usePagePicture(documentId: string, page: number) {
     queryKey: ['manual-picture', documentId, page],
     queryFn: () => pagePicture(documentId, page),
     staleTime: Infinity,
+    // A page's picture never changes: no timed refetch, which would re-download it and remake the address.
+    refetchInterval: false,
     retry: false,
   });
-  const [url, setUrl] = useState<string | null>(null);
+  // The address is kept with the bytes it came from, so a page turned to never shows the last page's picture.
+  const [made, setMade] = useState<{ blob: Blob; url: string } | null>(null);
   useEffect(() => {
     if (!picture.data) {
-      setUrl(null);
+      setMade(null);
       return;
     }
-    const made = URL.createObjectURL(picture.data);
-    setUrl(made);
-    return () => URL.revokeObjectURL(made);
+    const next = { blob: picture.data, url: URL.createObjectURL(picture.data) };
+    setMade(next);
+    return () => URL.revokeObjectURL(next.url);
   }, [picture.data]);
+  const url = made !== null && made.blob === picture.data ? made.url : null;
   return {
     url,
     isPending: picture.isPending || (picture.data !== undefined && url === null),

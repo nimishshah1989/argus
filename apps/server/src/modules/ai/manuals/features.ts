@@ -262,9 +262,11 @@ export function groundManualAnswer(answer: Answered, facts: Facts): AiGrounded {
       alarms.set(point, alarm ?? null);
       return [point];
     });
-  const named = new Set(facts.named ?? []);
-  const safety = oneAlarm(keep(answer.safety), alarms, named);
-  const steps = oneAlarm(keep(answer.steps), alarms, named).slice(0, MAX_STEPS);
+  const kept = { safety: keep(answer.safety), steps: keep(answer.steps) };
+  // One alarm for the whole answer, chosen over steps and safety together, so the two never mix faults.
+  const allowed = oneAlarm([...kept.steps, ...kept.safety], alarms, facts.named ?? []);
+  const safety = kept.safety.filter((p) => allowed.has(p));
+  const steps = kept.steps.filter((p) => allowed.has(p)).slice(0, MAX_STEPS);
   const found = answer.found && steps.length > 0;
   const output: ManualAnswerOutputV1 = {
     v: 1,
@@ -283,15 +285,20 @@ export function groundManualAnswer(answer: Answered, facts: Facts): AiGrounded {
 function oneAlarm(
   points: ManualPoint[],
   alarms: ReadonlyMap<ManualPoint, string | null>,
-  named: ReadonlySet<string>,
-): ManualPoint[] {
+  named: readonly string[],
+): Set<ManualPoint> {
   const alarmOf = (p: ManualPoint) => alarms.get(p) ?? null;
+  // Only the named codes that are alarms of these rows count: a named signal (X16.7) picks no alarm.
+  const present = new Set(points.map(alarmOf).filter((a): a is string => a !== null));
+  const asked = new Set(named.filter((c) => present.has(c)));
   // A question that names its alarm keeps that alarm; otherwise the answer's first alarm is the one.
-  const first = named.size > 0 ? null : (points.map(alarmOf).find((a) => a !== null) ?? null);
-  return points.filter((p) => {
-    const a = alarmOf(p);
-    return a === null || a === first || named.has(a);
-  });
+  const first = asked.size > 0 ? null : (points.map(alarmOf).find((a) => a !== null) ?? null);
+  return new Set(
+    points.filter((p) => {
+      const a = alarmOf(p);
+      return a === null || a === first || asked.has(a);
+    }),
+  );
 }
 
 async function ground(

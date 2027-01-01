@@ -11,11 +11,12 @@ export function checkOrder(pages: readonly ManualPageInfo[]): ManualPageInfo[] {
     .sort((a, b) => b.unsure.length - a.unsure.length || a.page - b.page);
 }
 
-/** A code as a reader may have written it: "X2.1" also as "X 2.1" or "X2 .1". */
+/** A code as a reader may have written it: "X7.4" also as "X 7.4", "X07.4" or "X7 .4". */
 function codePattern(code: string): RegExp {
   const body = code
     .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    .replace(/\\\.|:/g, (m) => `\\s?${m}\\s?`);
+    .replace(/\\\.|:/g, (m) => `\\s?${m}\\s?`)
+    .replace(/^([A-Za-z])(?=\d)/, '$1\\s?0*');
   return new RegExp(`(?<![A-Za-z0-9.])${body}(?![0-9A-Za-z])`, 'g');
 }
 

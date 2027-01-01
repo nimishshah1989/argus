@@ -124,14 +124,14 @@ function causeOf(raw: string): string | null {
   const cut = group && (!marker || group.index < marker.index) ? group : marker;
   // Key names left over where the Chinese around them was dropped ('... detected (X16.7=1); "RESET" "RESET"').
   const head = tidy(cut ? raw.slice(0, cut.index) : raw)
-    .replace(/(?:[\s;,]*"[A-Z/ ]{2,12}")+[\s;,]*$/u, '')
+    .replace(/(?:[\s;,]*"[A-Z/ ]{2,12}"){2,}[\s;,]*$/u, '')
     .replace(/[。.;\s]+$/u, '');
   // Several causes, numbered: "1.Any EMERGENCY STOP button is pressed (X1008.4=0). 2.Hardware limit overtravel".
   if (letters(head) < 4) {
     // An item that is only key names ('"RESET" "RESET"', where the Chinese around them was dropped) is not a cause.
     const listed = numbered(raw)
       .steps.filter(clean)
-      .filter((c) => letters(c.replace(/"[^"]*"/g, '')) >= 4);
+      .filter((c) => letters(c.replace(/"[^"]*"/g, '')) > 0);
     return listed.length > 0 ? listed.join('; ') : null;
   }
   const later = cut ? [...raw.slice(cut.index).matchAll(SIGNAL_STATE)].map((m) => m[0].trim()) : [];

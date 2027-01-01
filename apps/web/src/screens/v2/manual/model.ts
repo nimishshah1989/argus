@@ -131,8 +131,11 @@ export function strongMatch(
   const asked = contentWords(problem);
   for (const row of shownRows(hits, hits.length)) {
     if (row.kind !== 'alarm') continue;
-    const shared = [...contentWords(row.alarm.title)].filter((w) => asked.has(w));
-    if (shared.length >= 2 && shared.some((w) => !FAULT_WORDS.has(w))) return row;
+    const title = contentWords(row.alarm.title);
+    const shared = [...title].filter((w) => asked.has(w));
+    // The whole title ("Motor overload") is a match; a part of one needs a word that is not a fault word.
+    const whole = shared.length === title.size;
+    if (shared.length >= 2 && (whole || shared.some((w) => !FAULT_WORDS.has(w)))) return row;
   }
   return null;
 }
