@@ -11,6 +11,7 @@ import {
   nextStep,
   sign,
   stepsFor,
+  waitingStep,
   whyNotSign,
   type SignerCheck,
 } from '../src/approvals/index.js';
@@ -85,6 +86,42 @@ describe('approval steps (ADR 0430)', () => {
     expect(() => sign(check({ isOwner: true }), { decision: 'approved', at })).toThrow(
       'own_request',
     );
+  });
+
+  it('a waiting request whose next step was taken out waits on the last step left, and a head may sign it', () => {
+    const checked = [ok('check', 'sup')];
+    const onlyCheck = [steps[0]!];
+    // The company drops the head step while the request waits on it.
+    expect(nextStep(onlyCheck, checked, 5)).toBeNull();
+    expect(waitingStep(onlyCheck, checked, 5)).toMatchObject({
+      key: 'check',
+      changed: true,
+      roles: ['supervisor', 'head', 'plant_head', 'admin'],
+    });
+    const c = check({
+      steps: onlyCheck,
+      signoffs: checked,
+      role: 'head',
+      loginId: 'hd',
+      waiting: true,
+    });
+    expect(whyNotSign(c)).toBeNull();
+    expect(whyNotSign({ ...c, waiting: false })).toBe('not_waiting');
+    expect(whyNotSign({ ...c, role: 'supervisor', loginId: 'sup' })).toBe('signed_already');
+    const trail = sign(c, { decision: 'approved', at });
+    expect(trail.at(-1)).toMatchObject({ step: 'check', by_login: 'hd' });
+    expect(approvalStatus(onlyCheck, trail, 5)).toBe('approved');
+  });
+
+  it('with no step left for its size, a waiting request goes to the default head step; a refused one waits on nobody', () => {
+    const bigOnly: ApprovalStep[] = [{ key: 'big', label: 'Big', roles: ['admin'], over: 10 }];
+    expect(waitingStep(bigOnly, [], 5)).toMatchObject({
+      key: 'approve',
+      changed: true,
+      roles: ['head', 'plant_head', 'admin'],
+    });
+    expect(waitingStep(steps, [], 5)).toMatchObject({ key: 'check', changed: false });
+    expect(waitingStep(steps, [{ ...ok('check', 'sup'), decision: 'refused' }], 5)).toBeNull();
   });
 
   it('the setting takes up to five steps with their own keys; the default is one head step', () => {

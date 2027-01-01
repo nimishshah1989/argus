@@ -4,20 +4,21 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2027-01-01 · **By:** project thread "Keep the Desk menu simple" · **Branch:** claude/project-thread-f7hvmr
 
-## This PR: the Desk has six tabs (Report and Live become buttons)
+## This PR: Cosmos can release while the demo is down (ADR 0461)
 
-- Nimish chose "Make both buttons (6 tabs)" on a card, 1 Jan 08:53Z (ADR 0460).
-- `desk/tab-bar.tsx`: Report and Live left TABS. `desk/Frame.tsx` DeskHead: "Report a problem" (→ /floor) at the right
-  of the head row on every Desk page; "Live board" (→ /desk/board) beside it on Team. CSS `.v2-desk-head-actions`.
-- Seed plan/desk-six-tabs-seed-2 2671be5: e2e desk-lists, landing, board; gallery desk-order + board-settings-order
-  lists; scope row in docs/design/v2/scope/desk.md; ADR 0460; RESERVED row DeskTabs.
-- Checked locally: typecheck, desk/board/nav unit tests, gallery desk-order + board-settings-order (11 pass).
-- Not run locally: e2e (needs Postgres), full gallery.
+- AWS blocked the Argus Staging account at about 10:40 UTC; the demo machine won't start. `deploy.yml` ran prod only
+  after the demo succeeded, so no release could reach Cosmos. Nimish chose "Cosmos first, demo later" (card, 10:51Z).
+- Seed plan/deploy-demo-down-seed: `deploy.yml` reads repo variable `DEMO_DOWN`; when `true` the build skips the
+  staging sign-in and pushes to Argus Prod's registry only, the demo job is skipped, prod runs on build success.
+- Prod pulls only from its own registry (`infra/instance/deploy.sh`). Unset or `false` = old behaviour.
+- Checked: YAML parses; prettier. Not run: the workflow itself (it runs only on main).
 
 ## Blocked
 
-- Nothing merges on 1 Jan (Cosmos training day; a merge to main deploys there).
+- `DEMO_DOWN=true` must be set by a repo admin (Settings > Secrets and variables > Actions > Variables).
 
 ## Next
 
-- This thread walks leave (PR 1350), travel, plant tasks (PR 1351) and this change together in one local copy.
+- Release order: plant tasks (1351), leave (1350), travel (1353, after S97 re-approval), manuals (1354).
+- Demo missed releases: keep the list in the thread; set `DEMO_DOWN=false` when the demo is back, then re-run deploy
+  on main's commit.
