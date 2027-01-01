@@ -17,7 +17,8 @@ esac
 # Without a reader the server and worker get no READER_URL, so they never call one that is not running.
 export READER_URL
 # The reader checks the same token the server sends; it gets that one line of app.env, never the rest of it.
-READER_TOKEN="$(sed -n 's/^READER_TOKEN=//p' app.env 2>/dev/null | head -n1)"
+# (app.env is written by refresh-env.sh; before its first run there is none, and no token.)
+READER_TOKEN="$( (sed -n 's/^READER_TOKEN=//p' app.env 2>/dev/null || true) | head -n1)"
 export READER_TOKEN
 
 current="$(cat .current_tag 2>/dev/null || true)"
