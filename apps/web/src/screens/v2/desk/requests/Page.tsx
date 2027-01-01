@@ -17,17 +17,9 @@ import { tabsModel } from '../../floor/adapter.js';
 import { FloorFrame } from '../../floor/View.js';
 import { DeskFrame } from '../Frame.js';
 import { merged, type RequestRow, type RequestSheet, type RequestSource } from './kinds.js';
-import { useLeaveSource } from './leave-source.js';
+import { useRequestSources as useSources } from './sources.js';
 import { RequestList } from './RequestList.js';
 import './requests.css';
-
-export const REQUESTS_PATH = '/desk/requests';
-export const FLOOR_REQUESTS_PATH = '/floor/requests';
-
-/** Every kind the person can ask for. Travel and expense claims join here from their own module. */
-function useSources(): RequestSource[] {
-  return [useLeaveSource()];
-}
 
 type Opened = null | 'pick' | RequestSource['kind'];
 

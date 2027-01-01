@@ -48,6 +48,12 @@ function Button({ card, acts, onForm }: { card: ActionCard; acts: BoardActs; onF
         {t('deskActions.approve')}
       </button>
     );
+  if (card.write.kind === 'request')
+    return (
+      <Link className="v2-btn v2-btn-small v2-btn-primary" to={card.write.to}>
+        {t('deskActions.open')}
+      </Link>
+    );
   if (card.owner === '')
     return (
       <button type="button" className="v2-btn v2-btn-small" aria-busy={busy} onClick={onForm}>
@@ -82,7 +88,7 @@ function Card({ card, acts }: { card: ActionCard; acts: BoardActs }) {
         <span className="pmb-when">{t('deskActions.hours', { hours: card.hours })}</span>
       ) : null}
       {card.line ? <span className="v2-sub pmb-line">{card.line}</span> : null}
-      {card.write.kind === 'approval' ? null : <span className="v2-sub pmb-line">{who}</span>}
+      {card.column === 'waiting' ? null : <span className="v2-sub pmb-line">{who}</span>}
       {form ? (
         <AckForm
           words={words}

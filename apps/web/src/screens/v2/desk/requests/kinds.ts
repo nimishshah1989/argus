@@ -6,6 +6,10 @@ import type { FormSheetProps } from '../../../../ui/v2/crud-model.js';
  * page knows nothing else about it.
  */
 
+/** My requests on the Desk, and the same page on the Floor for someone with a login of their own. */
+export const REQUESTS_PATH = '/desk/requests';
+export const FLOOR_REQUESTS_PATH = '/floor/requests';
+
 export type RequestKindKey = 'leave' | 'travel' | 'expense';
 export type RequestStatus = 'draft' | 'waiting' | 'approved' | 'refused' | 'cancelled';
 

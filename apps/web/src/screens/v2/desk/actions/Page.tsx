@@ -11,6 +11,8 @@ import { useApprovals, useDecide } from '../../approvals/data.js';
 import { DeskFrame } from '../Frame.js';
 import { ActionsBoardView, type BoardActs } from './Board.js';
 import { useDeskActions, useGive, useMachineCodes, usePeopleNames } from './data.js';
+import { REQUESTS_PATH, type RequestSource } from '../requests/kinds.js';
+import { useRequestSources } from '../requests/sources.js';
 import { boardOf, type ActionCard, type ActionsBoard } from './model.js';
 
 /** The rights that open the board (ADR 0350): its own, or Analytics, which always reached these items. */
@@ -35,6 +37,27 @@ function approvalCards(
       machine: null,
       write: { kind: 'approval', id: change.id },
     }));
+}
+
+/** Leave, travel and expenses waiting for the reader's signature (ADR 0430): each opens My requests. */
+function requestCards(sources: readonly RequestSource[]): ActionCard[] {
+  return sources.flatMap((source) =>
+    source.toSign.map((row) => ({
+      id: `request:${row.kind}:${row.id}`,
+      column: 'waiting' as const,
+      chips: [],
+      title: `${row.personName} · ${row.title}`,
+      hours: null,
+      owner: '',
+      line: [row.detail, row.waitingOn].filter(Boolean).join(' · '),
+      machine: null,
+      write: {
+        kind: 'request' as const,
+        id: `${row.kind}:${row.id}`,
+        to: row.openTo ?? REQUESTS_PATH,
+      },
+    })),
+  );
 }
 
 function useActs(): BoardActs {
@@ -65,7 +88,9 @@ function useActs(): BoardActs {
 }
 
 const cardId = (write: ActionCard['write']): string =>
-  write.kind === 'approval' ? `approval:${write.id}` : `${write.kind}:${write.key}`;
+  write.kind === 'approval' || write.kind === 'request'
+    ? `${write.kind}:${write.id}`
+    : `${write.kind}:${write.key}`;
 
 /** `/desk/actions`: the Actions board inside the Desk's frame. A login without the right goes back to the Desk. */
 export function DeskActionsPage(): ReactNode {
@@ -74,14 +99,15 @@ export function DeskActionsPage(): ReactNode {
   const allowed = me !== undefined && holdsAny(me.role, ACTIONS_RIGHTS);
   const read = useDeskActions(allowed);
   const approvals = useApprovals(allowed).data;
+  const requests = useRequestSources();
   const codeOf = useMachineCodes();
   const acts = useActs();
   if (me !== undefined && !allowed) return <Navigate to="/desk" replace />;
   const model: ActionsBoard | undefined = read.data
-    ? boardOf(
-        { reply: read.data, codeOf, me: me?.name ?? '' },
-        approvalCards(approvals, (name) => t('deskActions.sentBy', { name })),
-      )
+    ? boardOf({ reply: read.data, codeOf, me: me?.name ?? '' }, [
+        ...approvalCards(approvals, (name) => t('deskActions.sentBy', { name })),
+        ...requestCards(requests),
+      ])
     : undefined;
   const retry = () => void read.refetch();
   const loaded: Loaded<ActionsBoard> = read.isError
