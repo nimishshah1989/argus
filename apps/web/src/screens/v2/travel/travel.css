@@ -25,11 +25,83 @@
   margin: 0;
 }
 
+/* Log a trip: one compact card. Wide: the trip on one line (date, from, to, times, km, vehicle), the note and Save on
+   the next. Narrow: places full width, the numbers side by side. Named areas keep a later place search in its slot. */
+.v2-travel-form {
+  container-type: inline-size;
+}
+
+.v2-travel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+
+.v2-travel-again {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .v2-travel-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: var(--space-v2-inner);
-  align-items: start;
+  grid-template-columns: minmax(8.5rem, 1.6fr) minmax(3.5rem, 0.7fr) minmax(4.5rem, 1fr);
+  grid-template-areas:
+    'from from from'
+    'to to to'
+    'date times km'
+    'vehicle vehicle vehicle'
+    'note note note'
+    'foot foot foot';
+  gap: 12px var(--space-v2-inner);
+  align-items: end;
+}
+
+@container (min-width: 46rem) {
+  .v2-travel-grid {
+    grid-template-columns: 10rem 1fr 1fr 6rem 7.5rem;
+    grid-template-areas:
+      'date from to times km'
+      'vehicle note note note note'
+      'foot foot foot foot foot';
+  }
+}
+
+@container (min-width: 68rem) {
+  .v2-travel-grid {
+    grid-template-columns: 10rem minmax(9rem, 1fr) minmax(9rem, 1fr) 5.5rem 7.5rem auto;
+    grid-template-areas:
+      'date from to times km vehicle'
+      'note note note foot foot foot';
+  }
+}
+
+.v2-travel-grid [data-area='date'] {
+  grid-area: date;
+}
+.v2-travel-grid [data-area='from'] {
+  grid-area: from;
+}
+.v2-travel-grid [data-area='to'] {
+  grid-area: to;
+}
+.v2-travel-grid [data-area='times'] {
+  grid-area: times;
+}
+.v2-travel-grid [data-area='km'] {
+  grid-area: km;
+}
+.v2-travel-grid [data-area='vehicle'] {
+  grid-area: vehicle;
+}
+.v2-travel-grid [data-area='note'] {
+  grid-area: note;
+}
+.v2-travel-grid [data-area='foot'] {
+  grid-area: foot;
 }
 
 .v2-travel-field {
@@ -41,19 +113,12 @@
   font-size: var(--text-v2-secondary);
 }
 
-.v2-travel-field[data-wide] {
-  grid-column: 1 / -1;
-}
-
 .v2-travel-for {
   max-width: 22rem;
 }
 
-.v2-travel-field small {
-  font-size: var(--text-v2-label);
-}
-
 .v2-travel-field input {
+  width: 100%;
   min-height: 44px;
   padding: 0 10px;
   border: 1px solid var(--color-v2-control-line);
@@ -69,10 +134,26 @@
   outline-offset: 2px;
 }
 
-.v2-travel-grid .v2-date-field {
+.v2-travel-field .v2-date-field {
   flex-direction: column;
+  flex-wrap: nowrap;
   align-items: stretch;
   gap: 6px;
+}
+
+.v2-travel-field .v2-date-field input {
+  width: 100%;
+}
+
+.v2-travel-field .v2-segmented {
+  width: 100%;
+}
+
+/* 38 px inside the kit's 3 px inset: the choice is exactly as tall as the 44 px fields beside it. */
+.v2-travel-grid .v2-travel-field .v2-segmented > button {
+  flex: 1;
+  min-height: 38px;
+  white-space: nowrap;
 }
 
 .v2-travel-foot {
@@ -81,6 +162,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-v2-inner);
+  min-height: 44px;
 }
 
 .v2-travel-worth {
@@ -89,6 +171,7 @@
   color: var(--color-v2-ink);
   font-family: var(--font-v2-num);
   font-size: var(--text-v2-body);
+  text-align: right;
 }
 
 .v2-travel-route {

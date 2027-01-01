@@ -1,3 +1,4 @@
+/* eslint-disable i18next/no-literal-string -- grid area names only; every visible word goes through t() */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TravelRates, TravelRoute, TravelTrip, TravelVehicle } from '@uptimo/shared';
@@ -31,13 +32,13 @@ function VehicleChoice(p: {
     const rate = rateOf(p.rates, key);
     const price =
       rate === null ? t('travel.noRate') : t('travel.rate', { rate: (rate / 100).toFixed(2) });
-    return `${t(`travel.vehicle.${key}`)} · ${price}`;
+    return `${t(`travel.vehicle.${key}`)} ${price}`;
   };
   const options = (['two_wheeler', 'four_wheeler'] as const)
     .filter((key) => rateOf(p.rates, key) !== null || key === p.value)
     .map((key) => ({ key, label: label(key) }));
   return (
-    <div className="v2-travel-field">
+    <div className="v2-travel-field" data-area="vehicle">
       <span>{t('travel.vehicle')}</span>
       <Segmented
         label={t('travel.vehicle')}
@@ -52,14 +53,13 @@ function VehicleChoice(p: {
 function TextField(p: {
   label: string;
   value: string;
+  area: string;
   onChange: (v: string) => void;
   places?: boolean;
   numeric?: boolean;
-  hint?: string;
-  wide?: boolean;
 }) {
   return (
-    <label className="v2-travel-field" data-wide={p.wide || undefined}>
+    <label className="v2-travel-field" data-area={p.area}>
       <span>{p.label}</span>
       <input
         value={p.value}
@@ -68,9 +68,21 @@ function TextField(p: {
         maxLength={p.numeric ? 6 : 60}
         onChange={(e) => p.onChange(e.target.value)}
       />
-      {p.hint ? <small className="v2-sub">{p.hint}</small> : null}
     </label>
   );
+}
+
+/**
+ * From or To: a place typed freely, offered the places used before. One component for both, so a place search
+ * (map lookup, ADR 0420 follow-up) can replace the suggestions here without moving anything on the card.
+ */
+function PlaceField(p: {
+  label: string;
+  value: string;
+  area: 'from' | 'to';
+  onChange: (v: string) => void;
+}) {
+  return <TextField label={p.label} value={p.value} area={p.area} places onChange={p.onChange} />;
 }
 
 /** The routes used before: one tap fills the places, the km and the vehicle. */
@@ -82,8 +94,8 @@ function RouteChips(p: {
   const { t } = useTranslation();
   if (p.routes.length === 0) return null;
   return (
-    <div className="v2-travel-field" role="group" aria-label={t('travel.again')}>
-      <span>{t('travel.again')}</span>
+    <div className="v2-travel-again" role="group" aria-label={t('travel.again')}>
+      <span className="v2-sub">{t('travel.again')}</span>
       <div className="v2-chips">
         {p.routes.map((r) => (
           <button
@@ -101,38 +113,55 @@ function RouteChips(p: {
   );
 }
 
-function Fields({ draft, set }: { draft: TripDraft; set: (part: Partial<TripDraft>) => void }) {
+function Fields({
+  draft,
+  rates,
+  set,
+}: {
+  draft: TripDraft;
+  rates: TravelRates;
+  set: (part: Partial<TripDraft>) => void;
+}) {
   const { t } = useTranslation();
   return (
-    <div className="v2-travel-grid">
-      <DateField label={t('travel.date')} value={draft.date} onChange={(date) => set({ date })} />
-      <TextField
+    <>
+      <div className="v2-travel-field" data-area="date">
+        <DateField label={t('travel.date')} value={draft.date} onChange={(date) => set({ date })} />
+      </div>
+      <PlaceField
         label={t('travel.from')}
         value={draft.from}
-        places
+        area="from"
         onChange={(from) => set({ from })}
       />
-      <TextField label={t('travel.to')} value={draft.to} places onChange={(to) => set({ to })} />
+      <PlaceField
+        label={t('travel.to')}
+        value={draft.to}
+        area="to"
+        onChange={(to) => set({ to })}
+      />
       <TextField
         label={t('travel.times')}
         value={draft.times}
+        area="times"
         numeric
-        hint={t('travel.times.hint')}
         onChange={(times) => set({ times })}
       />
       <TextField
         label={t('travel.kmEach')}
         value={draft.kmEach}
+        area="km"
         numeric
         onChange={(kmEach) => set({ kmEach })}
       />
+      <VehicleChoice value={draft.vehicle} rates={rates} onChange={(vehicle) => set({ vehicle })} />
       <TextField
         label={t('travel.note')}
         value={draft.note}
-        wide
+        area="note"
         onChange={(note) => set({ note })}
       />
-    </div>
+    </>
   );
 }
 
@@ -156,6 +185,28 @@ function startOf(
     vehicle: editing.vehicle,
     note: editing.note ?? '',
   };
+}
+
+/** What the trip comes to, then Cancel (when changing one) and Save. */
+function Foot(p: {
+  worth: string;
+  editing: boolean;
+  ready: boolean;
+  onCancel: () => void;
+  onSave: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="v2-travel-foot" data-area="foot">
+      <p className="v2-travel-worth" aria-live="polite">
+        {p.worth}
+      </p>
+      {p.editing ? <Button onClick={p.onCancel}>{t('travel.cancel')}</Button> : null}
+      <Button primary disabled={!p.ready} onClick={p.onSave}>
+        {p.editing ? t('travel.saveChange') : t('travel.save')}
+      </Button>
+    </div>
+  );
 }
 
 export interface TripFormProps {
@@ -202,31 +253,32 @@ export function TripForm(props: TripFormProps) {
       : t('travel.needs');
   return (
     <section className="v2-card v2-pad v2-travel-form" aria-label={title}>
-      <h2 className="v2-h3">{title}</h2>
-      {editing ? null : (
-        <RouteChips
-          routes={routes}
-          draft={draft}
-          onPick={(r) => setDraft((d) => withRoute(d, r))}
+      <div className="v2-travel-head">
+        <h2 className="v2-h3">{title}</h2>
+        {editing ? null : (
+          <RouteChips
+            routes={routes}
+            draft={draft}
+            onPick={(r) => setDraft((d) => withRoute(d, r))}
+          />
+        )}
+      </div>
+      <div className="v2-travel-grid">
+        <Fields draft={draft} rates={rates} set={set} />
+        <Foot
+          worth={worth}
+          editing={editing !== null}
+          ready={Boolean(body) && amount !== null && !save.isPending}
+          onCancel={onDone}
+          onSave={submit}
         />
-      )}
-      <Fields draft={draft} set={set} />
+      </div>
       <datalist id={PLACES}>
         {[...new Set(routes.flatMap((r) => [r.from, r.to]))].map((place) => (
           <option key={place} value={place} />
         ))}
       </datalist>
-      <VehicleChoice value={draft.vehicle} rates={rates} onChange={(vehicle) => set({ vehicle })} />
       {save.isError ? <ErrorNotice error={describeFailure(save.error)} /> : null}
-      <div className="v2-travel-foot">
-        <p className="v2-travel-worth" aria-live="polite">
-          {worth}
-        </p>
-        {editing ? <Button onClick={onDone}>{t('travel.cancel')}</Button> : null}
-        <Button primary disabled={!body || amount === null || save.isPending} onClick={submit}>
-          {editing ? t('travel.saveChange') : t('travel.save')}
-        </Button>
-      </div>
     </section>
   );
 }
