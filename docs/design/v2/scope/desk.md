@@ -213,6 +213,7 @@ ticket page's status pill is the only "Waiting" in a header. Nothing added or re
   task on each raised one). "New task" sits in the Desk head-row action slot for logins that assign work
   (`/desk/tasks/new`: what, who, when with a calendar Repeat box, optional checklist, needs a photo). Mine shows
   "Today's tasks" on top for the person's own tasks, each with Start, the checklist, a typed or spoken note and Done.
+
 ## My requests (S95, 1 Jan 2027)
 
 | Item                 | Source                           | v2  | Where in v2                                                                                 |
