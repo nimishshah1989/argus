@@ -24,6 +24,12 @@ export function TaskStatus({ item }: { item: Pick<PlantTaskItem, 'status' | 'lat
   );
 }
 
+/** "Late" as a loss pill, for a row whose own status pill is the ticket's. */
+export function LatePill() {
+  const { t } = useTranslation();
+  return <span className="v2-pill v2-pill-loss">{t('ptask.late')}</span>;
+}
+
 /** The category pill on a task row (the plant's own list words). */
 export function CategoryPill({ label }: { label: string }) {
   return label ? <span className="v2-pill v2-pill-plan v2-ptask-cat">{label}</span> : null;

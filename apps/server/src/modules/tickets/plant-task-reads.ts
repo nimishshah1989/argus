@@ -9,7 +9,7 @@ import {
   type TaskDetail,
 } from '@uptimo/shared';
 import { peopleByIds } from '../identity/index.js';
-import { plantToday } from '../plant/index.js';
+import { plantClock } from '../plant/index.js';
 import { ticketPhotoCount } from '../files/index.js';
 import * as repo from './repo/task-series.js';
 
@@ -26,11 +26,20 @@ function detailParts(detail: repo.TaskTicketRow['detail']) {
   };
 }
 
+/** Still open, and past its day or its finish-by time today. */
+function isLate(row: repo.TaskTicketRow, clock: { day: string; time: string }): boolean {
+  if (!OPEN.has(row.status)) return false;
+  const day = row.day ?? clock.day;
+  const due = row.detail?.dueTime ?? null;
+  return day < clock.day || (day === clock.day && due !== null && due.slice(0, 5) < clock.time);
+}
+
 function fromTicket(
   row: repo.TaskTicketRow,
   names: ReadonlyMap<string, string>,
-  today: string,
+  clock: { day: string; time: string },
 ): PlantTaskItem {
+  const today = clock.day;
   const checks = checklistProgress(row.detail?.checklist ?? []);
   return {
     ticketId: row.id,
@@ -43,7 +52,7 @@ function fromTicket(
     assigneeId: row.assigneeId,
     assigneeName: row.assigneeId ? (names.get(row.assigneeId) ?? null) : null,
     status: row.status as PlantTaskItem['status'],
-    late: OPEN.has(row.status) && (row.day ?? today) < today,
+    late: isLate(row, clock),
     checksDone: checks.done,
     checksTotal: checks.total,
     closedAt: row.closedAt,
@@ -100,7 +109,7 @@ export async function listPlantTasks(
   tenantId: string,
   range: { from: string; to: string; now: Date },
 ): Promise<PlantTasksReply> {
-  const today = await plantToday(client, tenantId, range.now);
+  const clock = await plantClock(client, tenantId, range.now);
   const tickets = await repo.taskTicketsBetween(client, tenantId, range);
   const series = await repo.runningSeries(client, tenantId, range.from);
   const ids = [
@@ -112,7 +121,7 @@ export async function listPlantTasks(
   );
   const raised = new Set(tickets.map((t) => `${t.seriesId}:${t.day}`));
   const items = [
-    ...tickets.map((t) => fromTicket(t, names, today)),
+    ...tickets.map((t) => fromTicket(t, names, clock)),
     ...upcoming(series, range, raised, names),
   ].sort((a, b) => (a.day === b.day ? a.title.localeCompare(b.title) : a.day < b.day ? -1 : 1));
   return { from: range.from, to: range.to, items };

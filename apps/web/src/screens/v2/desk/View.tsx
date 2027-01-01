@@ -18,7 +18,7 @@ import type {
   TaskCard,
   WorkKind,
 } from './model.js';
-import { CategoryPill, RepeatMark } from '../plant-tasks/parts.js';
+import { CategoryPill, LatePill, RepeatMark } from '../plant-tasks/parts.js';
 import { TASKS_PATH } from '../plant-tasks/paths.js';
 import { timeLine } from '../../desk/openLists.js';
 import { ListCard, PlainRow, TicketRow } from './parts.js';
@@ -124,6 +124,7 @@ function OpenRow({
       tags={
         c.task ? (
           <>
+            {c.task.late ? <LatePill /> : null}
             <CategoryPill label={c.task.category} />
             {c.task.repeats ? <RepeatMark /> : null}
           </>

@@ -232,7 +232,12 @@ function withTask(
   return {
     ...c,
     machine: item?.location || category || t('ptask.chip.tasks'),
-    task: { category, repeats: item?.repeats ?? false, ...taskLines(item, t) },
+    task: {
+      category,
+      repeats: item?.repeats ?? false,
+      late: item?.late ?? false,
+      ...taskLines(item, t),
+    },
   };
 }
 

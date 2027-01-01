@@ -66,7 +66,14 @@ export type OpenCard = {
   quick: ActionSpec | null;
   longest: boolean;
   /** A plant task (ADR 0450): its category words and whether it comes from a repeat; null for any other ticket. */
-  task?: { category: string; repeats: boolean; kind: string; who: string } | null;
+  task?: {
+    category: string;
+    repeats: boolean;
+    /** Past its day or its finish-by time and still open. */
+    late: boolean;
+    kind: string;
+    who: string;
+  } | null;
 };
 
 /** A follow-up task card: state pill, "reason · expected date" line, "Left by …" or "Follow-up task". */

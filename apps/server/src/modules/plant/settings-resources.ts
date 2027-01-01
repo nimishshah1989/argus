@@ -23,9 +23,9 @@ import {
   type Scope,
   type Store,
 } from './repo/plant-settings.js';
-import { plantToday } from './repo/reads.js';
+import { plantClock, plantToday } from './repo/reads.js';
 
-export { plantToday };
+export { plantClock, plantToday };
 
 type Db = Pick<PoolClient, 'query'>;
 type Reply = Record<string, unknown>;
