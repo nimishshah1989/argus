@@ -58,3 +58,11 @@
 .v2-app .requests-fact {
   white-space: nowrap;
 }
+/* Refuse asks why on the row itself: the reason box takes the row's full width, its buttons stay right. */
+.v2-app .requests-actions .requests-refuse {
+  flex: 1 1 100%;
+}
+.v2-app .requests-refuse .v2-crud-field,
+.v2-app .requests-refuse input {
+  width: 100%;
+}

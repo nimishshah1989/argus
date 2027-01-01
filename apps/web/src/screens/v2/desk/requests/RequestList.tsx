@@ -3,6 +3,7 @@ import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { describeFailure } from '../../../../data/index.js';
 import { Button, tierClass } from '../../../../ui/v2/button.js';
+import { Field } from '../../../../ui/v2/form-sheet.js';
 import { KeyPill, type PillTone } from '../../../../ui/v2/key-pill.js';
 import type { IconName } from '../../../../ui/v2/icons.js';
 import { AppLink } from '../../../../ui/v2/ref-link.js';
@@ -16,41 +17,82 @@ const LOOK: Record<RequestStatus, { tone: PillTone; icon: IconName }> = {
   cancelled: { tone: 'neutral', icon: 'close' },
 };
 
+type Run = (work: () => Promise<unknown>) => void;
+
+/** Approve, or Refuse with a short reason the person reads ("Navya S refused: short of hands that week"). */
+function SignButtons(p: {
+  row: RequestRow;
+  sign: NonNullable<RequestSource['sign']>;
+  busy: boolean;
+  run: Run;
+}) {
+  const { t } = useTranslation();
+  const { row, sign, busy, run } = p;
+  const [reason, setReason] = useState<string | null>(null);
+  if (reason !== null)
+    return (
+      <div className="v2-stack v2-gap-6 requests-refuse">
+        <Field
+          field={{ name: 'why', label: t('requests.refuseWhy'), required: true, maxLength: 200 }}
+          value={reason}
+          onChange={setReason}
+        />
+        <div className="v2-row v2-gap-6 requests-actions">
+          <Button tier="ghost" disabled={busy} onClick={() => setReason(null)}>
+            {t('requests.goBack')}
+          </Button>
+          <Button
+            primary
+            disabled={busy || reason.trim() === ''}
+            onClick={() => run(() => sign(row.id, 'refused', reason.trim()))}
+          >
+            {t('leave.refuse')}
+          </Button>
+        </div>
+      </div>
+    );
+  return (
+    <>
+      <Button primary disabled={busy} onClick={() => run(() => sign(row.id, 'approved'))}>
+        <span aria-label={t('requests.approveOne', { title: row.title, name: row.personName })}>
+          {t('leave.approve')}
+        </span>
+      </Button>
+      <Button tier="ghost" disabled={busy} onClick={() => setReason('')}>
+        <span aria-label={t('requests.refuseOne', { title: row.title, name: row.personName })}>
+          {t('leave.refuse')}
+        </span>
+      </Button>
+    </>
+  );
+}
+
 /** Approve and Refuse for a signer, Take back for the person or whoever asked for them, Open for a kind's own page. */
-function RowActions({ row, source }: { row: RequestRow; source: RequestSource | undefined }) {
+function RowActions({
+  row,
+  source,
+  onDone,
+}: {
+  row: RequestRow;
+  source: RequestSource | undefined;
+  onDone?: (note: string) => void;
+}) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
-  const run = (work: (() => Promise<unknown>) | null) => {
-    if (!work) return;
+  const run: Run = (work) => {
     setBusy(true);
     setFailed(null);
     work()
+      .then((note) => (typeof note === 'string' ? onDone?.(note) : undefined))
       .catch((error: unknown) => setFailed(describeFailure(error)))
       .finally(() => setBusy(false));
   };
   const sign = source?.sign;
   const cancel = source?.cancel;
   const buttons: ReactNode[] = [];
-  if (row.canSign && sign) {
-    buttons.push(
-      <Button key="a" primary disabled={busy} onClick={() => run(() => sign(row.id, 'approved'))}>
-        <span aria-label={t('requests.approveOne', { title: row.title, name: row.personName })}>
-          {t('leave.approve')}
-        </span>
-      </Button>,
-      <Button
-        key="r"
-        tier="ghost"
-        disabled={busy}
-        onClick={() => run(() => sign(row.id, 'refused'))}
-      >
-        <span aria-label={t('requests.refuseOne', { title: row.title, name: row.personName })}>
-          {t('leave.refuse')}
-        </span>
-      </Button>,
-    );
-  }
+  if (row.canSign && sign)
+    buttons.push(<SignButtons key="s" row={row} sign={sign} busy={busy} run={run} />);
   if (row.canCancel && cancel)
     buttons.push(
       <Button key="c" tier="ghost" disabled={busy} onClick={() => run(() => cancel(row.id))}>
@@ -79,7 +121,12 @@ function RowActions({ row, source }: { row: RequestRow; source: RequestSource | 
 }
 
 /** One request, whatever its kind: what, whose (when not the reader's own), the facts, its state and trail. */
-function Row(p: { row: RequestRow; source: RequestSource | undefined; showName: boolean }) {
+function Row(p: {
+  row: RequestRow;
+  source: RequestSource | undefined;
+  showName: boolean;
+  onDone?: (note: string) => void;
+}) {
   const { t } = useTranslation();
   const { row } = p;
   const look = LOOK[row.status];
@@ -108,7 +155,7 @@ function Row(p: { row: RequestRow; source: RequestSource | undefined; showName: 
             .join(' · ')}
         </p>
       ) : null}
-      <RowActions row={row} source={p.source} />
+      <RowActions row={row} source={p.source} onDone={p.onDone} />
     </li>
   );
 }
@@ -118,6 +165,8 @@ export function RequestList(p: {
   rows: RequestRow[];
   sources: readonly RequestSource[];
   showName: (row: RequestRow) => boolean;
+  /** After Approve or Refuse: the line saying who has it now (the row itself moves away). */
+  onDone?: (note: string) => void;
 }): ReactNode {
   return (
     <ul className="v2-stack v2-gap-8 requests-list">
@@ -127,6 +176,7 @@ export function RequestList(p: {
           row={row}
           source={p.sources.find((s) => s.kind === row.kind)}
           showName={p.showName(row)}
+          onDone={p.onDone}
         />
       ))}
     </ul>

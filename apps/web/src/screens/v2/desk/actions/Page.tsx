@@ -11,7 +11,7 @@ import { useApprovals, useDecide } from '../../approvals/data.js';
 import { DeskFrame } from '../Frame.js';
 import { ActionsBoardView, type BoardActs } from './Board.js';
 import { useDeskActions, useGive, useMachineCodes, usePeopleNames } from './data.js';
-import { REQUESTS_PATH, type RequestSource } from '../requests/kinds.js';
+import { WAITING_PATH, type RequestSource } from '../requests/kinds.js';
 import { useRequestSources } from '../requests/sources.js';
 import { boardOf, type ActionCard, type ActionsBoard } from './model.js';
 
@@ -54,7 +54,7 @@ function requestCards(
       owner: '',
       line: [row.detail, row.waitingOn ? next(row.waitingOn) : null].filter(Boolean).join(' · '),
       machine: null,
-      write: { kind: 'open' as const, to: row.openTo ?? REQUESTS_PATH },
+      write: { kind: 'open' as const, to: row.openTo ?? WAITING_PATH },
     })),
   );
 }

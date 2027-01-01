@@ -5,7 +5,7 @@ import { plantZone } from '../../../../offline/cache.js';
 import type { RequestSource } from './kinds.js';
 import { useCancelLeave, useFileLeave, useLeave, useSignLeave } from './data.js';
 import { leaveSheet } from './LeaveForm.js';
-import { balanceHint, formValues, leaveRow } from './model.js';
+import { balanceHint, formValues, leaveRow, signedNote } from './model.js';
 
 /** The plant's day now, YYYY-MM-DD: the form's first and last day start on it. */
 const today = (): string =>
@@ -40,12 +40,18 @@ export function useLeaveSource(): RequestSource {
     kind: 'leave',
     label: t('requests.kind.leave'),
     hint: home ? balanceHint(t, home) : null,
+    summary: home ? balanceHint(t, home) : null,
     mine: home ? home.mine.map((r) => leaveRow(t, r, home.steps)) : [],
     toSign: home ? home.toSign.map((r) => leaveRow(t, r, home.steps)) : [],
     ready: home !== undefined,
     failed: read.isError,
     canStart: home !== undefined && (home.me !== null || home.canFileForOthers),
-    sign: (id, decision) => sign.mutateAsync({ id, body: { decision } }),
+    sign: async (id, decision, reason) =>
+      signedNote(
+        t,
+        await sign.mutateAsync({ id, body: { decision, ...(reason ? { note: reason } : {}) } }),
+        home?.steps ?? [],
+      ),
     cancel: (id) => cancel.mutateAsync(id),
     start: {
       sheet: home

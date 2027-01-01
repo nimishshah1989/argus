@@ -91,7 +91,6 @@ export function formNote(t: TFunction, home: LeaveHomeReply, v: LeaveFormValues)
   return over > 0 ? `${line} ${t('leave.form.over', { count: over })}` : line;
 }
 
-/** A leave request as a row of "My requests". */
 /** "a supervisor", "a head, the plant head or an admin": who the step with this label waits for. */
 export function waitsFor(
   t: TFunction,
@@ -103,16 +102,26 @@ export function waitsFor(
   return step ? t(`requests.who.${whoOf(step.roles)}`) : label;
 }
 
+/** What the signer reads after Approve or Refuse: who has it now. */
+export function signedNote(t: TFunction, r: LeaveRequest, steps: readonly ApprovalStep[]): string {
+  if (r.status === 'refused') return t('requests.done.refused', { name: r.personName });
+  if (r.status === 'approved') return t('requests.done.approved', { name: r.personName });
+  const who = waitsFor(t, steps, r.waitingOn);
+  return who ? t('requests.done.next', { who }) : t('requests.done.other');
+}
+
+/** A leave request as a row of "My requests". */
 export function leaveRow(
   t: TFunction,
   r: LeaveRequest,
   steps: readonly ApprovalStep[],
 ): import('./kinds.js').RequestRow {
+  // "Navya S approved · Tarak P approved": step labels are often alike, so the trail names people only.
   const signed = r.signoffs.map((s) =>
-    t('leave.signed', {
-      step: s.stepLabel,
+    t(s.note ? 'leave.signedWhy' : 'leave.signed', {
       name: s.byName,
       decision: t(`leave.decision.${s.decision}`),
+      note: s.note,
     }),
   );
   if (r.filedByName) signed.unshift(t('leave.filedBy', { name: r.filedByName }));
@@ -140,6 +149,13 @@ export function balanceHint(t: TFunction, home: LeaveHomeReply): string | null {
   // A type with no allowance has nothing to count down, so only counted types show.
   const lines = home.balance
     .filter((b) => b.allowed !== null)
-    .map((b) => t('leave.balance.line', { type: b.label, left: b.left, allowed: b.allowed }));
+    .map((b) =>
+      t(b.waiting > 0 ? 'leave.balance.waiting' : 'leave.balance.line', {
+        type: b.label,
+        left: b.left,
+        allowed: b.allowed,
+        waiting: b.waiting,
+      }),
+    );
   return lines.length ? lines.join(' · ') : null;
 }

@@ -9,6 +9,9 @@ import type { FormSheetProps } from '../../../../ui/v2/crud-model.js';
 /** My requests on the Desk, and the same page on the Floor for someone with a login of their own. */
 export const REQUESTS_PATH = '/desk/requests';
 export const FLOOR_REQUESTS_PATH = '/floor/requests';
+/** `?show=waiting`: only what waits for the reader's signature, opened from the Actions board. */
+export const WAITING_VIEW = 'waiting';
+export const WAITING_PATH = `${REQUESTS_PATH}?show=${WAITING_VIEW}`;
 
 export type RequestKindKey = 'leave' | 'travel' | 'expense';
 export type RequestStatus = 'draft' | 'waiting' | 'approved' | 'refused' | 'cancelled';
@@ -47,13 +50,16 @@ export interface RequestSource {
   label: string;
   /** One line under it in the picker, e.g. the leave left this year. */
   hint: string | null;
+  /** One line under "Asked for" (leave left this year); only kinds with something to count give one. */
+  summary?: string | null;
   mine: RequestRow[];
   toSign: RequestRow[];
   ready: boolean;
   failed: boolean;
   /** May this login start one (a shared phone cannot ask for leave). */
   canStart: boolean;
-  sign?: (id: string, decision: 'approved' | 'refused') => Promise<unknown>;
+  /** Resolves to the line the signer reads next ("Approved. Now waiting for a head."), when the kind has one. */
+  sign?: (id: string, decision: 'approved' | 'refused', reason?: string) => Promise<unknown>;
   cancel?: (id: string) => Promise<unknown>;
   /** How a new one starts: its own page, or a short form in the page's drawer. */
   start: { href: string } | { sheet: RequestSheet };
