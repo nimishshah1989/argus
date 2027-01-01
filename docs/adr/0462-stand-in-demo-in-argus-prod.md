@@ -1,6 +1,7 @@
 # 0462 — A stand-in demo in Argus Prod while Argus Staging is blocked
 
-- Status: proposed (nothing applied; waits on Nimish's yes)
+- Status: accepted; applied 1 Jan 2027 13:50 UTC
+- Decided by: Nimish (card "Start a temporary demo server in the Cosmos AWS account?", chose "Yes, start the temporary demo", 12:50 UTC)
 - Date: 1 Jan 2027
 - Asked by: Nimish, 1 Jan 11:40 UTC ("figure out how to get demo up again")
 
@@ -21,7 +22,7 @@ demo out of the Cosmos account, and AWS says a new account delays the verificati
 3. **Outside AWS** (another cloud, or Nimish's Mac behind a tunnel): new vendor account and card, AWS keys copied out
    to pull images, or a laptop that must stay awake. Slower to set up and no release pipeline. Rejected.
 
-## Decision (proposed)
+## Decision
 
 Option 1, only for as long as Staging is blocked:
 
