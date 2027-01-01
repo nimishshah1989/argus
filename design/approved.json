@@ -261,6 +261,11 @@
       "date": "2026-12-30",
       "hash": "99494b4fcf595b77"
     },
+    "S92-plant-tasks": {
+      "by": "Nimish, decision card in thread \"Plan tasks not linked to machines\", 1 Jan 2027 10:10 UTC: chose 'Approve, go live' on 'Approve the plant task screens so they can go live?' (New task, Repeat box, tasks in the Desk Work card, Plant tasks page, Today's tasks on Floor and Desk Mine, checklist card on the ticket, Task categories list; shown as pictures of the running app)",
+      "date": "2027-01-01",
+      "hash": "14573e8c2e5a8b25"
+    },
     "S97-travel-claims": {
       "by": "Nimish, decision card in thread \"Add travel claim form to Desk\", 1 Jan 2027 10:51 UTC (message cmsg_0112h64ymeRGVAFbRAe8d3avX3s9Qv2BcTQWMkiiDrCWzg): chose 'Approve as S97' on 'Approve the travel screens again under their new number?' (same pictures he approved at 10:48 UTC as S92, card cmsg_0112h64ymeRGVAFbRAe8d3av2eb75ahkQeABBSLVGpjUAp; renumbered because plant tasks owns S92)",
       "date": "2027-01-01",

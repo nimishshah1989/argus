@@ -161,6 +161,18 @@ export async function loginNames(tx: Db, ids: readonly string[]): Promise<Map<st
   return new Map(rows.map((row) => [row.id as string, row.name as string]));
 }
 
+/** The people behind some logins (a shared phone's login has none). */
+export async function personsOfLogins(tx: Db, ids: readonly string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const rows = (
+    await tx.query(
+      'SELECT person_id FROM login WHERE id = ANY($1::uuid[]) AND person_id IS NOT NULL',
+      [ids],
+    )
+  ).rows;
+  return new Set(rows.map((row) => row.person_id as string));
+}
+
 export async function insertLogin(
   tx: Db,
   tenantId: string,

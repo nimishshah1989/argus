@@ -4,6 +4,7 @@ import {
   ruleDecisionSchema,
 } from './fault-learning.js';
 import { PLANNER_REPLY_SCHEMAS } from './planner.js';
+import { PLANT_TASK_REPLY_SCHEMAS } from './plant-tasks.js';
 import { z } from 'zod';
 import { pmDraftReplySchema } from './pm-draft.js';
 import { pmSignoffReplySchema } from './pm-signoff.js';
@@ -154,6 +155,7 @@ const ok = (...keys: string[]) => Object.fromEntries(keys.map((k) => [k, okReply
 /** `METHOD /fastify/url` → schema of a non-error reply; `null` = binary success body. */
 export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ...PLANNER_REPLY_SCHEMAS,
+  ...PLANT_TASK_REPLY_SCHEMAS,
   [`GET ${P}/health`]: healthReplySchema,
   [`GET ${P}/brand`]: brandReplySchema,
   [`GET ${P}/analytics/insights`]: insightsReplySchema,

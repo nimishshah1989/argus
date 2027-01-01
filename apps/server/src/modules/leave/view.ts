@@ -2,7 +2,7 @@ import type { PoolClient } from 'pg';
 import type { PgBoss } from 'pg-boss';
 import { mayCancelLeave, stepsFor, waitingStep, whyNotSign } from '@uptimo/domain/approvals';
 import type { Role } from '@uptimo/domain';
-import type { ApprovalStep } from '@uptimo/shared/approval-steps';
+import { DEFAULT_APPROVAL_STEPS, type ApprovalStep } from '@uptimo/shared/approval-steps';
 import type { LeaveRequest, LeaveSettings } from '@uptimo/shared/leave';
 import { type Refusal } from '../../kernel/index.js';
 import { loginNames, peopleByIds } from '../identity/index.js';
@@ -68,7 +68,8 @@ export function maySeeReason(a: LeaveActor, r: LeaveRecord, steps: ApprovalStep[
 }
 
 function signoffViews(r: LeaveRecord, c: Ctx): LeaveRequest['signoffs'] {
-  const labels = new Map(c.steps.map((s) => [s.key, s.label]));
+  // The default step first: a request whose steps were taken out is signed on it (waitingStep).
+  const labels = new Map([...DEFAULT_APPROVAL_STEPS, ...c.steps].map((s) => [s.key, s.label]));
   return r.signoffs.map((s) => ({
     step: s.step,
     stepLabel: labels.get(s.step) ?? s.step,

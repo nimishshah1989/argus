@@ -80,6 +80,8 @@ const FloorRequestsPage = page(
 );
 const DeskActionsPage = page(() => import('./screens/v2/desk/actions/Page.js'), 'DeskActionsPage');
 const DeskFixPage = page(() => import('./screens/v2/desk/FixFinder.js'), 'DeskFixPage');
+const NewTaskPage = page(() => import('./screens/v2/plant-tasks/NewTaskPage.js'), 'NewTaskPage');
+const TasksPage = page(() => import('./screens/v2/plant-tasks/TasksPage.js'), 'TasksPage');
 const AddBreakdownPage = page(
   () => import('./screens/v2/breakdown-add/Page.js'),
   'AddBreakdownPage',
@@ -156,7 +158,7 @@ const FLOOR_PHONE_ROUTES = (
   </>
 );
 
-/** The chats: their own page, and inside the Desk's frame (ADR 0347). */
+/** The chats: their own page, and inside the Desk's frame (ADR 0347); the Desk's Actions and Plant tasks pages. */
 const CHAT_ROUTES = (
   <>
     <Route path="/chat" element={<ChatRoute />} />
@@ -164,6 +166,9 @@ const CHAT_ROUTES = (
     <Route path="/desk/actions" element={<DeskActionsPage />} />
     <Route path="/desk/requests" element={<DeskRequestsPage />} />
     <Route path="/floor/requests" element={<FloorRequestsPage />} />
+    {/* Plant tasks (ADR 0450): the full list and New task, inside the Desk's frame. */}
+    <Route path="/desk/tasks" element={<TasksPage />} />
+    <Route path="/desk/tasks/new" element={<NewTaskPage />} />
   </>
 );
 

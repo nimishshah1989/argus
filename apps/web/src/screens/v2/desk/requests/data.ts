@@ -16,9 +16,13 @@ export function useLeave(enabled = true) {
   });
 }
 
-/** How many requests wait for this person's signature: the Actions tab's count. Shares the page's read. */
+/**
+ * How many requests wait for this person's signature: the Actions tab's count. Shares the page's read. Every Desk
+ * page draws the tab bar, so a reply without the list (an older server mid-release) leaves the count out, never the page.
+ */
 export function useSignCount(enabled: boolean): number | undefined {
-  return useLeave(enabled).data?.toSign.length;
+  const toSign = useLeave(enabled).data?.toSign;
+  return Array.isArray(toSign) ? toSign.length : undefined;
 }
 
 /** Any write, then the page is read again so the balance, the lists and the Actions board move together. */

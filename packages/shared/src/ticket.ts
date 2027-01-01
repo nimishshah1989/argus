@@ -346,6 +346,8 @@ const TICKET_KINDS: readonly string[] = ['stopped', 'support', 'general'];
 const TICKET_CHANNELS: readonly string[] = [
   ...BREAKDOWN_CHANNELS,
   ...PLANNED_CHANNELS,
+  // A plant task not tied to a machine (ADR 0450).
+  'task',
   'import',
   'backfill',
 ];

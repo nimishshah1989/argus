@@ -128,7 +128,7 @@ export const settingsGuideEn = {
     'PM dates did not move overnight: find the failed "Planned maintenance dates" job here and retry it.',
 
   'settings.guide.lists.what':
-    'The words people pick from: wait reasons, work types, quick problems, machine categories and sizes.',
+    'The words people pick from: wait reasons, work types, quick problems, machine categories and sizes, and plant task categories.',
   'settings.guide.lists.changes':
     'The choices in the report and close forms, and how reports group breakdowns. Switching a word off keeps it on old tickets.',
   'settings.guide.lists.example':

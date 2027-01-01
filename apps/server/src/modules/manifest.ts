@@ -59,6 +59,8 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
     'import_undo',
     // Word rules a plant approves for the part and fault reader (ADR 0331).
     'fault_code_rule',
+    // Plant tasks that repeat like a calendar event; each day's task is a ticket (ADR 0450).
+    'task_series',
   ],
   imports: ['import_batch', 'import_row'],
   ai: ['ai_suggestion', 'document', 'document_chunk', 'document_question'],
