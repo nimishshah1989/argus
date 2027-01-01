@@ -67,13 +67,14 @@ function swaps(word: string): string[] {
 /**
  * Hindi and Gujarati filler as technicians type it in Latin letters ("spindle overload ho gaya", "alarm aave che"):
  * words that say nothing about the fault. Dropped from the question only, so they neither dilute a real match nor
- * match the same filler in an unrelated ticket. Words that do describe a state ("band", "chalu") stay.
+ * match the same filler in an unrelated ticket. Words that describe a state ("band", "chalu") or are also English
+ * fault words ("lag", "pan") stay.
  */
 const FILLER: ReadonlySet<string> = new Set(
   `ho hua hui hue gaya gayi gaye gya hai hain he hota hoti hote tha thi the raha rahi rahe rha rhi nahi nahin nai
   ka ki ke ko se me mein mai par pe aur ya bhi kar karo kare karna kiya kya koi kuch ek ye yeh wo woh jata jati jaata
-  lag laga lagi lagta lagti abhi bahut
-  che chhe thay thaay thayu thai thau thaye nathi nathe ma nu na ne ni no pan ane hatu hati hato aave aavto
+  laga lagi lagta lagti abhi bahut
+  che chhe thay thaay thayu thai thau thaye nathi nathe ma nu na ne ni no ane hatu hati hato aave aavto
   aavti aavyu gayu jaay jay karvu karyu kyare`.split(/\s+/),
 );
 

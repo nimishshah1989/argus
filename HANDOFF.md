@@ -11,7 +11,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - Why: since ADR 0470 every typed word counts, so filler lowered real matches (74% -> 55% on the fixture), and
   "ho", "che", "ma" also occur in past tickets.
 - Analytics Fix Finder figure untouched.
-- Seed: plan/fix-finder-filler-seed 7b45aac (ADR 0471, RESERVED row FixScore, 3 new tests in fix-search.test.ts).
+- Seed: plan/fix-finder-filler-seed 187541c (ADR 0471, RESERVED row FixScore, 4 new tests in fix-search.test.ts).
 
 ## Not done / next
 
