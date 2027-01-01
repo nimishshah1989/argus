@@ -7,18 +7,15 @@ import type { ManualHit } from '@uptimo/shared/manual-library';
 import { holds } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
 import { MoreToggle } from '../../../ui/v2/more-toggle.js';
+import { Icon, type IconName } from '../../../ui/v2/icons.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { askManual, manualQuestion, markHelped, searchMachineManuals } from './api.js';
-import {
-  ANSWER_WAIT_MS,
-  blockState,
-  pageHref,
-  readable,
-  withoutRepeats,
-  type BlockState,
-} from './model.js';
+import { ManualRows } from './ManualRows.js';
+import { PagePreview } from './PagePreview.js';
+import { ANSWER_WAIT_MS, blockState, pageHref, type BlockState } from './model.js';
 import './manual.css';
 
+const ICON: IconName = 'guide';
 /**
  * "From the manual" (ADR 0166, S93): the manuals of one machine asked one question. The search (codes, words,
  * meaning) answers at once; a written answer is asked for beside it and shown first, with a link to each page it
@@ -55,10 +52,18 @@ function Block(p: { machineId: string; question: string; ticketId?: string }) {
       aria-labelledby="manual-heading"
       aria-live="polite"
     >
-      <h2 id="manual-heading" className="v2-h2">
+      <h2 id="manual-heading" className="v2-h2 v2-manual-heading">
+        <span className="v2-manual-icon" aria-hidden="true">
+          <Icon name={ICON} size={18} />
+        </span>
         {t('manual.heading')}
       </h2>
-      <Body state={state} />
+      <div className="v2-manual-body">
+        <div className="v2-stack">
+          <Body state={state} />
+        </div>
+        <Preview state={state} />
+      </div>
       {state.kind === 'answer' && asked.question ? <Helped id={asked.question.id} /> : null}
       <p className="v2-sub">{t('manual.sentNote')}</p>
     </section>
@@ -139,7 +144,6 @@ function Answer(p: { safety: ManualPoint[]; steps: ManualPoint[]; sample: boolea
           {p.safety.map((s) => s.text).join(' ')}
         </Notice>
       ) : null}
-      <h3 className="v2-h3">{t('manual.answer')}</h3>
       <ol className="v2-manual-steps">
         {p.steps.map((s, i) => (
           <li key={`${s.documentId}-${s.page}-${i}`}>
@@ -152,25 +156,20 @@ function Answer(p: { safety: ManualPoint[]; steps: ManualPoint[]; sample: boolea
   );
 }
 
+/** The page the answer (or the best row) rests on, as a small picture beside it on a laptop. */
+function Preview({ state }: { state: BlockState }) {
+  const at =
+    state.kind === 'answer'
+      ? (state.steps[0] ?? state.hits[0])
+      : state.kind === 'passages' || state.kind === 'writing'
+        ? state.hits[0]
+        : undefined;
+  if (!at) return null;
+  return <PagePreview documentId={at.documentId} page={at.page} />;
+}
+
 function Passages({ hits }: { hits: ManualHit[] }) {
-  const { t } = useTranslation();
-  return (
-    <ol className="v2-manual-hits">
-      {withoutRepeats(hits)
-        .slice(0, 5)
-        .map((h) => (
-          <li key={h.id} className="v2-manual-hit">
-            {h.code && h.kind === 'alarm' ? (
-              <strong>{t('manual.alarm', { code: h.code })}</strong>
-            ) : null}
-            <p className="v2-manual-text">{readable(h.text, h.kind === 'alarm')}</p>
-            <Link className="v2-manual-where" to={pageHref(h.documentId, h.page)}>
-              {t('manual.where', { title: h.title, page: h.page })}
-            </Link>
-          </li>
-        ))}
-    </ol>
-  );
+  return <ManualRows hits={hits} />;
 }
 
 export function PageLink({ documentId, page }: { documentId: string; page: number }) {
@@ -188,10 +187,10 @@ function Helped({ id }: { id: string }) {
   if (mark.isSuccess) return <p className="v2-sub">{t('manual.thanks')}</p>;
   return (
     <div className="v2-row v2-gap-6">
-      <Button small tier="secondary" onClick={() => mark.mutate(true)}>
+      <Button small tier="ghost" onClick={() => mark.mutate(true)}>
         {t('manual.helped')}
       </Button>
-      <Button small onClick={() => mark.mutate(false)}>
+      <Button small tier="ghost" onClick={() => mark.mutate(false)}>
         {t('manual.notHelped')}
       </Button>
     </div>

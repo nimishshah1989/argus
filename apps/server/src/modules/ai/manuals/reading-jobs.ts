@@ -20,6 +20,12 @@ import { ReaderError, vectorLiteral, type Reader } from './reader.js';
 export const READ_QUEUE = 'document.read';
 export const EMBED_QUEUE = 'document.embed';
 
+/**
+ * Every read or embed job (ADR 0166): the worker beats every 30 s, so a job whose server restarted mid-batch is
+ * retried a minute later instead of waiting out its expiry; a batch is idempotent, so many retries cost nothing.
+ */
+export const BATCH_JOB = { heartbeatSeconds: 60, retryLimit: 20, retryDelay: 60 } as const;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMBED_BATCH = 32;
 const readPayloadOk = (raw: unknown): raw is ReadPayload => {
@@ -110,7 +116,7 @@ async function finish(deps: BatchDeps, p: ReadPayload, pages: number): Promise<'
     return true;
   });
   if (!cut) return fail(deps, p, pages);
-  await deps.boss.send(EMBED_QUEUE, { tenantId: p.tenantId, documentId: p.documentId });
+  await deps.boss.send(EMBED_QUEUE, { tenantId: p.tenantId, documentId: p.documentId }, BATCH_JOB);
   return 'ready';
 }
 
@@ -130,7 +136,7 @@ export async function runReadBatch(
     if (error instanceof ReaderError && error.code === 'unreadable') return fail(deps, job, 0);
     if (error instanceof ReaderError && error.code === 'busy') {
       // Another manual is being read: wait a minute without using up a retry.
-      await deps.boss.send(READ_QUEUE, job, { startAfter: 60 });
+      await deps.boss.send(READ_QUEUE, job, { ...BATCH_JOB, startAfter: 60 });
       return 'next';
     }
     throw error; // down: the job is tried again later
@@ -139,13 +145,16 @@ export async function runReadBatch(
   await storeBatch(deps, job, result, last);
   console.log(JSON.stringify({ job: READ_QUEUE, ...job, last, pages: result.pages }));
   if (last >= result.pages) return finish(deps, job, result.pages);
-  await deps.boss.send(READ_QUEUE, { ...job, first: last + 1 });
+  await deps.boss.send(READ_QUEUE, { ...job, first: last + 1 }, BATCH_JOB);
   return 'next';
 }
 
 /** Vectors for up to 32 rows still without one; queues itself again until none is left. */
 export async function runEmbed(deps: BatchDeps, raw: unknown): Promise<number> {
-  const p = raw as Partial<{ tenantId: string; documentId: string }>;
+  const p = (typeof raw === 'object' && raw !== null ? raw : {}) as Partial<{
+    tenantId: string;
+    documentId: string;
+  }>;
   if (!UUID.test(p.tenantId ?? '') || !UUID.test(p.documentId ?? '')) return 0;
   const { tenantId, documentId } = p as { tenantId: string; documentId: string };
   const todo = await withTenant(deps.pool, tenantId, async (tx) => {
@@ -168,6 +177,7 @@ export async function runEmbed(deps: BatchDeps, raw: unknown): Promise<number> {
     );
     await setEmbedModel(tx, tenantId, documentId, model);
   });
-  if (todo.rows.length === EMBED_BATCH) await deps.boss.send(EMBED_QUEUE, { tenantId, documentId });
+  if (todo.rows.length === EMBED_BATCH)
+    await deps.boss.send(EMBED_QUEUE, { tenantId, documentId }, BATCH_JOB);
   return todo.rows.length;
 }

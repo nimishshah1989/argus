@@ -6,7 +6,14 @@ import { manualContent } from '../../files/index.js';
 import { documentById, storeReading } from '../repo/manuals.js';
 import { chunksOf } from './library.js';
 import { READ_BATCH, type Reader } from './reader.js';
-import { EMBED_QUEUE, READ_QUEUE, runEmbed, runReadBatch, type BatchDeps } from './reading-jobs.js';
+import {
+  BATCH_JOB,
+  EMBED_QUEUE,
+  READ_QUEUE,
+  runEmbed,
+  runReadBatch,
+  type BatchDeps,
+} from './reading-jobs.js';
 
 /**
  * Reads one uploaded manual (ADR 0165, ADR 0166). The PDF never leaves our servers. A manual whose every page has a
@@ -23,8 +30,9 @@ export interface IngestPayload {
 const QUEUE = { policy: 'standard', retryLimit: 1, retryDelay: 60, expireInSeconds: 900 } as const;
 const BATCH_QUEUE = {
   policy: 'standard',
-  retryLimit: 2,
-  retryDelay: 120,
+  retryLimit: 20,
+  retryDelay: 60,
+  heartbeatSeconds: 60,
   expireInSeconds: 1800,
 } as const;
 const idsOk = (raw: unknown): raw is IngestPayload => {
@@ -119,13 +127,13 @@ export async function runIngest(
   let status: 'ready' | 'failed' | 'reading' = reading.status === 'ready' ? 'ready' : 'failed';
   if (reading.status === 'scans' && boss) {
     await ensureReadingQueues(boss);
-    await boss.send(READ_QUEUE, { ...ids, first: 1 });
+    await boss.send(READ_QUEUE, { ...ids, first: 1 }, BATCH_JOB);
     status = 'reading';
   } else {
     await storeText(pool, ids, reading);
     if (status === 'ready' && boss) {
       await ensureReadingQueues(boss);
-      await boss.send(EMBED_QUEUE, ids);
+      await boss.send(EMBED_QUEUE, ids, BATCH_JOB);
     }
   }
   console.log(JSON.stringify({ job: DOCUMENT_INGEST_QUEUE, ...ids, status }));
@@ -145,6 +153,7 @@ export async function ensureIngestQueue(boss: PgBoss): Promise<void> {
 async function ensureReadingQueues(boss: PgBoss): Promise<void> {
   for (const name of [READ_QUEUE, EMBED_QUEUE])
     if (!(await boss.getQueue(name))) await boss.createQueue(name, BATCH_QUEUE);
+    else await boss.updateQueue(name, { retryLimit: 20, retryDelay: 60 });
 }
 
 /** Creates the queues for every role and, unless the role is `api`, the workers. */

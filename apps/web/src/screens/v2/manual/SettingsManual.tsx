@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { ManualPageInfo } from '@uptimo/shared/manual-library';
+import { englishOf } from '@uptimo/shared/manual-text';
 import { getMe } from '../../../api.js';
 import { holds } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
@@ -20,6 +21,8 @@ import {
   pageText,
   setRowHidden,
 } from './api.js';
+import { CheckLines } from './CheckLines.js';
+import { checkOrder, shortDate } from './check-model.js';
 import { WordPairs } from './WordPairs.js';
 import { readingState } from './settings-model.js';
 import './manual.css';
@@ -55,7 +58,7 @@ export function ManualSettingsPage(): ReactNode {
                 {t('manual.admin.facts', {
                   kind: m.kind ? t(`manual.kind.${m.kind}`) : '',
                   models: m.models.join(', '),
-                  date: m.uploadedAt.slice(0, 10),
+                  date: shortDate(m.uploadedAt),
                 })}
                 {' · '}
                 {t(readingState(m).key, readingState(m).values ?? {})}
@@ -79,7 +82,8 @@ export function ManualSettingsPage(): ReactNode {
 function PageCheck({ id }: { id: string }) {
   const { t } = useTranslation();
   const pages = useQuery({ queryKey: ['manual-pages', id], queryFn: () => manualPages(id) });
-  const waiting = (pages.data ?? []).filter((p) => p.status === 'check');
+  // Pages where the readers disagree on a code come first: those are the ones that can send a mechanic wrong.
+  const waiting = checkOrder(pages.data ?? []);
   const [at, setAt] = useState(0);
   const page = waiting[Math.min(at, Math.max(0, waiting.length - 1))];
   return (
@@ -122,13 +126,9 @@ function CheckOne(p: { id: string; info: ManualPageInfo; left: number; next: () 
       await client.invalidateQueries({ queryKey: ['manual', p.id] });
     },
   });
-  const value = draft ?? text.data ?? '';
   return (
     <div className="v2-stack">
       <h3 className="v2-h3">{t('manual.admin.checkPage', { page: p.info.page, left: p.left })}</h3>
-      {p.info.unsure.length > 0 ? (
-        <Notice tone="risk" title={t('manual.admin.unsure', { codes: p.info.unsure.join(', ') })} />
-      ) : null}
       <div className="v2-manual-check">
         {picture.data ? (
           <img
@@ -139,10 +139,11 @@ function CheckOne(p: { id: string; info: ManualPageInfo; left: number; next: () 
         ) : (
           <p className="v2-sub">{t('manual.viewer.loading')}</p>
         )}
-        <textarea
-          aria-label={t('manual.viewer.showText')}
-          value={value}
-          onChange={(e) => setDraft(e.target.value)}
+        <CheckLines
+          text={text.data ?? ''}
+          codes={p.info.unsure}
+          draft={draft}
+          setDraft={setDraft}
         />
       </div>
       {save.isSuccess ? <p className="v2-sub">{t('manual.admin.saved')}</p> : null}
@@ -150,7 +151,10 @@ function CheckOne(p: { id: string; info: ManualPageInfo; left: number; next: () 
         <Button tier="secondary" disabled={save.isPending} onClick={() => save.mutate(undefined)}>
           {t('manual.admin.looksRight')}
         </Button>
-        <Button disabled={draft === null || save.isPending} onClick={() => save.mutate(value)}>
+        <Button
+          disabled={draft === null || save.isPending}
+          onClick={() => save.mutate(draft ?? undefined)}
+        >
           {t('manual.admin.saveFix')}
         </Button>
       </div>
@@ -182,7 +186,7 @@ function Hidden({ id }: { id: string }) {
           return (
             <li key={r.id} className="v2-manual-hit">
               {r.code ? <strong>{t('manual.alarm', { code: r.code })}</strong> : null}
-              <p className="v2-manual-text">{r.text}</p>
+              <p className="v2-manual-text">{englishOf(r.text)}</p>
               <span className="v2-sub">{t('manual.where', { title: r.title, page: r.page })}</span>
               <div className="v2-row v2-gap-6">
                 {open ? <span className="v2-sub">{t('manual.admin.shown')}</span> : null}

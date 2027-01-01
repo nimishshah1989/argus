@@ -326,12 +326,12 @@ export function TicketView(props: TicketViewProps): ReactNode {
         <Actions {...props} />
         <OpenPmRequests detail={detail} config={config} />
         {wantsLastTime(ticket) ? <LastTimeCard ticket={ticket} config={config} /> : null}
-        <TicketManualCard ticket={ticket} me={me} />
         {params.get('sla') === '1' ? <SlaTimers ticket={ticket} detailed config={config} /> : null}
         <Panel title={t('ticket.facts')}>
           <Facts rows={model.facts} />
         </Panel>
         <Minutes model={model} />
+        <TicketManualCard ticket={ticket} me={me} />
         <Report model={model} detail={detail} names={names} config={config} />
         <TicketPhotos ticketId={ticket.id} canAdd={addsPhotos(me)} />
         <History model={model} />

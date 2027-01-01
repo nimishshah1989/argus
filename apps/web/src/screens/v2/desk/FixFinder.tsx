@@ -9,6 +9,7 @@ import { getConfig, getMe, type Machine } from '../../../api.js';
 import { http } from '../../../data/index.js';
 import { tierClass } from '../../../ui/v2/button.js';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
+import { Icon } from '../../../ui/v2/icons.js';
 import { formatMinutes } from '../../../ui/v2/format.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { SpeakToFill } from '../../../ui/v2/speak-field.js';
@@ -179,16 +180,29 @@ function FixCard({ item }: { item: FixSearchCase }) {
           <span className="v2-fix-match">{t('fixFind.match', { match: item.match })}</span>
         )}
       </span>
-      <strong className="v2-fix-problem">{item.problem}</strong>
+      <strong className="v2-fix-problem">
+        <span className="v2-fix-problem-icon" aria-hidden="true">
+          <Icon name="wrench" size={16} />
+        </span>
+        {item.problem}
+      </strong>
       <dl className="v2-fix-facts">
-        <dt>{t('fixFind.action')}</dt>
-        <dd>{said(item.action)}</dd>
-        <dt>{t('fixFind.spares')}</dt>
-        <dd>{said(item.spares)}</dd>
-        <dt>{t('fixFind.who')}</dt>
-        <dd>{said(item.doneBy)}</dd>
-        <dt>{t('fixFind.hours')}</dt>
-        <dd>{formatMinutes(Math.round(item.hours * 60))}</dd>
+        <div>
+          <dt>{t('fixFind.action')}</dt>
+          <dd>{said(item.action)}</dd>
+        </div>
+        <div>
+          <dt>{t('fixFind.spares')}</dt>
+          <dd>{said(item.spares)}</dd>
+        </div>
+        <div>
+          <dt>{t('fixFind.who')}</dt>
+          <dd>{said(item.doneBy)}</dd>
+        </div>
+        <div>
+          <dt>{t('fixFind.hours')}</dt>
+          <dd>{formatMinutes(Math.round(item.hours * 60))}</dd>
+        </div>
       </dl>
       <Link className="v2-fix-open" to={`/desk/${item.ticketId}`}>
         {t('fixFind.openCase')}

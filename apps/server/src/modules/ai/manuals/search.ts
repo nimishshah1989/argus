@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg';
 import { chunksByCode, chunksByMeaning, chunksByWords, type LibraryHit } from '../repo/library.js';
-import { codesAsked } from './codes.js';
+import { alarmRowCount, codesAsked } from './codes.js';
 import { fuse, questionInManualWords } from './library.js';
 import { searchWords } from './passages.js';
 import { vectorLiteral, type Reader } from './reader.js';
@@ -19,6 +19,12 @@ export function isFound(result: LibraryResult): boolean {
   if (result.best !== null) return result.best >= MEANING_FLOOR;
   return result.hits.length > 0;
 }
+
+/**
+ * A page of an alarm table read as one passage runs several alarms together; each of its rows is also kept on its own
+ * (codeRows), so the rows answer and the whole table never does.
+ */
+const notATable = (h: LibraryHit): boolean => h.kind !== 'passage' || alarmRowCount(h.body) < 2;
 
 /** How many rows each search brings before they are merged. */
 const EACH = 20;
@@ -56,20 +62,15 @@ export async function searchLibrary(
     codes: codesAsked(text),
     limit: 4,
   });
-  const byWords = await chunksByWords(tx, tenantId, {
-    documentIds,
-    words: searchWords(questionInManualWords(text, query.words)),
-    limit: EACH,
-  });
-  let vector = query.vector ?? null;
-  if (vector === null && reader !== null) vector = await embedQuestion(reader, text);
-  const byMeaning = vector
-    ? await chunksByMeaning(tx, tenantId, {
-        documentIds,
-        vector: vectorLiteral(vector),
-        limit: EACH,
-      })
-    : [];
+  const byWords = (
+    await chunksByWords(tx, tenantId, {
+      documentIds,
+      words: searchWords(questionInManualWords(text, query.words)),
+      limit: EACH,
+    })
+  ).filter(notATable);
+  const meaning = await byMeaningOf(tx, tenantId, reader, query);
+  const byMeaning = meaning.filter(notATable);
   const all = new Map<string, LibraryHit>();
   for (const h of [...byCode, ...byWords, ...byMeaning]) all.set(h.id, h);
   const similarity = new Map(byMeaning.map((h) => [h.id, h.similarity]));
@@ -93,9 +94,26 @@ export async function searchLibrary(
       ],
       similarity: similarity.get(id) ?? null,
     })),
-    best: byMeaning.length > 0 ? byMeaning[0]!.similarity : null,
+    best: meaning.length > 0 ? meaning[0]!.similarity : null,
     codeFound: byCode.length > 0,
   };
+}
+
+/** Rows close in meaning to the question (ADR 0166), or none when there is no reader or it fails. */
+async function byMeaningOf(
+  tx: Db,
+  tenantId: string,
+  reader: Reader | null,
+  query: { documentIds: string[]; text: string; vector?: number[] | null },
+): Promise<(LibraryHit & { similarity: number })[]> {
+  let vector = query.vector ?? null;
+  if (vector === null && reader !== null) vector = await embedQuestion(reader, query.text);
+  if (!vector) return [];
+  return chunksByMeaning(tx, tenantId, {
+    documentIds: query.documentIds,
+    vector: vectorLiteral(vector),
+    limit: EACH,
+  });
 }
 
 /** The question's vector, or null when the reader is down: a question still gets code and word search. */

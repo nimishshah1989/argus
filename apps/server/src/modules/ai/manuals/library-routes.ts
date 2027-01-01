@@ -15,6 +15,7 @@ import {
   contract,
   fieldProblem,
   idOrNotFound,
+  jobDb,
   withTenant,
   type AppConfig,
   type AuthContext,
@@ -38,7 +39,7 @@ import { codesAsked } from './codes.js';
 import { chunksOf } from './library.js';
 import { manualOf } from './manual-view.js';
 import type { Reader } from './reader.js';
-import { EMBED_QUEUE } from './reading-jobs.js';
+import { BATCH_JOB, EMBED_QUEUE } from './reading-jobs.js';
 import {
   embedQuestion,
   isFound,
@@ -240,7 +241,10 @@ function registerPages(app: FastifyInstance, pool: Pool): void {
   });
 }
 
-/** Cuts a manual's rows again from its pages (or only clears their vectors) and queues the vectors. */
+/**
+ * Cuts a manual's rows again from its pages (or only clears their vectors) and queues the vectors in the same
+ * transaction, so the job never runs before the new rows are there.
+ */
 async function recut(
   config: AppConfig,
   tx: Db,
@@ -250,7 +254,12 @@ async function recut(
   const { tenantId, id } = ids;
   if (pages) await replaceChunks(tx, tenantId, id, chunksOf(await pageTexts(tx, tenantId, id)));
   else await clearVectors(tx, tenantId, id);
-  if (config.jobBoss) await config.jobBoss.send(EMBED_QUEUE, { tenantId, documentId: id });
+  if (config.jobBoss)
+    await config.jobBoss.send(
+      EMBED_QUEUE,
+      { tenantId, documentId: id },
+      { ...BATCH_JOB, db: jobDb(tx as PoolClient) },
+    );
 }
 
 function registerCheck(app: FastifyInstance, config: AppConfig): void {

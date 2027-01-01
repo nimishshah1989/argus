@@ -136,3 +136,28 @@ export function fuse(
   }
   return out;
 }
+
+export interface WithheldBefore {
+  page: number;
+  code: string | null;
+  body: string;
+}
+
+/**
+ * Rows cut again after a page correction keep every earlier "withheld" decision (ADR 0166): a new row is withheld when
+ * its rule says so, when a withheld row of the same page had its code or its text, and, when a withheld row of a page
+ * matches no new row, every new row of that page stays withheld until a person releases it. Errs on withholding.
+ */
+export function keepWithheld(
+  before: readonly WithheldBefore[],
+  next: readonly LibraryChunk[],
+): LibraryChunk[] {
+  const same = (w: WithheldBefore, c: LibraryChunk) =>
+    w.page === c.page && ((w.code !== null && w.code === c.code) || w.body === c.body);
+  const lostPages = new Set(before.filter((w) => !next.some((c) => same(w, c))).map((w) => w.page));
+  return next.map((c) =>
+    c.restricted || lostPages.has(c.page) || before.some((w) => same(w, c))
+      ? { ...c, restricted: true }
+      : c,
+  );
+}

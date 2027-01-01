@@ -1,5 +1,6 @@
 import type { ManualAnswerReply, ManualPoint } from '@uptimo/shared/manuals';
 import type { ManualHit, ManualSearchReply } from '@uptimo/shared/manual-library';
+import { alarmParts, englishOf, wordShare, type AlarmParts } from '@uptimo/shared/manual-text';
 
 /**
  * What the "From the manual" block shows (ADR 0166), as pure rules: the written answer first with its page links,
@@ -49,61 +50,29 @@ export const pageHref = (documentId: string, page: number): string =>
 /** How long to keep asking for a written answer before showing the passages alone. */
 export const ANSWER_WAIT_MS = 90_000;
 
-// Chinese (and Japanese/Korean) letters and their full-width punctuation: dropped from a passage that also has
-// English, because the plant reads the English half of a bilingual manual (ADR 0166).
-const CJK = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]+/gu;
+/** A passage that reads this badly (share of real words) is not offered on its own: the page link still is. */
+export const MIN_WORDS = 0.45;
+/** At most this many of the manual's own rows are shown under an answer or a question. */
+export const SHOWN_ROWS = 3;
+
+export type ShownRow =
+  | { hit: ManualHit; kind: 'alarm'; alarm: AlarmParts }
+  | { hit: ManualHit; kind: 'text'; text: string };
 
 /**
- * A passage as a mechanic reads it: the English half of a bilingual row, a title the table repeated said once, no
- * table bars or heading marks. A passage with no English at all is kept as read.
+ * The manual's own rows as a mechanic reads them (ADR 0166): an alarm row as its title, cause and numbered steps (or
+ * its title alone when it cannot be split cleanly), other passages as their English; a badly read passage and an
+ * alarm with no name are left out; a passage whose page already has its alarm row listed is left out; at most three.
  */
-export function readable(text: string, alarm = false): string {
-  const latin = text.replace(CJK, ' ');
-  if (!/[A-Za-z]{3}/.test(latin)) return text.trim();
-  const seen = new Set<string>();
-  const parts = latin
-    .split(/\s*\|\s*/)
-    .map((part) =>
-      part
-        .replace(/^#+\s*/gm, '')
-        .replace(/[ \t]+/g, ' ')
-        .replace(/\s*\n\s*/g, '\n')
-        .trim(),
-    )
-    .filter((part) => /[A-Za-z0-9]/.test(part))
-    .filter((part) => {
-      const key = part.toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  const joined = parts
-    .join('\n')
-    .replace(/\n{2,}/g, '\n')
-    .trim();
-  return alarm ? alarmRow(joined) : joined;
-}
-
-/**
- * An alarm row of a bilingual table, once the Chinese is gone, still carries its numbering and quoted keys between
- * the title and "Cause(s):". Kept: the title line, then the manual's own "Cause(s):" and "Troubleshooting:" parts.
- */
-function alarmRow(text: string): string {
-  const cause = /Cause\(s\)\s*:/i.exec(text);
-  if (!cause) return text;
-  const title = text.slice(0, cause.index).split('\n')[0]!.trim();
-  const rest = text.slice(cause.index);
-  const fix = /Troubleshooting\s*:/i.exec(rest);
-  const tidy = (part: string) =>
-    part
-      .replace(/(?:\b\d\.\s*(?=\d\.|"|$|\s*\d\.))+/g, ' ')
-      .replace(/(?:\s"[A-Za-z]+")+(?=\s+Troubleshooting|\s*$)/g, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-  const lines = fix
-    ? [title, tidy(rest.slice(0, fix.index)), tidy(rest.slice(fix.index))]
-    : [title, tidy(rest)];
-  return lines.filter((l) => l !== '').join('\n');
+export function shownRows(hits: readonly ManualHit[], most = SHOWN_ROWS): ShownRow[] {
+  return withoutRepeats(hits)
+    .flatMap((hit): ShownRow[] => {
+      const alarm = hit.kind === 'alarm' ? alarmParts(hit.text) : null;
+      if (alarm) return alarm.title ? [{ hit, kind: 'alarm', alarm }] : [];
+      if (wordShare(hit.text) < MIN_WORDS) return [];
+      return [{ hit, kind: 'text', text: englishOf(hit.text) }];
+    })
+    .slice(0, most);
 }
 
 /** A passage on a page whose alarm row is already listed says the same thing again: the alarm row stays, once. */
@@ -112,4 +81,42 @@ export function withoutRepeats(hits: readonly ManualHit[]): ManualHit[] {
     hits.filter((h) => h.kind === 'alarm').map((h) => `${h.documentId}:${h.page}`),
   );
   return hits.filter((h) => h.kind === 'alarm' || !alarmPages.has(`${h.documentId}:${h.page}`));
+}
+
+const STOP = new Set(
+  'the and not for with from into when after again what how why does cannot cant wont will are was has have had this that machine alarm error problem fault issue working work coming comes come'.split(
+    ' ',
+  ),
+);
+/** The content words of a text, cut to a common stem: "delivering" and "deliver" are one word. */
+function contentWords(text: string): Set<string> {
+  return new Set(
+    text
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 3 && !STOP.has(w))
+      .map((w) => w.replace(/(ing|ed|es|s)$/, '')),
+  );
+}
+
+/**
+ * The one row a breakdown's "Manual says" shows (ADR 0166), or null when none matches well: an alarm the ticket names
+ * by its number, else a row whose alarm title shares at least two words with the problem ("Pallet clamp alarm" and
+ * "Pallet clamp time out"). Meaning alone is not enough: "Coolant pump not delivering" is close in meaning to "Coolant
+ * tank high level", which would send a mechanic the wrong way.
+ */
+export function strongMatch(
+  problem: string,
+  named: readonly ManualHit[],
+  hits: readonly ManualHit[],
+): ShownRow | null {
+  const first = shownRows(named, 1)[0];
+  if (first) return first;
+  const asked = contentWords(problem);
+  for (const row of shownRows(hits, 5)) {
+    if (row.kind !== 'alarm') continue;
+    const shared = [...contentWords(row.alarm.title)].filter((w) => asked.has(w));
+    if (shared.length >= 2) return row;
+  }
+  return null;
 }

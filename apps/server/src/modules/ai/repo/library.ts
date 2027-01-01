@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-import type { LibraryChunk } from '../manuals/library.js';
+import { keepWithheld, type LibraryChunk } from '../manuals/library.js';
 
 type Db = Pick<PoolClient, 'query'>;
 
@@ -90,13 +90,24 @@ export async function readPageCount(tx: Db, tenantId: string, documentId: string
   return Number(row?.n ?? 0);
 }
 
-/** A manual's searched rows, replacing any earlier ones; their vectors are filled in afterwards. */
+/**
+ * A manual's searched rows, replacing any earlier ones; their vectors are filled in afterwards. Rows withheld before
+ * (by the rule or by a person) stay withheld (keepWithheld).
+ */
 export async function replaceChunks(
   tx: Db,
   tenantId: string,
   documentId: string,
-  chunks: LibraryChunk[],
+  cut: LibraryChunk[],
 ): Promise<void> {
+  const before = (
+    await tx.query(
+      `SELECT page, code, body FROM document_chunk
+        WHERE tenant_id = $1 AND document_id = $2 AND restricted`,
+      [tenantId, documentId],
+    )
+  ).rows as { page: number; code: string | null; body: string }[];
+  const chunks = keepWithheld(before, cut);
   await tx.query('DELETE FROM document_chunk WHERE tenant_id = $1 AND document_id = $2', [
     tenantId,
     documentId,
@@ -128,7 +139,7 @@ export async function chunksWithoutVector(
   const rows = (
     await tx.query(
       `SELECT id, section, body FROM document_chunk
-        WHERE tenant_id = $1 AND document_id = $2 AND embedding IS NULL
+        WHERE tenant_id = $1 AND document_id = $2 AND embedding IS NULL AND NOT restricted
         ORDER BY seq LIMIT $3`,
       [tenantId, documentId, limit],
     )
@@ -211,7 +222,8 @@ const toHit = (r: Record<string, unknown>): LibraryHit => ({
   body: r.body as string,
 });
 /** Only what may be shown: ready manuals, rows that are not withheld. */
-const SHOWN = `c.tenant_id = $1 AND c.document_id = ANY($2::uuid[]) AND d.status = 'ready' AND NOT c.restricted`;
+const SHOWN = `c.tenant_id = $1 AND c.document_id = ANY($2::uuid[]) AND d.status = 'ready' AND d.replaced_at IS NULL
+  AND NOT c.restricted`;
 
 /** Alarm and signal rows with exactly these codes, alarms first. */
 /** A signal asked about ("X0.7") is also found in the alarm rows whose cause names it, as a whole code. */

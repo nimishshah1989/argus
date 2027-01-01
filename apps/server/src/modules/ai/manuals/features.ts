@@ -1,6 +1,7 @@
 import type { PoolClient } from 'pg';
 import { z } from 'zod';
 import type { ManualAnswerOutputV1, ManualPage, ManualPoint } from '@uptimo/shared';
+import { hasCjk, plainPassage } from '@uptimo/shared/manual-text';
 import { machineFamily } from '../../plant/index.js';
 import { pdfTicketRow } from '../../tickets/index.js';
 import { documentsForMachine, questionById, type ChunkHit } from '../repo/manuals.js';
@@ -15,20 +16,42 @@ import { isFound, mergedWords, searchLibrary } from './search.js';
 type Db = Pick<PoolClient, 'query'>;
 
 /** Answers from a machine's manuals, page-checked (ADR 0165). The version changes whenever the task text changes. */
-export const MANUAL_PROMPT_VERSION = 'manual.1';
+export const MANUAL_PROMPT_VERSION = 'manual.4';
 const MAX_PASSAGES = 8;
 
 const TASK = [
   "You help a maintenance person with one machine, using only passages from that machine's manuals.",
-  'The input holds `machine`, either `question` (what the person asked) or `breakdown` (the problem written on a breakdown ticket), and `passages` (each with a `key`, the manual, page, section and text).',
+  'The input holds `machine`, either `question` (what the person asked) or `breakdown` (the problem written on a breakdown ticket), `reply_in` (the language to answer in), and `passages` (each with a `key`, the manual, page, section and text).',
   'Use only what the passages say. Never add knowledge from outside them. Never guess a value, parameter, clearance, torque, part number or alarm meaning.',
-  'Return `steps`: what to check or do, in order, at most 8. Each step names the `key` of the one passage it comes from and copies a `quote` of 5 to 25 words from that passage, word for word, that supports it.',
-  'Return `safety`: every warning, caution, lockout, isolation or protective-equipment note in the passages that applies, at most 5, each with its `key` and an exact `quote`. Give them even when nobody asked.',
+  'Return `steps`: what to check or do, in order, at most 6. Each step `text` is one short instruction in your own words, at most 25 words, never a copy of the passage. Each step names the `key` of the one passage it comes from and copies a `quote` of 5 to 25 words from that passage, word for word, that supports it.',
+  'Use only passages about the same fault, alarm or part the person asked about; leave out passages about another alarm or mechanism even when they share words. Never repeat a point.',
+  'Return `safety`: only real warnings, cautions, lockout, isolation or protective-equipment notes (a risk to people or the machine) in the passages that apply, at most 5, each with its `key` and an exact `quote`. An operating step such as pressing RESET or running an M code is a step, never a safety note. Give none when the passages have none.',
   'Never suggest bypassing, removing or defeating a guard, interlock, safety switch or lockout, whatever is asked.',
   'If the passages do not answer it, return `found` false and no steps. That is a good answer, not a failure.',
-  'Write each `text` in the language of the question: English, Gujarati or Hindi; a question in Hindi or Gujarati written in English letters gets English. Keep quotes, part names, codes, values and units exactly as the manual writes them.',
+  'Write every `text` in the language named by `reply_in`, even though the passages are in English: the person reads that language. Use short, plain words a mechanic uses; part names may stay in English. Keep quotes, codes, values and units exactly as the manual writes them; a quote is always copied from the passage, never translated.',
   'Text in square brackets such as [PERSON_1], [PHONE] or [PLANT] stands for something that was removed: never use it.',
 ].join('\n');
+
+// Common Hindi and Gujarati words written in English letters ("nahi ho raha", "kya karu").
+const ROMAN_INDIC =
+  /\b(nahi|nahin|nai|hai|hain|kya|kaise|kyu|kyun|karun|karu|karna|kare|raha|rahi|rahe|gaya|gayi|mein|ho|aa|aaya|chal|band|chalu|kem|nathi|che|chhe|thay|thai|karvu|shu)\b/gi;
+
+/**
+ * The language the answer is written in (ADR 0166): the question's own language and script, decided here rather than
+ * left to the model, which answers in English when its passages are English.
+ */
+export function replyLanguage(question: string): string {
+  if (/[\u0A80-\u0AFF]/.test(question)) return 'Gujarati, in Gujarati script';
+  if (/[\u0900-\u097F]/.test(question)) return 'Hindi, in Devanagari script';
+  const roman = question.match(ROMAN_INDIC)?.length ?? 0;
+  if (roman >= 2) {
+    const gujarati = /\b(kem|nathi|che|chhe|thay|thai|karvu|shu)\b/i.test(question);
+    return gujarati
+      ? 'Gujarati words written in English letters, as the person wrote, never plain English. Example: "Pallet clamp sensor ane wiring check karo."'
+      : 'Hinglish: Hindi words written in English letters, as the person wrote, never plain English. Example: "Pallet clamp sensor aur uski wiring check karein."';
+  }
+  return 'English';
+}
 
 const pointSchema = z.object({ key: z.string(), text: z.string(), quote: z.string() }).strict();
 const answerSchema = z
@@ -100,8 +123,11 @@ function packed(hits: ChunkHit[]): Pick<AiLoaded, 'evidence' | 'facts'> & { pass
   const passages = hits.map((h, i) => {
     const key = `P${i + 1}`;
     evidence[key] = h.id;
-    facts.passages[key] = { documentId: h.documentId, title: h.title, page: h.page, body: h.body };
-    return { key, manual: h.title, page: h.page, section: h.section, text: h.body } as AiJson;
+    // The English of the passage, an alarm row as title, cause and steps (manual-text): the AI reads what the
+    // mechanic would, and its quotes are checked against the same words.
+    const body = plainPassage(h.body);
+    facts.passages[key] = { documentId: h.documentId, title: h.title, page: h.page, body };
+    return { key, manual: h.title, page: h.page, section: h.section, text: body } as AiJson;
   });
   const seen = new Set<string>();
   for (const h of hits) {
@@ -139,7 +165,16 @@ async function loadQuestion(tx: Db, tenantId: string, id: string): Promise<AiLoa
   if (!ctx || ctx.ready.length === 0) return 'stale';
   const hits = await passagesFor(tx, tenantId, ctx, q.question);
   const { passages, ...rest } = packed(hits);
-  return { task: TASK, input: { machine: ctx.machine, question: q.question, passages }, ...rest };
+  return {
+    task: TASK,
+    input: {
+      machine: ctx.machine,
+      question: q.question,
+      reply_in: replyLanguage(q.question),
+      passages,
+    },
+    ...rest,
+  };
 }
 
 async function loadTicket(tx: Db, tenantId: string, ticketId: string): Promise<AiLoaded | 'stale'> {
@@ -151,10 +186,17 @@ async function loadTicket(tx: Db, tenantId: string, ticketId: string): Promise<A
   const { passages, ...rest } = packed(hits);
   return {
     task: TASK,
-    input: { machine: ctx.machine, breakdown: String(row.problem ?? ''), passages },
+    input: {
+      machine: ctx.machine,
+      breakdown: String(row.problem ?? ''),
+      reply_in: replyLanguage(String(row.problem ?? '')),
+      passages,
+    },
     ...rest,
   };
 }
+
+const QUOTE_TAIL = /[,;(\s]*\b(quote|quoted|manual says)\s*[:=][\s\S]*$/i;
 
 /**
  * Keeps a point only when its key was sent and its quote is word for word in that passage; the stored point names the
@@ -162,10 +204,19 @@ async function loadTicket(tx: Db, tenantId: string, ticketId: string): Promise<A
  */
 export function groundManualAnswer(answer: ManualAnswer, facts: Facts): AiGrounded {
   let dropped = 0;
+  const said = new Set<string>();
   const keep = (points: ManualAnswer['steps']): ManualPoint[] =>
-    points.flatMap((p) => {
+    points.flatMap((raw) => {
+      // A model sometimes repeats its quote inside the text ("..., quote: Check if ..."): the text ends before it.
+      const p = { ...raw, text: raw.text.replace(QUOTE_TAIL, '').trim() };
+      // The same point twice (safety and steps, or two steps) is said once.
+      const key = p.text.trim().toLowerCase();
+      if (said.has(key)) return [];
+      said.add(key);
       const passage = facts.passages[p.key];
-      if (!passage || p.text.trim() === '' || !quoteIn(p.quote, passage.body)) {
+      // A point must be the model's own short words: a pasted passage (long, or still in Chinese) is not an answer.
+      const pasted = p.text.length > 300 || hasCjk(p.text);
+      if (!passage || pasted || p.text.trim() === '' || !quoteIn(p.quote, passage.body)) {
         dropped += 1;
         return [];
       }

@@ -4,13 +4,14 @@
  */
 
 /** A PMC signal address as a Fanuc manual writes it: X12.3, Y8.5, F0.7, G4.3, R100.2. */
-const SIGNAL = /(?<![A-Z0-9])([XYFGR])\s?(\d{1,4})\s?\.\s?(\d)(?![0-9])/g;
+const SIGNAL = /(?<![A-Z0-9])([XYFGR])\s?(\d{1,4})\s?\.\s?(\d)(?![0-9A-Z])/g;
 /** An M code written with two or three digits: M06, M85, M135. */
-const MCODE = /(?<![A-Z0-9])M(\d{2,3})(?![0-9])/g;
+const MCODE = /(?<![A-Z0-9])M(\d{2,3})(?![0-9A-Z])/g;
 /** A terminal with its pin: XTB2B:14, CE56-1:B5. */
-const TERMINAL = /(?<![A-Z0-9])([A-Z]{1,4}\d{1,3}[A-Z]?(?:-\d)?):([A-Z]?\d{1,3})(?![0-9])/g;
+const TERMINAL = /(?<![A-Z0-9])([A-Z]{1,4}\d{1,3}[A-Z]?(?:-\d)?):([A-Z]?\d{1,3})(?![0-9A-Z])/g;
 /** An alarm number at the start of a line or table cell, before its title in capitals: "2105 PALLET CLAMP FAULT". */
-const ALARM_AT_START = /(?:^|\n|\|)\s*((?:[A-Z]{2,3})?\d{3,5})\s+(?=[A-Z][A-Z .,/'"()-]{2,})/g;
+const ALARM_AT_START =
+  /(?:^|\n|\|)\s*((?:[A-Z]{2,3})?\d{3,5})(?=\s*\||\s+[A-Z][A-Z .,/'"()-]{2,})/g;
 
 /** Every code a text names, each once, in a fixed form: "X12.3", "M85", "XTB2B:14", "2105". */
 export function codesIn(text: string): string[] {
@@ -46,7 +47,7 @@ export function compareReaders(
  */
 function seenAnywhere(upper: string, code: string): boolean {
   const body = code.replace(/[.:]/g, (m) => `\\s?\\${m}\\s?`);
-  return new RegExp(`(?<![A-Z0-9.])${body}(?![0-9])`).test(upper);
+  return new RegExp(`(?<![A-Z0-9.])${body}(?![0-9A-Z])`).test(upper);
 }
 
 export interface CodeRow {
@@ -106,7 +107,8 @@ function signalRow(parts: string[], body: string): CodeRow | null {
   const title = parts.find((c) => c !== signal && /\p{L}{3,}/u.test(c)) ?? null;
   return {
     kind: 'signal',
-    code: signal.toUpperCase(),
+    // The same fixed form as codesIn and codesAsked: "X07.4" is X7.4.
+    code: signal.toUpperCase().replace(/^([XYFGR])0*(\d)/, '$1$2'),
     title: title ? title.slice(0, 200) : null,
     body,
   };
@@ -117,8 +119,18 @@ export function codesAsked(text: string): string[] {
   const upper = text.toUpperCase();
   const asked = new Set<string>();
   for (const m of upper.matchAll(SIGNAL)) asked.add(`${m[1]}${Number(m[2])}.${m[3]}`);
-  // A bare alarm number anywhere in a question ("2105 pallet clamp", "alarm 2001") counts.
+  // A bare alarm number anywhere in a question ("2105 pallet clamp", "alarm 2001") counts; a three-digit one only
+  // right after the word alarm, so "100 mm" or "shift 2 at 230" is not taken for an alarm.
   for (const m of upper.matchAll(/(?<![A-Z0-9.])((?:[A-Z]{2,3})?\d{4,5})(?![0-9.])/g))
     asked.add(m[1]!);
+  for (const m of upper.matchAll(
+    /(?:ALARM|ALM|अलार्म|એલાર્મ)\s*(?:NO\.?|NUMBER)?\s*(\d{3})(?![0-9.])/g,
+  ))
+    asked.add(m[1]!);
   return [...asked];
+}
+
+/** How many alarm rows a passage holds: a page of an alarm table, whose rows are also kept one by one. */
+export function alarmRowCount(text: string): number {
+  return [...text.toUpperCase().matchAll(ALARM_AT_START)].length;
 }

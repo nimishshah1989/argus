@@ -14,6 +14,9 @@ export function WordPairs({ id, words }: { id: string; words: Record<string, str
     const known = wordsToPairs(words);
     return known.length > 0 ? known : [{ manual: '', ours: '' }];
   });
+  // Save is on only once the whole pairs differ from what is saved.
+  const changed =
+    JSON.stringify(pairsToWords(pairs)) !== JSON.stringify(pairsToWords(wordsToPairs(words)));
   const save = useMutation({
     mutationFn: () => saveWords(id, pairsToWords(pairs)),
     onSuccess: (m) => client.setQueryData(['manual', id], m),
@@ -46,7 +49,12 @@ export function WordPairs({ id, words }: { id: string; words: Record<string, str
           <Button small onClick={() => setPairs([...pairs, { manual: '', ours: '' }])}>
             {t('manual.admin.add')}
           </Button>
-          <Button small tier="secondary" disabled={save.isPending} onClick={() => save.mutate()}>
+          <Button
+            small
+            tier="secondary"
+            disabled={!changed || save.isPending}
+            onClick={() => save.mutate()}
+          >
             {t('manual.admin.saveWords')}
           </Button>
           {save.isSuccess ? <span className="v2-sub">{t('manual.admin.saved')}</span> : null}

@@ -113,7 +113,7 @@ type Claimed = { id: string; attempts: number };
 type Progress = Pick<
   AiLogLine,
   'suggestionId' | 'attempt' | 'inputTokens' | 'outputTokens' | 'costMicroUsd' | 'evidenceDropped'
->;
+> & { modelRef?: string };
 
 const NO_USAGE: AiUsage = { inputTokens: 0, outputTokens: 0 };
 
@@ -321,9 +321,13 @@ async function call(
   return settleCall(payload, ctx.claimed, settled, ctx.rt);
 }
 
-/** Manual answers run on their own provider when one is set (ADR 0166), else on the main one; both need the record. */
+/** Manual answers run on their own provider when one is chosen (ADR 0166), else on the main one; both need the
+ * record. A chosen provider without its key is off: the question never falls back to the main provider. */
 function manualsRuntime(base: AiRuntime): AiRuntime | AiOutcome {
-  const rt = base.manuals?.provider ? { ...base, ...base.manuals } : base;
+  if (base.manuals && !base.manuals.provider) return 'no_provider';
+  const rt = base.manuals?.provider
+    ? { ...base, config: base.manuals.config, provider: base.manuals.provider }
+    : base;
   return rt.config.production && rt.config.residencyRecord === null ? 'no_residency' : rt;
 }
 
@@ -349,6 +353,8 @@ async function execute(
   if (typeof rt === 'string') return rt;
   const provider = rt.provider;
   if (!provider) return 'no_provider';
+  // The log names the model that was actually asked (a manual answer may go to its own provider).
+  progress.modelRef = provider.modelRef;
   const prepared = await prepare(payload, feature, rt);
   if (typeof prepared === 'string') return prepared;
   const claimed = await claim(payload, prepared, provider, rt);
@@ -374,14 +380,15 @@ export async function runSuggest(raw: unknown, rt: AiRuntime): Promise<AiOutcome
     evidenceDropped: 0,
   };
   const outcome = await execute(payload, rt, progress);
+  const { modelRef, ...counts } = progress;
   rt.log({
     tenantId: payload.tenantId,
     module: 'ai',
     job: 'ai.suggest',
     feature: payload.feature,
     promptVersion: payload.promptVersion,
-    modelRef: rt.provider?.modelRef ?? 'none',
-    ...progress,
+    modelRef: modelRef ?? rt.provider?.modelRef ?? 'none',
+    ...counts,
     outcome,
     durationMs: Date.now() - started,
   });

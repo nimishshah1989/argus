@@ -32,8 +32,12 @@ function priceOf(env: Env, name: string, listed: number | undefined): number {
 
 export interface ManualsAi {
   config: AiConfig;
-  provider: AiProvider;
+  /** Null when the chosen service has no key: manual answers are then off, never sent to the main provider. */
+  provider: AiProvider | null;
 }
+
+/** The chosen service is missing its key: fail closed (answers off), so no question goes to another provider. */
+const off = (base: AiConfig): ManualsAi => ({ config: { ...base, apiKey: null }, provider: null });
 
 export function manualsAiFromEnv(env: Env, base: AiConfig): ManualsAi | null {
   const which = present(env.AI_MANUALS_PROVIDER);
@@ -49,9 +53,9 @@ export function manualsAiFromEnv(env: Env, base: AiConfig): ManualsAi | null {
 
 const MAX_OUTPUT = 4096;
 
-function sarvamOf(env: Env, base: AiConfig): ManualsAi | null {
+function sarvamOf(env: Env, base: AiConfig): ManualsAi {
   const apiKey = present(env.SARVAM_API_KEY);
-  if (apiKey === null) return null;
+  if (apiKey === null) return off(base);
   const model = present(env.AI_MANUALS_MODEL) ?? 'sarvam-105b-conversations';
   const { provider: _p, bedrockRegion: _r, ...rest } = base;
   const config: AiConfig = {
@@ -69,9 +73,9 @@ function sarvamOf(env: Env, base: AiConfig): ManualsAi | null {
   return { config, provider };
 }
 
-function bedrockOf(env: Env, base: AiConfig): ManualsAi | null {
+function bedrockOf(env: Env, base: AiConfig): ManualsAi {
   const apiKey = present(env.AWS_BEARER_TOKEN_BEDROCK);
-  if (apiKey === null) return null;
+  if (apiKey === null) return off(base);
   const model = present(env.AI_MANUALS_MODEL) ?? BEDROCK_DEFAULT;
   const region = present(env.AI_MANUALS_REGION) ?? 'ap-south-1';
   const config: AiConfig = {
