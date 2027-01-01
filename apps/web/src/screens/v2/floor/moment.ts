@@ -1,5 +1,6 @@
 import { formatDateTime } from '../../../components/format.js';
 import { clock } from '../../../faces/floor/use-floor.js';
+import { plantZone } from '../../../offline/cache.js';
 
 /** The plant-clock day of a moment, "2027-01-01". */
 const dayOf = (iso: string, timeZone?: string): string =>
@@ -21,7 +22,9 @@ export function momentOf(
   timeZone?: string,
 ): string {
   if (!iso || Number.isNaN(new Date(iso).getTime())) return '';
-  const [then, today] = [dayOf(iso, timeZone), dayOf(nowIso, timeZone)];
-  if (then === today) return clock(iso, timeZone);
-  return formatDateTime(iso, timeZone, then.slice(0, 4) !== today.slice(0, 4));
+  // one zone for the day test and the printed time: the plant's, else the one this login last read
+  const zone = timeZone ?? plantZone();
+  const [then, today] = [dayOf(iso, zone), dayOf(nowIso, zone)];
+  if (then === today) return clock(iso, zone);
+  return formatDateTime(iso, zone, then.slice(0, 4) !== today.slice(0, 4));
 }
