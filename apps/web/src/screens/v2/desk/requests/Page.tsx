@@ -145,7 +145,8 @@ function RequestsBody(p: {
   const user = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
   const { sources } = p;
   // A shared floor phone asks for nothing (the server refuses it too): say so, and nothing else.
-  if (user?.shared === true) return <Notice tone="neutral" title={t('requests.shared')} />;
+  if (user?.shared === true || user?.role === 'board')
+    return <Notice tone="neutral" title={t('requests.shared')} />;
   if (!sources.some((s) => s.ready || s.failed)) return <Skeleton />;
   return (
     <div className="requests-page">

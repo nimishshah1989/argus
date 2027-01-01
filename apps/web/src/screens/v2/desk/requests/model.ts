@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import {
+  LEAVE_MAX_DAYS,
   leaveDays,
   nextStep,
   overAllowance,
@@ -8,19 +9,10 @@ import {
 } from '@uptimo/domain/approvals';
 import type { ApprovalStep } from '@uptimo/shared/approval-steps';
 import type { LeaveHomeReply, LeaveRequest } from '@uptimo/shared/leave';
-import type { PillTone } from '../../../../ui/v2/key-pill.js';
-import type { IconName } from '../../../../ui/v2/icons.js';
 import { plantDay } from '../../../../ui/v2/format.js';
 import { whoOf } from '../../approvals/requests-model.js';
 
 /** The pure words and rules of the Desk's leave section (ADR 0431): what each row says, and the form's checks. */
-
-export const STATUS_LOOK: Record<LeaveRequest['status'], { tone: PillTone; icon: IconName }> = {
-  waiting: { tone: 'decide', icon: 'more' },
-  approved: { tone: 'gain', icon: 'check' },
-  refused: { tone: 'neutral', icon: 'close' },
-  cancelled: { tone: 'neutral', icon: 'close' },
-};
 
 /** "Tue 02-Feb-2027 to Fri 05-Feb-2027"; a day never breaks at its dashes (non-breaking hyphens). */
 export function datesText(t: TFunction, r: Pick<LeaveRequest, 'from' | 'to'>): string {
@@ -68,6 +60,9 @@ export const formValues = (v: Record<string, string>): LeaveFormValues => ({
 export function formProblem(t: TFunction, v: LeaveFormValues): string | null {
   if (v.from && v.to && v.to < v.from) return t('leave.form.order');
   if (v.length === 'half' && v.from && v.to && v.from !== v.to) return t('leave.form.halfOneDay');
+  // The server refuses longer requests; say so before sending.
+  if (v.from && v.to && leaveDays(v.from, v.to, false) > LEAVE_MAX_DAYS)
+    return t('leave.form.tooLong', { max: LEAVE_MAX_DAYS });
   return null;
 }
 

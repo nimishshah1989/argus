@@ -44,7 +44,7 @@
   justify-content: flex-end;
   gap: var(--space-v2-inner);
 }
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .v2-app .approvals-step,
   .v2-app .approvals-steps .approvals-step:not(:has(.approvals-step-n)) {
     grid-template-columns: minmax(0, 1fr);

@@ -66,3 +66,12 @@
 .v2-app .requests-refuse input {
   width: 100%;
 }
+/* Read by a screen reader, not drawn: a button's full name. */
+.v2-app .requests-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

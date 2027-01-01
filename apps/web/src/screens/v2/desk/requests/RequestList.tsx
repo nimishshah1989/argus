@@ -19,6 +19,16 @@ const LOOK: Record<RequestStatus, { tone: PillTone; icon: IconName }> = {
 
 type Run = (work: () => Promise<unknown>) => void;
 
+/** A button's full name for a screen reader ("Approve Casual leave of Shaurya N"); the eye reads the short word. */
+function Named({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <>
+      <span className="requests-sr">{label}</span>
+      <span aria-hidden="true">{children}</span>
+    </>
+  );
+}
+
 /** Approve, or Refuse with a short reason the person reads ("Navya S refused: short of hands that week"). */
 function SignButtons(p: {
   row: RequestRow;
@@ -54,14 +64,14 @@ function SignButtons(p: {
   return (
     <>
       <Button primary disabled={busy} onClick={() => run(() => sign(row.id, 'approved'))}>
-        <span aria-label={t('requests.approveOne', { title: row.title, name: row.personName })}>
+        <Named label={t('requests.approveOne', { title: row.title, name: row.personName })}>
           {t('leave.approve')}
-        </span>
+        </Named>
       </Button>
       <Button tier="ghost" disabled={busy} onClick={() => setReason('')}>
-        <span aria-label={t('requests.refuseOne', { title: row.title, name: row.personName })}>
+        <Named label={t('requests.refuseOne', { title: row.title, name: row.personName })}>
           {t('leave.refuse')}
-        </span>
+        </Named>
       </Button>
     </>
   );
@@ -96,15 +106,15 @@ function RowActions({
   if (row.canCancel && cancel)
     buttons.push(
       <Button key="c" tier="ghost" disabled={busy} onClick={() => run(() => cancel(row.id))}>
-        <span aria-label={t('requests.cancelOne', { title: row.title })}>{t('leave.cancel')}</span>
+        <Named label={t('requests.cancelOne', { title: row.title })}>{t('leave.cancel')}</Named>
       </Button>,
     );
   if (row.openTo)
     buttons.push(
       <AppLink key="o" className={tierClass('secondary')} href={row.openTo}>
-        <span aria-label={t('requests.openOne', { title: row.title })}>
+        <Named label={t('requests.openOne', { title: row.title })}>
           {t('requests.openButton')}
-        </span>
+        </Named>
       </AppLink>,
     );
   if (buttons.length === 0) return null;

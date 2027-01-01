@@ -1,1 +1,1 @@
-Leave requests: a person asks for leave (or a supervisor asks for a worker), the company's approval steps in Settings sign it in order, and approved leave keeps the person off PM dates, the manpower plan and Floor Mode for those days.
+Leave requests: a person asks for leave (or a supervisor asks for a worker), the company's approval steps in Settings sign it in order, and a full day of approved leave keeps the person off PM dates, the manpower plan and Floor Mode (a half day leaves them half the shift's minutes).
