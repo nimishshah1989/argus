@@ -6,6 +6,7 @@
  * change: the mock answers My complaints by the `raisedBy` person like the real endpoint, so the maintenance login
  * lists its own one complaint. A second: the SOS button (ADR 0185, S73 approved 16 Dec 2026) heads every floor screen.
  * A third: the PM tab is for every login, with the upcoming PMs under maintenance's PM jobs (ADR 0316, 23 Dec 2026).
+ * A fourth: Step 1 loses its Speak button; the machine is typed or picked, Step 3 keeps Speak (ADR 0411, 1 Jan 2027).
  */
 export const BROWSE = [
   'a: Emergency: press to open the red button',
@@ -14,7 +15,6 @@ export const BROWSE = [
   'button: Dismiss',
   'h2: Report a problem',
   'h3: Which machine?',
-  'button: Speak',
   'input: Find a machine',
   'button: CNC-01',
   'button: DRL-04',
@@ -35,7 +35,6 @@ export const SEARCH = [
   'button: Dismiss',
   'h2: Report a problem',
   'h3: Which machine?',
-  'button: Speak',
   'input: Find a machine',
   'button: CNC-01CNC lathes · Cell 6Running',
   'button: CNC-02Needs support. Tap to say it has s',
@@ -54,7 +53,6 @@ export const GROUP = [
   'button: Groups',
   'h2: Report a problem',
   'h3: CNC CNC lathes',
-  'button: Speak',
   'input: Machine ID',
   'button: CNC-01CNC lathes · Cell 6Running',
   'button: CNC-02Needs support. Tap to say it has s',
