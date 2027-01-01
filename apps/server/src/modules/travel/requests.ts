@@ -6,7 +6,7 @@ import { signableStep, waitingStep, type ApprovalStep } from '@uptimo/domain/tra
 import { withTenant, type AppConfig, type AuthContext } from '../../kernel/index.js';
 import { peopleByIds } from '../identity/index.js';
 import { claimsOfPerson, claimsWaiting, type TeamRow } from './repo.js';
-import { kmOf, readerOf, signoffViews, travelSteps } from './service.js';
+import { kmOf, readerOf, signoffViews, stepLabels, travelSteps } from './service.js';
 import { caller } from './who.js';
 
 /** The reader's view of one claim row, as the team list and "My requests" both show it. */
@@ -40,7 +40,7 @@ async function rowsOf(
 ): Promise<TravelRequestRow[]> {
   const people = await peopleByIds(tx, ctx.tenantId, [...new Set(claims.map((c) => c.person_id))]);
   const names = new Map(people.map((p) => [p.id, p.name]));
-  const labels = new Map(steps.map((s) => [s.key, s.label]));
+  const labels = stepLabels(steps);
   return Promise.all(
     claims.map(async (c) => ({
       personId: c.person_id,

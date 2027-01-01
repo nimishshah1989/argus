@@ -16,6 +16,7 @@ import {
   type ApprovalStep,
   type Signoff,
 } from '@uptimo/domain/travel';
+import { DEFAULT_APPROVAL_STEPS } from '@uptimo/shared/approval-steps';
 import { canSeeTeamTravel, type Role } from '@uptimo/domain';
 import type { AuthContext } from '../../kernel/index.js';
 import { loginNames, peopleByIds } from '../identity/index.js';
@@ -106,9 +107,13 @@ export interface ClaimInput {
   steps: ApprovalStep[];
 }
 
+/** Step labels by key; the default head step first, so a claim signed on the fallback step shows "Approved by". */
+export const stepLabels = (steps: readonly ApprovalStep[]): Map<string, string> =>
+  new Map([...DEFAULT_APPROVAL_STEPS, ...steps].map((s) => [s.key, s.label]));
+
 /** Each step of the claim with its signature once signed, in the reply's words. */
 async function stepViews(tx: Db, steps: ApprovalStep[], state: ClaimState) {
-  const labels = new Map(steps.map((s) => [s.key, s.label]));
+  const labels = stepLabels(steps);
   const views = await signoffViews(tx, state.signoffs, labels);
   const viewAt = (at: number): TravelSignoff | null => (at < 0 ? null : (views[at] ?? null));
   return {
