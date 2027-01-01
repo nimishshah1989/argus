@@ -1,0 +1,25 @@
+import type { Manual, ManualKind } from '@uptimo/shared';
+import type { DocumentRow } from '../repo/manuals.js';
+
+/** A manual as the API shows it (ADR 0165, ADR 0166). */
+export const manualOf = (d: DocumentRow): Manual => ({
+  id: d.id,
+  title: d.title,
+  make: d.make,
+  model: d.model,
+  machineId: d.machineId,
+  status: d.status,
+  problem: d.problem,
+  pages: d.pages,
+  textPages: d.textPages,
+  replaced: d.replacedAt !== null,
+  uploadedAt: d.createdAt.toISOString(),
+  kind: (d.kind as ManualKind | null) ?? null,
+  models: d.modelKeys,
+  pagesRead: d.status === 'reading' ? d.pagesRead : d.pages,
+  pagesToCheck: d.pagesToCheck,
+  checkedAt: d.checkedAt?.toISOString() ?? null,
+  withheld: d.withheld,
+  codeRows: d.codeRows,
+  meaningSearch: d.rows > 0 && d.rowsWithVector === d.rows,
+});

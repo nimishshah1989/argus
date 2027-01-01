@@ -11,6 +11,7 @@ services:
       NODE_ENV: production
       GIT_COMMIT: ${IMAGE_TAG}
       ROLE: api
+      READER_URL: http://reader:8090
     expose:
       - '3001'
     logging:
@@ -29,6 +30,26 @@ services:
       NODE_ENV: production
       GIT_COMMIT: ${IMAGE_TAG}
       ROLE: worker
+      READER_URL: http://reader:8090
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${AWS_REGION}
+        awslogs-group: ${LOG_GROUP}
+        tag: '{{.Name}}'
+    networks: [web]
+
+  # The manual reader (ADR 0166): reads scanned manuals and makes meaning vectors for Ask the manual. Reached only by
+  # the server and worker on this network; one CPU and 5 GB at most, so a long reading never starves the app. Its image
+  # moves only when services/reader changes (READER_TAG = that folder's git tree hash, written by deploy.yml).
+  reader:
+    image: ${ECR_REGISTRY}/uptimo-reader:${READER_TAG:-none}
+    profiles: [reader]
+    restart: unless-stopped
+    cpus: 1.0
+    mem_limit: 5g
+    expose:
+      - '8090'
     logging:
       driver: awslogs
       options:

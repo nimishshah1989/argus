@@ -28,8 +28,8 @@ variable "region" {
 }
 variable "instance_type" {
   type        = string
-  default     = "t4g.small"
-  description = "2 vCPU, 2 GB. The server image holds Chromium for report PDFs; t4g.micro (1 GB) is too small for it."
+  default     = "t4g.large"
+  description = "2 vCPU, 8 GB. The manual page reader needs about 4 GB (ADR 0166; Nimish's card, 1 Jan 2027); t4g.small (2 GB) was enough before it."
 }
 variable "az_suffix" {
   type    = string
@@ -84,6 +84,9 @@ data "aws_ecr_repository" "server" {
 }
 data "aws_ecr_repository" "web" {
   name = var.web_repository
+}
+data "aws_ecr_repository" "reader" {
+  name = "uptimo-reader"
 }
 data "aws_ami" "al2023" {
   most_recent = true
@@ -234,7 +237,7 @@ resource "aws_iam_role_policy" "demo" {
       {
         Effect   = "Allow"
         Action   = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability", "ecr:DescribeImages"]
-        Resource = [data.aws_ecr_repository.server.arn, data.aws_ecr_repository.web.arn]
+        Resource = [data.aws_ecr_repository.server.arn, data.aws_ecr_repository.web.arn, data.aws_ecr_repository.reader.arn]
       },
       {
         Effect   = "Allow"
@@ -261,7 +264,7 @@ resource "aws_instance" "demo" {
   vpc_security_group_ids = [aws_security_group.demo.id]
   iam_instance_profile   = aws_iam_instance_profile.demo.name
   root_block_device {
-    volume_size = 20
+    volume_size = 30
     volume_type = "gp3"
     encrypted   = true
   }

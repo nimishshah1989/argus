@@ -1,4 +1,12 @@
 import { z } from 'zod';
+import {
+  MANUAL_KINDS,
+  manualPagesReplySchema,
+  manualPageTextSchema,
+  manualSearchReplySchema,
+  manualWithheldReplySchema,
+  ticketManualReplySchema,
+} from './manual-library.js';
 
 /**
  * Machine manuals that answer floor questions (ADR 0165). A manual belongs to a make and model, or to one machine.
@@ -25,6 +33,20 @@ export const manualSchema = z
     textPages: z.number().int().min(0),
     replaced: z.boolean(),
     uploadedAt: z.string().datetime({ offset: true }),
+    /** ADR 0166: the kind, and the machine models it serves (model keys, "FMH500"). */
+    kind: z.enum(MANUAL_KINDS).nullable(),
+    models: z.array(z.string()),
+    /** Pages read so far while `status` is reading. */
+    pagesRead: z.number().int().min(0),
+    /** Pages where the two readers disagree on a code, or the reading is unsure: a person checks them. */
+    pagesToCheck: z.number().int().min(0),
+    checkedAt: z.string().datetime({ offset: true }).nullable(),
+    /** Passages never shown or sent to the AI, because they tell how to switch off a guard or interlock. */
+    withheld: z.number().int().min(0),
+    /** Alarm and signal rows found by their code. */
+    codeRows: z.number().int().min(0),
+    /** True once every passage can be found by meaning (any language); words and codes work before that. */
+    meaningSearch: z.boolean(),
   })
   .strict();
 export type Manual = z.infer<typeof manualSchema>;
@@ -38,12 +60,25 @@ export const manualUploadQuerySchema = z
     make: z.string().trim().min(1).max(80).optional(),
     model: z.string().trim().min(1).max(80).optional(),
     machineId: z.guid().optional(),
+    /** ADR 0166: the machine models it serves, comma separated ("FMH 500,FMH 630"). */
+    models: z
+      .string()
+      .trim()
+      .max(600)
+      .refine((v) => v.split(',').every((m) => /[A-Za-z0-9]/.test(m) && m.trim().length <= 80), {
+        message: 'name each model in at most 80 letters',
+      })
+      .optional(),
+    kind: z.enum(MANUAL_KINDS).optional(),
   })
   .strict()
-  .refine((q) => q.machineId !== undefined || (q.make !== undefined && q.model !== undefined), {
-    message: 'name the make and model, or one machine',
-    path: ['model'],
-  });
+  .refine(
+    (q) =>
+      q.machineId !== undefined ||
+      q.models !== undefined ||
+      (q.make !== undefined && q.model !== undefined),
+    { message: 'name the machine models, the make and model, or one machine', path: ['model'] },
+  );
 export type ManualUploadQuery = z.infer<typeof manualUploadQuerySchema>;
 
 /** One point of an answer, tied to the page it rests on. */
@@ -131,4 +166,14 @@ export const MANUAL_REPLIES = {
   [`GET ${P}/manual-questions/:id`]: manualQuestionSchema,
   [`PUT ${P}/manual-questions/:id/helped`]: null,
   [`GET ${P}/tickets/:id/manual-hint`]: manualAnswerReplySchema,
+  // ADR 0166: the library.
+  [`PATCH ${P}/manuals/:id`]: manualSchema,
+  [`GET ${P}/machines/:id/manual-search`]: manualSearchReplySchema,
+  [`GET ${P}/tickets/:id/manual-search`]: ticketManualReplySchema,
+  [`GET ${P}/manuals/:id/pages`]: manualPagesReplySchema,
+  [`GET ${P}/manuals/:id/pages/:page`]: manualPageTextSchema,
+  [`GET ${P}/manuals/:id/pages/:page/picture`]: null,
+  [`PUT ${P}/manuals/:id/pages/:page/check`]: manualPageTextSchema,
+  [`GET ${P}/manuals/:id/withheld`]: manualWithheldReplySchema,
+  [`PUT ${P}/manual-rows/:id`]: null,
 } as const;

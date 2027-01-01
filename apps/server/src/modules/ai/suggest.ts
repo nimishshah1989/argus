@@ -48,7 +48,7 @@ export interface AiFeature<T> {
    * provider with web search. The plant's consent and the residency record are about plant data, so they do not gate
    * it; the monthly cap still does. `plate`: a details plate photo, read by the runtime's plate reader (ADR 0383).
    */
-  route?: 'lookup' | 'plate';
+  route?: 'lookup' | 'plate' | 'manuals';
   /** With `route: 'lookup'`: the most searches one call may run. */
   webSearch?: { maxUses: number };
   /** Reads through published functions under the job's tenant; 'stale' when the subject is closed or gone. */
@@ -96,6 +96,8 @@ export interface AiRuntime {
   lookup?: { config: AiConfig; provider: AiProvider | null };
   /** The plate reader's own settings and provider (ADR 0383); absent or null provider: plates are off. */
   plate?: { config: AiConfig; provider: AiProvider | null };
+  /** Manual answers' own provider (ADR 0166); absent: they use the main one. */
+  manuals?: { config: AiConfig; provider: AiProvider | null };
 }
 
 type Prepared = {
@@ -319,10 +321,17 @@ async function call(
   return settleCall(payload, ctx.claimed, settled, ctx.rt);
 }
 
+/** Manual answers run on their own provider when one is set (ADR 0166), else on the main one; both need the record. */
+function manualsRuntime(base: AiRuntime): AiRuntime | AiOutcome {
+  const rt = base.manuals?.provider ? { ...base, ...base.manuals } : base;
+  return rt.config.production && rt.config.residencyRecord === null ? 'no_residency' : rt;
+}
+
 /** The runtime a feature runs on: a lookup or a plate swaps in its own settings and provider (ADR 0380, 0383). */
 function routed(feature: AiFeature<unknown>, base: AiRuntime): AiRuntime | AiOutcome {
   // ADR 0382 is the residency record for the consent-free features; every other one needs the filed record.
   const filed = base.config.residencyRecord !== null || CONSENT_FREE.includes(feature.name);
+  if (feature.route === 'manuals') return manualsRuntime(base);
   if (!feature.route) return base.config.production && !filed ? 'no_residency' : base;
   const own = feature.route === 'lookup' ? base.lookup : base.plate;
   if (!own?.provider) return 'no_provider';

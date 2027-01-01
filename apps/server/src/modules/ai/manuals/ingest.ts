@@ -4,9 +4,15 @@ import { extractText, getDocumentProxy } from 'unpdf';
 import { logFailures, withTenant, type JobRole } from '../../../kernel/index.js';
 import { manualContent } from '../../files/index.js';
 import { documentById, storeReading } from '../repo/manuals.js';
-import { passagesOf } from './passages.js';
+import { chunksOf } from './library.js';
+import { READ_BATCH, type Reader } from './reader.js';
+import { EMBED_QUEUE, READ_QUEUE, runEmbed, runReadBatch, type BatchDeps } from './reading-jobs.js';
 
-/** Reads one uploaded manual into passages (ADR 0165). The PDF never leaves the server. */
+/**
+ * Reads one uploaded manual (ADR 0165, ADR 0166). The PDF never leaves our servers. A manual whose every page has a
+ * text layer is read here at once. One with scanned pages goes to the reader service, twenty pages a job, each job
+ * queueing the next, so a 300-page scan is read in the background and shows its progress. Vectors follow.
+ */
 export const DOCUMENT_INGEST_QUEUE = 'document.ingest';
 
 export interface IngestPayload {
@@ -15,23 +21,36 @@ export interface IngestPayload {
 }
 
 const QUEUE = { policy: 'standard', retryLimit: 1, retryDelay: 60, expireInSeconds: 900 } as const;
+const BATCH_QUEUE = {
+  policy: 'standard',
+  retryLimit: 2,
+  retryDelay: 120,
+  expireInSeconds: 1800,
+} as const;
+const idsOk = (raw: unknown): raw is IngestPayload => {
+  const p = (raw ?? {}) as Partial<IngestPayload>;
+  return UUID.test(String(p.tenantId)) && UUID.test(String(p.documentId));
+};
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const NOT_PDF = 'This file is not a PDF. Save the manual as a PDF and upload it again.';
 const UNREADABLE = 'This PDF could not be opened. Save it again as a PDF and upload it.';
 const ALL_SCANS =
-  'Every page of this PDF is a picture (a scan), so no text could be read yet. Reading scans comes in a later step.';
+  'Every page of this PDF is a picture (a scan), and the page reader is not switched on for this server.';
 
 export type Reading =
   | {
       status: 'ready';
       pages: number;
       textPages: number;
-      passages: ReturnType<typeof passagesOf>['passages'];
+      texts: string[];
     }
+  | { status: 'scans'; pages: number; textPages: number }
   | { status: 'failed'; problem: string; pages: number };
 
-/** The text of every page, then the passages; or why the file cannot be read. */
+const readable = (text: string): number => (text.match(/[\p{L}\p{N}]/gu) ?? []).length;
+
+/** The text of every page when every page has text; else whether it has scans; or why the file cannot be read. */
 export async function readManual(bytes: Buffer): Promise<Reading> {
   if (bytes.subarray(0, 5).toString('latin1') !== '%PDF-')
     return { status: 'failed', problem: NOT_PDF, pages: 0 };
@@ -42,49 +61,75 @@ export async function readManual(bytes: Buffer): Promise<Reading> {
   } catch {
     return { status: 'failed', problem: UNREADABLE, pages: 0 };
   }
-  const { passages, textPages } = passagesOf(pages);
-  if (passages.length === 0) return { status: 'failed', problem: ALL_SCANS, pages: pages.length };
-  return { status: 'ready', pages: pages.length, textPages, passages };
+  const textPages = pages.filter((p) => readable(p) >= 40).length;
+  // A page with almost nothing on it (a cover, a blank) is not a scan waiting to be read.
+  const scans = pages.filter((p) => readable(p) < 40).length;
+  if (scans > 0 && scans >= Math.max(1, Math.ceil(pages.length * 0.1)))
+    return { status: 'scans', pages: pages.length, textPages };
+  return { status: 'ready', pages: pages.length, textPages, texts: pages };
 }
 
-/** One job: a manual that is gone or already read is left alone, so a repeat does nothing. */
-export async function runIngest(pool: Pool, raw: unknown): Promise<'ready' | 'failed' | 'skipped'> {
-  const payload = raw as Partial<IngestPayload>;
-  if (!UUID.test(payload.tenantId ?? '') || !UUID.test(payload.documentId ?? '')) return 'skipped';
-  const { tenantId, documentId } = payload as IngestPayload;
-  const bytes = await withTenant(pool, tenantId, async (tx) => {
+export interface IngestDeps {
+  reader?: Reader | null;
+  boss?: PgBoss | null;
+}
+
+/** The manual's PDF while it waits to be read; null when it is gone or already read. */
+async function waiting(pool: Pool, tenantId: string, documentId: string): Promise<Buffer | null> {
+  return withTenant(pool, tenantId, async (tx) => {
     const doc = await documentById(tx, tenantId, documentId);
     if (!doc || doc.status !== 'reading') return null;
     return manualContent(tx, tenantId, doc.fileId);
   });
+}
+
+async function storeText(pool: Pool, ids: IngestPayload, reading: Reading): Promise<void> {
+  const { tenantId, documentId } = ids;
+  const stored =
+    reading.status === 'ready'
+      ? {
+          status: 'ready' as const,
+          problem: null,
+          pages: reading.pages,
+          textPages: reading.textPages,
+          chunks: chunksOf(reading.texts.map((body, i) => ({ page: i + 1, body }))),
+        }
+      : {
+          status: 'failed' as const,
+          problem: reading.status === 'failed' ? reading.problem : ALL_SCANS,
+          pages: reading.pages,
+          textPages: 0,
+          chunks: [],
+        };
+  await withTenant(pool, tenantId, (tx) => storeReading(tx, tenantId, documentId, stored));
+}
+
+/** One job: a manual that is gone or already read is left alone, so a repeat does nothing. */
+export async function runIngest(
+  pool: Pool,
+  raw: unknown,
+  deps: IngestDeps = {},
+): Promise<'ready' | 'failed' | 'skipped' | 'reading'> {
+  if (!idsOk(raw)) return 'skipped';
+  const ids = raw;
+  const bytes = await waiting(pool, ids.tenantId, ids.documentId);
   if (!bytes) return 'skipped';
   const reading = await readManual(bytes);
-  await withTenant(pool, tenantId, (tx) =>
-    storeReading(
-      tx,
-      tenantId,
-      documentId,
-      reading.status === 'ready'
-        ? {
-            status: 'ready',
-            problem: null,
-            pages: reading.pages,
-            textPages: reading.textPages,
-            chunks: reading.passages,
-          }
-        : {
-            status: 'failed',
-            problem: reading.problem,
-            pages: reading.pages,
-            textPages: 0,
-            chunks: [],
-          },
-    ),
-  );
-  console.log(
-    JSON.stringify({ job: DOCUMENT_INGEST_QUEUE, tenantId, documentId, status: reading.status }),
-  );
-  return reading.status;
+  const boss = deps.reader ? (deps.boss ?? null) : null;
+  let status: 'ready' | 'failed' | 'reading' = reading.status === 'ready' ? 'ready' : 'failed';
+  if (reading.status === 'scans' && boss) {
+    await ensureReadingQueues(boss);
+    await boss.send(READ_QUEUE, { ...ids, first: 1 });
+    status = 'reading';
+  } else {
+    await storeText(pool, ids, reading);
+    if (status === 'ready' && boss) {
+      await ensureReadingQueues(boss);
+      await boss.send(EMBED_QUEUE, ids);
+    }
+  }
+  console.log(JSON.stringify({ job: DOCUMENT_INGEST_QUEUE, ...ids, status }));
+  return status;
 }
 
 const queueReady = new WeakSet<PgBoss>();
@@ -93,22 +138,45 @@ export async function ensureIngestQueue(boss: PgBoss): Promise<void> {
   if (queueReady.has(boss)) return;
   if (!(await boss.getQueue(DOCUMENT_INGEST_QUEUE)))
     await boss.createQueue(DOCUMENT_INGEST_QUEUE, QUEUE);
+  await ensureReadingQueues(boss);
   queueReady.add(boss);
 }
 
-/** Creates the queue for every role and, unless the role is `api`, the worker. */
+async function ensureReadingQueues(boss: PgBoss): Promise<void> {
+  for (const name of [READ_QUEUE, EMBED_QUEUE])
+    if (!(await boss.getQueue(name))) await boss.createQueue(name, BATCH_QUEUE);
+}
+
+/** Creates the queues for every role and, unless the role is `api`, the workers. */
 export async function startManualJobs(
   boss: PgBoss,
-  deps: { pool: Pool },
+  deps: { pool: Pool; reader?: Reader | null },
   role: JobRole,
 ): Promise<void> {
   await ensureIngestQueue(boss);
   if (role === 'api') return;
+  const reader = deps.reader ?? null;
   await boss.work(
     DOCUMENT_INGEST_QUEUE,
     { batchSize: 1, pollingIntervalSeconds: 5 },
     logFailures(DOCUMENT_INGEST_QUEUE, async ([job]) => {
-      if (job) await runIngest(deps.pool, job.data);
+      if (job) await runIngest(deps.pool, job.data, { reader, boss });
+    }),
+  );
+  if (!reader) return;
+  const batch: BatchDeps = { pool: deps.pool, reader, boss, batch: READ_BATCH };
+  await boss.work(
+    READ_QUEUE,
+    { batchSize: 1, pollingIntervalSeconds: 5 },
+    logFailures(READ_QUEUE, async ([job]) => {
+      if (job) await runReadBatch(batch, job.data);
+    }),
+  );
+  await boss.work(
+    EMBED_QUEUE,
+    { batchSize: 1, pollingIntervalSeconds: 5 },
+    logFailures(EMBED_QUEUE, async ([job]) => {
+      if (job) await runEmbed(batch, job.data);
     }),
   );
 }

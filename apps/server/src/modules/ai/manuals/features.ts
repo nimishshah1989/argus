@@ -3,10 +3,14 @@ import { z } from 'zod';
 import type { ManualAnswerOutputV1, ManualPage, ManualPoint } from '@uptimo/shared';
 import { machineFamily } from '../../plant/index.js';
 import { pdfTicketRow } from '../../tickets/index.js';
-import { documentsForMachine, questionById, searchChunks, type ChunkHit } from '../repo/manuals.js';
+import { documentsForMachine, questionById, type ChunkHit } from '../repo/manuals.js';
 import type { AiJson } from '../../identity/index.js';
 import type { AiFeature, AiGrounded, AiLoaded } from '../suggest.js';
-import { quoteIn, searchWords } from './passages.js';
+import { codesIn } from './codes.js';
+import { quoteIn } from './passages.js';
+import { envReader } from './reader.js';
+import { isRestricted } from './safety.js';
+import { isFound, mergedWords, searchLibrary } from './search.js';
 
 type Db = Pick<PoolClient, 'query'>;
 
@@ -78,13 +82,15 @@ async function machineContext(tx: Db, tenantId: string, machineId: string) {
     make: m.make ?? null,
     model: m.model ?? null,
   });
-  const ready = docs.filter((d) => d.status === 'ready').map((d) => d.id);
+  const readyDocs = docs.filter((d) => d.status === 'ready');
+  const ready = readyDocs.map((d) => d.id);
+  const words = mergedWords(readyDocs.map((d) => d.words));
   const machine: Record<string, string> = Object.fromEntries(
     Object.entries({ code: m.code, make: m.make, model: m.model, category: m.category }).filter(
       ([, v]) => typeof v === 'string' && v.trim() !== '',
     ),
   ) as Record<string, string>;
-  return { machine, ready };
+  return { machine, ready, words };
 }
 
 /** The passages sent, each under a key; the bodies and pages stay behind for the check. */
@@ -107,16 +113,31 @@ function packed(hits: ChunkHit[]): Pick<AiLoaded, 'evidence' | 'facts'> & { pass
   return { evidence, facts: facts as unknown as AiLoaded['facts'], passages };
 }
 
+/**
+ * The passages sent (ADR 0166): codes, words and meaning search over the machine's ready manuals, withheld rows never
+ * included. When nothing matches well enough no passage is sent, so the answer can only be "not in the manuals".
+ */
+async function passagesFor(
+  tx: Db,
+  tenantId: string,
+  ctx: { ready: string[]; words: Record<string, string> },
+  text: string,
+): Promise<ChunkHit[]> {
+  const result = await searchLibrary(tx, tenantId, envReader(), {
+    documentIds: ctx.ready,
+    text,
+    words: ctx.words,
+    limit: MAX_PASSAGES,
+  });
+  return isFound(result) ? result.hits : [];
+}
+
 async function loadQuestion(tx: Db, tenantId: string, id: string): Promise<AiLoaded | 'stale'> {
   const q = await questionById(tx, tenantId, id);
   if (!q) return 'stale';
   const ctx = await machineContext(tx, tenantId, q.machineId);
   if (!ctx || ctx.ready.length === 0) return 'stale';
-  const hits = await searchChunks(tx, tenantId, {
-    documentIds: ctx.ready,
-    words: searchWords(q.question),
-    limit: MAX_PASSAGES,
-  });
+  const hits = await passagesFor(tx, tenantId, ctx, q.question);
   const { passages, ...rest } = packed(hits);
   return { task: TASK, input: { machine: ctx.machine, question: q.question, passages }, ...rest };
 }
@@ -126,11 +147,7 @@ async function loadTicket(tx: Db, tenantId: string, ticketId: string): Promise<A
   if (!row?.machine_id || ['closed', 'cancelled'].includes(row.status)) return 'stale';
   const ctx = await machineContext(tx, tenantId, row.machine_id);
   if (!ctx || ctx.ready.length === 0) return 'stale';
-  const hits = await searchChunks(tx, tenantId, {
-    documentIds: ctx.ready,
-    words: searchWords(row.problem),
-    limit: MAX_PASSAGES,
-  });
+  const hits = await passagesFor(tx, tenantId, ctx, String(row.problem ?? ''));
   const { passages, ...rest } = packed(hits);
   return {
     task: TASK,
@@ -149,6 +166,13 @@ export function groundManualAnswer(answer: ManualAnswer, facts: Facts): AiGround
     points.flatMap((p) => {
       const passage = facts.passages[p.key];
       if (!passage || p.text.trim() === '' || !quoteIn(p.quote, passage.body)) {
+        dropped += 1;
+        return [];
+      }
+      // ADR 0166: every code or signal a step names must be in the passage it cites, and no step may tell how to
+      // switch off a guard, whatever the passage says.
+      const inPassage = new Set(codesIn(passage.body));
+      if (codesIn(p.text).some((c) => !inPassage.has(c)) || isRestricted(p.text)) {
         dropped += 1;
         return [];
       }
@@ -188,6 +212,7 @@ const limits = { maxOutputTokens: 4096, timeoutMs: 60_000 };
 
 export const manualAnswerFeature: AiFeature<ManualAnswer> = {
   name: 'manual_answer',
+  route: 'manuals',
   promptVersion: MANUAL_PROMPT_VERSION,
   outputSchema,
   limits,
@@ -197,6 +222,7 @@ export const manualAnswerFeature: AiFeature<ManualAnswer> = {
 
 export const manualHintFeature: AiFeature<ManualAnswer> = {
   name: 'manual_hint',
+  route: 'manuals',
   promptVersion: MANUAL_PROMPT_VERSION,
   outputSchema,
   limits,

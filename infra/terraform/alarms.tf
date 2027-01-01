@@ -46,11 +46,11 @@ resource "aws_cloudwatch_metric_alarm" "server_errors" {
 }
 
 # One failed job or one late timer is enough (ticket 78a): the server writes a level-50 line carrying `alarm`
-# ("job-failed", "timer-late", or hourly "reports-stuck" for app reports GitHub has not taken, ADR 0285), and a one-minute period raises this within the five minutes the plan allows.
+# ("job-failed", "timer-late", or hourly "reports-stuck" for app reports GitHub has not taken, ADR 0285; "ai-credit" when manual answers run out of AI credit, ADR 0166), and a one-minute period raises this within the five minutes the plan allows.
 resource "aws_cloudwatch_log_metric_filter" "job_alarms" {
   name           = "${var.app}-job-alarms"
   log_group_name = aws_cloudwatch_log_group.server.name
-  pattern        = "{ $.alarm = \"job-failed\" || $.alarm = \"timer-late\" || $.alarm = \"reports-stuck\" }"
+  pattern        = "{ $.alarm = \"job-failed\" || $.alarm = \"timer-late\" || $.alarm = \"reports-stuck\" || $.alarm = \"ai-credit\" }"
   metric_transformation {
     name      = "JobAlarms"
     namespace = "Uptimo"

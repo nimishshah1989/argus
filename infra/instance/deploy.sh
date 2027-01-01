@@ -7,6 +7,13 @@ DB_INSTANCE_ID="${DB_INSTANCE_ID:-uptimo-postgres}"
 SNAPSHOT_WAIT="${SNAPSHOT_WAIT:-1200}" # seconds to wait for the snapshot before giving up
 cd "$UPTIMO_DIR"
 set -a; . ./.env; set +a
+# The manual reader (ADR 0166) has its own image tag, services/reader's tree hash, which deploy.yml ships as
+# instance/reader.tag. Without one the reader is simply not started (compose profile "reader").
+READER_TAG="$(cat "$UPTIMO_DIR/instance/reader.tag" 2>/dev/null || true)"
+case "$READER_TAG" in
+  '' | *[!A-Za-z0-9._-]*) READER_TAG=none ;;
+  *) export READER_TAG COMPOSE_PROFILES=reader ;;
+esac
 
 current="$(cat .current_tag 2>/dev/null || true)"
 previous="$(cat .previous_tag 2>/dev/null || true)"
@@ -60,8 +67,8 @@ snapshot_if_migrating() {
 # uptimo image except the running one and the rollback one, then dangling layers; nothing else is touched.
 free_space() {
   local keep="$1"
-  docker image ls --format '{{.Repository}}:{{.Tag}}' | grep -E '/uptimo-(server|web):' |
-    grep -vE ":(${keep})$" | xargs -r docker image rm >/dev/null 2>&1 || true
+  docker image ls --format '{{.Repository}}:{{.Tag}}' | grep -E '/uptimo-(server|web|reader):' |
+    grep -vE ":(${keep}|${READER_TAG})$" | xargs -r docker image rm >/dev/null 2>&1 || true
   docker image prune -f >/dev/null 2>&1 || true
 }
 

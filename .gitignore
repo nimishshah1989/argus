@@ -63,3 +63,5 @@ __pycache__/
 
 # Real customer files, fetched from private storage (ADR 0241)
 .private-data/
+infra/instance/reader.tag
+infra/demo/instance/reader.tag

@@ -1,5 +1,6 @@
 import type { PoolClient } from 'pg';
 import type { ManualStatus } from '@uptimo/shared';
+import { modelKey } from '@uptimo/shared/machine-specs';
 
 type Db = Pick<PoolClient, 'query'>;
 
@@ -18,10 +19,26 @@ export interface DocumentRow {
   textPages: number;
   replacedAt: Date | null;
   createdAt: Date;
+  /** Migration 0086 (ADR 0166). */
+  kind: string | null;
+  modelKeys: string[];
+  pagesRead: number;
+  words: Record<string, string>;
+  checkedAt: Date | null;
+  pagesToCheck: number;
+  withheld: number;
+  codeRows: number;
+  rows: number;
+  rowsWithVector: number;
 }
 
 const COLUMNS = `id, title, make, model, machine_id, file_id, status, problem, pages, text_pages, replaced_at,
-  created_at`;
+  created_at, kind, model_keys, pages_read, words, checked_at,
+  (SELECT count(*) FROM document_page p
+    WHERE p.tenant_id = document.tenant_id AND p.document_id = document.id AND p.status = 'check')::int AS pages_to_check,
+  (SELECT count(*) FILTER (WHERE c.restricted) || ',' || count(*) FILTER (WHERE c.code IS NOT NULL) || ','
+          || count(*) || ',' || count(c.embedding)
+     FROM document_chunk c WHERE c.tenant_id = document.tenant_id AND c.document_id = document.id) AS chunk_counts`;
 
 const toDocument = (r: Record<string, unknown>): DocumentRow => ({
   id: r.id as string,
@@ -36,7 +53,26 @@ const toDocument = (r: Record<string, unknown>): DocumentRow => ({
   textPages: Number(r.text_pages),
   replacedAt: (r.replaced_at as Date | null) ?? null,
   createdAt: r.created_at as Date,
+  ...extraOf(r),
 });
+
+function extraOf(r: Record<string, unknown>) {
+  const [withheld, codeRows, rows, rowsWithVector] = String(r.chunk_counts ?? '0,0,0,0')
+    .split(',')
+    .map(Number);
+  return {
+    kind: (r.kind as string | null) ?? null,
+    modelKeys: (r.model_keys as string[] | undefined) ?? [],
+    pagesRead: Number(r.pages_read ?? 0),
+    words: (r.words as Record<string, string> | undefined) ?? {},
+    checkedAt: (r.checked_at as Date | null) ?? null,
+    pagesToCheck: Number(r.pages_to_check ?? 0),
+    withheld: withheld ?? 0,
+    codeRows: codeRows ?? 0,
+    rows: rows ?? 0,
+    rowsWithVector: rowsWithVector ?? 0,
+  };
+}
 
 export interface NewDocument {
   tenantId: string;
@@ -46,14 +82,26 @@ export interface NewDocument {
   model: string | null;
   machineId: string | null;
   loginId: string;
+  modelKeys?: string[];
+  kind?: string | null;
 }
 
 /** A new manual, waiting to be read. The older manual for the same machines is replaced only once this one is ready. */
 export async function insertDocument(tx: Db, row: NewDocument): Promise<string> {
   const result = await tx.query(
-    `INSERT INTO document (tenant_id, file_id, title, make, model, machine_id, uploaded_by_login_id)
-     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-    [row.tenantId, row.fileId, row.title, row.make, row.model, row.machineId, row.loginId],
+    `INSERT INTO document (tenant_id, file_id, title, make, model, machine_id, uploaded_by_login_id, model_keys, kind)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+    [
+      row.tenantId,
+      row.fileId,
+      row.title,
+      row.make,
+      row.model,
+      row.machineId,
+      row.loginId,
+      row.modelKeys ?? [],
+      row.kind ?? null,
+    ],
   );
   return result.rows[0].id as string;
 }
@@ -101,9 +149,10 @@ export async function documentsForMachine(
         WHERE tenant_id = $1 AND replaced_at IS NULL
           AND (machine_id = $2
                OR (machine_id IS NULL AND $3::text IS NOT NULL AND $4::text IS NOT NULL
-                   AND lower(btrim(make)) = lower(btrim($3)) AND lower(btrim(model)) = lower(btrim($4))))
+                   AND lower(btrim(make)) = lower(btrim($3)) AND lower(btrim(model)) = lower(btrim($4)))
+               OR ($5::text <> '' AND $5 = ANY(model_keys)))
         ORDER BY created_at DESC`,
-      [tenantId, key.machineId, key.make, key.model],
+      [tenantId, key.machineId, key.make, key.model, modelKey(key.model)],
     )
   ).rows;
   return rows.map(toDocument);
@@ -114,6 +163,10 @@ export interface NewChunk {
   seq: number;
   section: string | null;
   body: string;
+  /** Migration 0086: an alarm or signal row under its code, and whether it is withheld. */
+  kind?: 'passage' | 'alarm' | 'signal';
+  code?: string | null;
+  restricted?: boolean;
 }
 
 /**
@@ -142,9 +195,10 @@ export async function storeReading(
   for (let start = 0; start < chunks.length; start += 200) {
     const part = chunks.slice(start, start + 200);
     await tx.query(
-      `INSERT INTO document_chunk (tenant_id, document_id, page, seq, section, body)
-       SELECT $1, $2, c.page, c.seq, c.section, c.body
-         FROM jsonb_to_recordset($3::jsonb) AS c(page int, seq int, section text, body text)`,
+      `INSERT INTO document_chunk (tenant_id, document_id, page, seq, section, body, kind, code, restricted)
+       SELECT $1, $2, c.page, c.seq, c.section, c.body, coalesce(c.kind, 'passage'), c.code, coalesce(c.restricted, false)
+         FROM jsonb_to_recordset($3::jsonb)
+           AS c(page int, seq int, section text, body text, kind text, code text, restricted boolean)`,
       [tenantId, id, JSON.stringify(part)],
     );
   }
@@ -152,18 +206,31 @@ export async function storeReading(
     await tx.query(
       `UPDATE document SET status = $3, problem = $4, pages = $5, text_pages = $6, updated_at = now()
         WHERE tenant_id = $1 AND id = $2
-        RETURNING machine_id, make, model, created_at`,
+        RETURNING machine_id, make, model, created_at, kind, model_keys`,
       [tenantId, id, reading.status, reading.problem, reading.pages, reading.textPages],
     )
   ).rows[0];
   if (!done || reading.status !== 'ready') return;
+  // Only a manual of the same kind is replaced (ADR 0166): a model keeps its troubleshooting and electrical manuals
+  // side by side. Manuals from before 0086 have no kind, so they replace each other as before.
   await tx.query(
     `UPDATE document SET replaced_at = now(), updated_at = now()
       WHERE tenant_id = $1 AND id <> $2 AND replaced_at IS NULL AND created_at <= $6
+        AND kind IS NOT DISTINCT FROM $7
         AND (($3::uuid IS NOT NULL AND machine_id = $3)
-             OR ($3::uuid IS NULL AND machine_id IS NULL
+             OR (cardinality($8::text[]) > 0 AND model_keys && $8::text[])
+             OR ($3::uuid IS NULL AND machine_id IS NULL AND cardinality($8::text[]) = 0
                  AND lower(btrim(make)) = lower(btrim($4)) AND lower(btrim(model)) = lower(btrim($5))))`,
-    [tenantId, id, done.machine_id, done.make, done.model, done.created_at],
+    [
+      tenantId,
+      id,
+      done.machine_id,
+      done.make,
+      done.model,
+      done.created_at,
+      done.kind,
+      done.model_keys,
+    ],
   );
 }
 
