@@ -1,0 +1,1 @@
+Fix Finder on the Desk ignores Hindi and Gujarati filler typed in English letters ("ho gaya", "thay che"), so "spindle overload ho gaya" finds the same past fixes, at the same match, as "spindle overload".
