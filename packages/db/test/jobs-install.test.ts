@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { pgvectorContainer } from './pg-container.js';
+import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { PgBoss } from 'pg-boss';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -16,7 +17,7 @@ let app: Pool;
 let boss: PgBoss;
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
+  container = await pgvectorContainer().start();
   admin = new Pool({ connectionString: container.getConnectionUri(), max: 2 });
   for (const file of readdirSync(MIGRATIONS)
     .filter((name) => name.endsWith('.sql'))

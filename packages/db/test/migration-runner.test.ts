@@ -1,8 +1,8 @@
 import { execFile, spawn } from 'node:child_process';
+import { pgvectorContainer } from './pg-container.js';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import { Client, Pool } from 'pg';
 import { expect, it } from 'vitest';
 import { applyAppMigrations, withoutBypassGrant } from '../../../scripts/migrate.js';
@@ -218,7 +218,7 @@ interface TestDatabase {
 async function withRunnerDatabases(
   run: (createDatabase: () => Promise<TestDatabase>) => Promise<void>,
 ): Promise<void> {
-  const container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
+  const container = await pgvectorContainer().start();
   const admin = new Pool({ connectionString: container.getConnectionUri(), max: 1 });
   const pools: Pool[] = [];
   let sequence = 0;
@@ -766,7 +766,7 @@ it('stops the cutover with the list of duplicate breakdowns', async () => {
 }, 120_000);
 
 it('runs every migration as a non-superuser database owner', async () => {
-  const container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
+  const container = await pgvectorContainer().start();
   const admin = new Pool({ connectionString: container.getConnectionUri(), max: 1 });
   try {
     await admin.query(

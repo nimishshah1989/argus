@@ -1,8 +1,8 @@
 import { execFile } from 'node:child_process';
+import { pgvectorContainer } from './pg-container.js';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import { Pool } from 'pg';
 import { expect, it } from 'vitest';
 import { applyAppMigrations, countPendingMigrations } from '../../../scripts/migrate.js';
@@ -17,7 +17,7 @@ const FILES = readdirSync(MIGRATIONS)
 
 // deploy.sh takes a database snapshot only when this says something is waiting, then reads the number.
 it('says how many migrations are waiting, before and after they are applied', async () => {
-  const container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
+  const container = await pgvectorContainer().start();
   const pool = new Pool({ connectionString: container.getConnectionUri(), max: 1 });
   const pending = async () =>
     (

@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { pgvectorContainer } from './pg-container.js';
+import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { endPool } from './end-pool.js';
@@ -98,7 +99,7 @@ async function sqlState(run: Promise<unknown>): Promise<string | undefined> {
 }
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
+  container = await pgvectorContainer().start();
   pool = new Pool({ connectionString: container.getConnectionUri(), max: 2 });
   const before = readdirSync(MIGRATIONS)
     .filter((name) => name.endsWith('.sql') && name < '0008')

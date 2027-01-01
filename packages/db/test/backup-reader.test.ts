@@ -1,10 +1,11 @@
 import { execFile } from 'node:child_process';
+import { pgvectorContainer } from './pg-container.js';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { Client } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -58,7 +59,7 @@ async function counts(url: string): Promise<Record<string, number>> {
 const ready = () => withClient(ownerUrl, async (c) => (await c.query(READY_SQL)).rows[0].ready);
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
+  container = await pgvectorContainer().start();
   await withClient(container.getConnectionUri(), async (admin) => {
     await admin.query(
       `CREATE ROLE backup_owner LOGIN CREATEDB CREATEROLE PASSWORD '${OWNER_PASSWORD}'`,
