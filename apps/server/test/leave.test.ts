@@ -186,6 +186,32 @@ describe('asking and signing', () => {
     });
     expect((await signAs('supervisor', res.json().id, 'approved')).statusCode).toBe(403);
   });
+
+  it('a request whose next step was taken out of Settings waits on the last step, and a head signs it', async () => {
+    const res = await file('operator', {
+      typeCode: 'casual',
+      from: '2031-12-07',
+      to: '2031-12-09',
+    });
+    const id = res.json().id as string;
+    expect((await signAs('supervisor', id, 'approved')).json()).toMatchObject({
+      status: 'waiting',
+      waitingOn: 'Approved by',
+    });
+    // The company drops the head step while the request waits on it.
+    expect((await putSetting('approval_steps', { leave: [TWO_STEPS.leave[0]] })).statusCode).toBe(
+      200,
+    );
+    try {
+      const mine = (await home('operator')).mine.find((r) => r.id === id);
+      expect(mine).toMatchObject({ status: 'waiting', waitingOn: 'Checked by' });
+      expect((await home('head')).toSign.map((r) => r.id)).toContain(id);
+      expect((await signAs('supervisor', id, 'approved')).statusCode).toBe(403);
+      expect((await signAs('head', id, 'approved')).json().status).toBe('approved');
+    } finally {
+      await putSetting('approval_steps', TWO_STEPS);
+    }
+  });
 });
 
 describe('filing for others, taking back and privacy', () => {

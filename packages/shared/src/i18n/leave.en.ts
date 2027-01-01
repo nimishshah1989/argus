@@ -53,6 +53,8 @@ export const leaveEn = {
   'requests.who.head': 'a head, the plant head or an admin',
   'requests.who.plant_head': 'the plant head or an admin',
   'requests.who.admin': 'an admin',
+  'requests.who.changed':
+    'a head, the plant head or an admin (the approval steps changed while it waited)',
   'requests.note': 'Reason: {{note}}',
   'requests.approveOne': 'Approve {{title}} of {{name}}',
   'requests.refuseOne': 'Refuse {{title}} of {{name}}',

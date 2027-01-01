@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg';
 import type { PgBoss } from 'pg-boss';
-import { mayCancelLeave, nextStep, stepsFor, whyNotSign } from '@uptimo/domain/approvals';
+import { mayCancelLeave, stepsFor, waitingStep, whyNotSign } from '@uptimo/domain/approvals';
 import type { Role } from '@uptimo/domain';
 import type { ApprovalStep } from '@uptimo/shared/approval-steps';
 import type { LeaveRequest, LeaveSettings } from '@uptimo/shared/leave';
@@ -51,6 +51,7 @@ export const signerCheck = (a: LeaveActor, r: LeaveRecord, steps: ApprovalStep[]
   loginId: a.loginId,
   isOwner: isOwner(a, r),
   shared: a.shared,
+  waiting: r.status === 'waiting',
 });
 
 /**
@@ -60,7 +61,10 @@ export const signerCheck = (a: LeaveActor, r: LeaveRecord, steps: ApprovalStep[]
 export function maySeeReason(a: LeaveActor, r: LeaveRecord, steps: ApprovalStep[]): boolean {
   if (isOwner(a, r) || a.role === 'admin') return true;
   if (r.signoffs.some((s) => s.by_login === a.loginId)) return true;
-  return stepsFor(steps, r.days).some((s) => (s.roles as readonly string[]).includes(a.role));
+  const waiting = r.status === 'waiting' ? waitingStep(steps, r.signoffs, r.days) : null;
+  return [...stepsFor(steps, r.days), ...(waiting ? [waiting] : [])].some((s) =>
+    (s.roles as readonly string[]).includes(a.role),
+  );
 }
 
 function signoffViews(r: LeaveRecord, c: Ctx): LeaveRequest['signoffs'] {
@@ -79,7 +83,7 @@ const filerName = (r: LeaveRecord, c: Ctx): string | null =>
   r.filedForOther && r.filedByLoginId ? (c.logins.get(r.filedByLoginId) ?? null) : null;
 
 export function view(a: LeaveActor, r: LeaveRecord, c: Ctx): LeaveRequest {
-  const waiting = r.status === 'waiting' ? nextStep(c.steps, r.signoffs, r.days) : null;
+  const waiting = r.status === 'waiting' ? waitingStep(c.steps, r.signoffs, r.days) : null;
   return {
     id: r.id,
     personId: r.personId,
