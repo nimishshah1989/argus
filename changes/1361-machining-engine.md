@@ -1,0 +1,1 @@
+Machining engine (groundwork, nothing on screen yet): Uptimo can now read a CNC program and replay it move by move, with cutter radius compensation and drilling cycles, cycle time per tool, QC stops, and checks for rapids into material, clamps, axis travel, spindle limits and tap feeds. It is the base for the job card and simulation screens.
