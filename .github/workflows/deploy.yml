@@ -38,6 +38,9 @@ jobs:
       # DEMO_DOWN=true (repo variable): the demo's account can't be reached, so Cosmos releases without it. Set it
       # back to false once the demo is up; the next release (or a re-run with this tag) brings the demo up to date.
       DEMO_DOWN: ${{ vars.DEMO_DOWN }}
+      # DEMO_ACCOUNT=prod (repository variable): the stand-in demo runs in Argus Prod (infra/DEMO-FALLBACK.md, ADR 0462),
+      # so Argus Staging is not signed in to or pushed to. Unset or "staging": the demo lives in Argus Staging as usual.
+      STAGING_OFF: ${{ vars.DEMO_DOWN == 'true' || vars.DEMO_ACCOUNT == 'prod' }}
       APP: uptimo
     steps:
       - name: Gate
@@ -69,12 +72,12 @@ jobs:
           echo "repos=$tags" >> "$GITHUB_OUTPUT"
           echo "reg=$REG" >> "$GITHUB_OUTPUT"
       - uses: aws-actions/configure-aws-credentials@v4
-        if: env.DEMO_DOWN != 'true'
+        if: env.STAGING_OFF != 'true'
         with:
           role-to-assume: ${{ env.AWS_STAGING_ROLE_ARN }}
           aws-region: ap-south-1
       - uses: aws-actions/amazon-ecr-login@v2
-        if: env.DEMO_DOWN != 'true'
+        if: env.STAGING_OFF != 'true'
         id: staging_ecr
       - name: Which images does Argus Staging lack?
         id: missing
@@ -85,7 +88,7 @@ jobs:
         run: |
           staging=""
           for repo in "$APP-server" "$APP-web"; do
-            [ "$DEMO_DOWN" = true ] && continue
+            [ "$STAGING_OFF" = true ] && continue
             aws ecr describe-images --repository-name "$repo" --image-ids imageTag="$TAG" >/dev/null 2>&1 || staging="$staging $repo"
           done
           # Tags are immutable: push each image only to the registries that lack it.
@@ -122,7 +125,8 @@ jobs:
         if: steps.missing.outputs.web != ''
         run: docker buildx build --platform linux/arm64 -f infra/web.Dockerfile --build-context dist=apps/web/dist ${{ steps.missing.outputs.web }} --push infra
 
-  # The demo and prospect trials (Argus Staging) take the release first. The demo keeps its own machine and database:
+  # The demo and prospect trials (Argus Staging, or Argus Prod while DEMO_ACCOUNT=prod) take the release first.
+  # The demo keeps its own machine and database:
   # only the image tag and the demo's own scripts move (reset.sh release: migrate and restart, no rebuild).
   demo:
     needs: build
@@ -136,7 +140,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_STAGING_ROLE_ARN }}
+          # The stand-in demo in Argus Prod is moved by the prod deploy role, which may send commands to that one machine only.
+          role-to-assume: ${{ vars.DEMO_ACCOUNT == 'prod' && secrets.AWS_ROLE_ARN || secrets.AWS_STAGING_ROLE_ARN }}
           aws-region: ap-south-1
       # The demo's scripts are shipped with every release so the machine never runs stale ones, then update.sh moves
       # the image tag and resets the company. A reset already running (nightly at 21:00 UTC) is waited out.

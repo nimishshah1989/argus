@@ -63,6 +63,11 @@ variable "zone_name" {
   default     = ""
   description = "The Route 53 zone (in this account) that holds the demo's records. Empty: the zone named by domain. In Argus Staging it is demo.<domain>, a zone of its own delegated from Argus Prod (infra/ACCOUNTS.md)."
 }
+variable "manage_dns" {
+  type        = bool
+  default     = true
+  description = "false: make no DNS records here. Used by the stand-in demo in Argus Prod (infra/DEMO-FALLBACK.md): its address is moved by one reviewed change batch, so the machine is checked on its sslip.io name first and the move back is one batch too."
+}
 variable "deploy_role_name" {
   type        = string
   default     = "uptimo-deploy"
@@ -106,11 +111,11 @@ locals {
 # the zone made by infra/terraform (prod state). It was first added by hand on 16 Dec 2026;
 # allow_overwrite lets the first apply take it over instead of failing on "already exists".
 data "aws_route53_zone" "product" {
-  count = var.domain != "" ? 1 : 0
+  count = var.domain != "" && var.manage_dns ? 1 : 0
   name  = var.zone_name != "" ? var.zone_name : var.domain
 }
 resource "aws_route53_record" "demo" {
-  count           = var.domain != "" ? 1 : 0
+  count           = var.domain != "" && var.manage_dns ? 1 : 0
   zone_id         = data.aws_route53_zone.product[0].zone_id
   name            = local.host
   type            = "A"
@@ -122,7 +127,7 @@ resource "aws_route53_record" "demo" {
 # Prospects' trials (infra/DEMO.md, "Prospect trials") live at <label>.demo.<domain>: one wildcard record sends every such name to this machine,
 # so a new trial needs no DNS change. Caddy only answers (and gets a certificate for) the names of trials that exist.
 resource "aws_route53_record" "demo_trials" {
-  count           = var.domain != "" ? 1 : 0
+  count           = var.domain != "" && var.manage_dns ? 1 : 0
   zone_id         = data.aws_route53_zone.product[0].zone_id
   name            = "*.${local.host}"
   type            = "A"
@@ -318,6 +323,9 @@ output "demo_url" {
 }
 output "password_command" {
   value = "aws ssm get-parameter --with-decryption --name /argus-demo/demo-password --query Parameter.Value --output text"
+}
+output "public_ip" {
+  value = aws_eip.demo.public_ip
 }
 output "instance_id" {
   value = aws_instance.demo.id

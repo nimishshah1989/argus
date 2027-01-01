@@ -63,3 +63,6 @@ __pycache__/
 
 # Real customer files, fetched from private storage (ADR 0241)
 .private-data/
+
+# Stand-in demo in Argus Prod: local plan, tfvars and zone copies (infra/DEMO-FALLBACK.md)
+infra/demo/.fallback/
