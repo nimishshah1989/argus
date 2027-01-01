@@ -205,3 +205,12 @@ ticket page's status pill is the only "Waiting" in a header. Nothing added or re
 | Columns                              | S88                         | new | Waiting on you, Given to you, Fix now, Check soon, Decide, Plan ahead; an empty column is hidden |
 | Give to someone                      | Action Center assign (0111) | new | On each card nobody has: owner, due date, note; nudges and Team Focus actions                    |
 | Plant trends, risk scores, good news | Action Center               | —   | Stay on Analytics' Action Center, not on the board                                               |
+
+## My requests (S95, 1 Jan 2027)
+
+| Item                    | Source                           | v2  | Where in v2                                                                                   |
+| ----------------------- | -------------------------------- | --- | --------------------------------------------------------------------------------------------- |
+| My requests page        | Nimish, 1 Jan ("one thing only") | new | /desk/requests and /floor/requests: waiting for you, then asked for; no Desk tab of its own   |
+| Way in                  | ADR 0460                         | new | Mine's head row button and the profile menu row; none for shared phones or the board          |
+| Leave on Actions        | ADR 0430                         | new | Waiting on you cards open a Waiting on you view; the Actions tab counts requests to sign      |
+| Refuse with a reason    | walk, 1 Jan                      | new | Refuse asks why; the person reads "Navya S refused: reason"                                   |
