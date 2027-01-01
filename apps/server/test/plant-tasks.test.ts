@@ -178,7 +178,7 @@ describe('plant tasks (ADR 0450)', () => {
     ).rows;
     expect(rows).toHaveLength(2);
     expect(rows[1].assigned_to_person_id).toBe(head);
-    expect(rows[1].payload.task.assignedBecause).toBe('backup');
+    expect(rows[1].payload.plantTask.assignedBecause).toBe('backup');
   });
 
   it('a task with a checklist closes only when every point is answered', async () => {
@@ -371,12 +371,44 @@ describe('plant tasks (ADR 0450)', () => {
       startsOn: await today(),
       repeat: { every: 'week', interval: 1, days: [1, 2, 3, 4, 5, 6, 7], ends: { never: true } },
     });
+    expect(res.statusCode).toBe(201);
+    const seriesId = res.json().seriesId as string;
+    expect(seriesId).toMatch(/^[0-9a-f-]{36}$/);
+    const own = await f.call('GET', `/api/v1/plant-tasks/series/${seriesId}`, f.tokens.supervisor!);
+    expect(own.statusCode).toBe(200);
     const other = await f.call(
       'GET',
-      `/api/v1/plant-tasks/series/${res.json().seriesId}`,
+      `/api/v1/plant-tasks/series/${seriesId}`,
       f.tokens['b-admin']!,
     );
     expect(other.statusCode).toBe(404);
+  });
+
+  it('only a planner cancels a task: the technician doing it may not, and sees no Acknowledge', async () => {
+    const res = await post('/api/v1/plant-tasks', f.tokens.supervisor!, {
+      title: 'Tooling: sort the insert drawer',
+      location: 'Tool room',
+      detail: { ...DETAIL, checklist: [] },
+      assigneeId: tech,
+      backupId: null,
+      startsOn: await today(),
+      repeat: { every: 'none' },
+    });
+    expect(res.statusCode).toBe(201);
+    const id = res.json().ticketId as string;
+    const seen = await f.call('GET', `/api/v1/tickets/${id}`, f.tokens.technician!);
+    expect(seen.statusCode).toBe(200);
+    expect(seen.json().ticket.canAcknowledge).toBe(false);
+    const byTech = await post(`/api/v1/tickets/${id}/cancel`, f.tokens.technician!, {
+      reason: 'Not needed',
+    });
+    expect(byTech.statusCode).toBe(403);
+    expect((await ticket(id)).status).toBe('open');
+    const bySupervisor = await post(`/api/v1/tickets/${id}/cancel`, f.tokens.supervisor!, {
+      reason: 'Not needed',
+    });
+    expect(bySupervisor.statusCode).toBe(200);
+    expect((await ticket(id)).status).toBe('cancelled');
   });
 
   it('no task reaches the analytics engine, the insights or Work Flow', async () => {
