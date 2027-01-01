@@ -1,7 +1,7 @@
 {
   "id": "/floor",
-  "name": "Report",
-  "short_name": "Report",
+  "name": "Uptimo",
+  "short_name": "Uptimo",
   "description": "Report a machine breakdown on the floor.",
   "start_url": "/floor",
   "scope": "/",
