@@ -26,3 +26,8 @@
 - On Cosmos the second upload (Electrical) was saved with the first upload's title and kind, and both kept HMC-4's LH500B. It was corrected through the app's PATCH from Nimish's Chrome before reading finished (models FMH500 only).
 - The fix: the form closes as soon as an upload succeeds, and the title follows the chosen file until someone types one.
 - Still open: a screen to edit a manual's title, kind and models (the server PATCH exists; the screen edits only word pairs), and a way to remove a wrong upload.
+
+## Follow-up (1 Jan 2027, night): first real questions on Cosmos
+
+- English and Hinglish questions found the right alarms (1090, 1040, 2032) with page pictures. A Gujarati question found nothing: the finished manual had no vectors, because the reader (1 CPU) was busy reading the second manual and every embed call timed out. Fix: the reading child runs at `nice 10`, so `/embed` gets the CPU first.
+- Written answers never ran on Cosmos: it has no `ai.consent` and no `ai.monthlyCapUsd`, so the server refuses each question with 409, and the screen still said answers go to Sarvam. Fix: the screen now says written answers are off until consent is recorded. Recording consent needs Cosmos's signed letter (`pnpm ai:consent`, infra/COMPANIES.md step 6).

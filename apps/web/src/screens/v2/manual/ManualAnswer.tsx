@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { ManualPoint, ManualQuestion } from '@uptimo/shared/manuals';
 import type { ManualHit } from '@uptimo/shared/manual-library';
-import { holds } from '../../../data/index.js';
+import { ApiError, holds } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
 import { MoreToggle } from '../../../ui/v2/more-toggle.js';
 import { Icon, type IconName } from '../../../ui/v2/icons.js';
@@ -66,12 +66,18 @@ function Block(p: { machineId: string; question: string; ticketId?: string }) {
           {showsSteps ? <LockoutNote /> : null}
           <Body state={state} />
           {state.kind === 'answer' && asked.question ? <Helped id={asked.question.id} /> : null}
-          <p className="v2-sub">{t('manual.sentNote')}</p>
+          <SentNote off={asked.off} />
         </div>
         <Preview state={state} />
       </div>
     </section>
   );
+}
+
+/** Where a question goes, or why no written answer comes while they are off. */
+function SentNote({ off }: { off: boolean }) {
+  const { t } = useTranslation();
+  return <p className="v2-sub">{t(off ? 'manual.writtenOff' : 'manual.sentNote')}</p>;
 }
 
 /** The written answer: asked once per question, then read again every 2 s while it is being written. */
@@ -109,7 +115,9 @@ function useAsked(machineId: string, q: string, found: boolean, ticketId?: strin
         : false,
   });
   const question: ManualQuestion | undefined = poll.data ?? ask.data;
-  return { question, timedOut };
+  // The server refuses a question (409) while written answers are off for this company, e.g. no AI consent yet.
+  const off = ask.error instanceof ApiError && ask.error.code === 'conflict';
+  return { question, timedOut, off };
 }
 
 function Body({ state }: { state: BlockState }): ReactNode {

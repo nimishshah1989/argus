@@ -28,6 +28,8 @@ export const manualEn = {
   'manual.thanks': 'Thank you. This helps the next answer.',
   'manual.sentNote':
     'Written answers send the question and the pages used to Sarvam AI in India. Names are never sent.',
+  'manual.writtenOff':
+    'Written answers are off for this company until its AI consent is recorded. The manual pages above still show.',
   'manual.ticketHeading': 'Manual says',
   'manual.ticketAlarm': 'Alarm {{code}} on this ticket',
   'manual.askAbout': 'Ask the manual about this breakdown',
