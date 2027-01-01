@@ -1,5 +1,7 @@
 import type { PoolClient } from 'pg';
 
+import { NOT_A_TASK } from './analytics.js';
+
 type Db = Pick<PoolClient, 'query'>;
 type Row = Record<string, unknown>;
 
@@ -8,11 +10,13 @@ type Row = Record<string, unknown>;
  * stretch in it belongs to, everything still in progress, and breakdowns closed in the last week whose sign-off
  * production has not answered. No problem text, notes or names leave here: a ticket is its reference and its place.
  */
+// Plant tasks are left out (ADR 0450): Work Flow's figures are maintenance work on machines.
 const TICKET_IDS = `
-  SELECT id FROM ticket WHERE reported_at >= $1 AND reported_at < $2
-  UNION SELECT id FROM ticket WHERE status IN ('open', 'working', 'waiting')
-  UNION SELECT ticket_id FROM work_segment WHERE started_at < $2 AND COALESCE(ended_at, now()) > $1
-  UNION SELECT id FROM ticket WHERE status = 'closed' AND closed_at > now() - interval '7 days'`;
+  SELECT id FROM ticket WHERE ${NOT_A_TASK} AND id IN (
+    SELECT id FROM ticket WHERE reported_at >= $1 AND reported_at < $2
+    UNION SELECT id FROM ticket WHERE status IN ('open', 'working', 'waiting')
+    UNION SELECT ticket_id FROM work_segment WHERE started_at < $2 AND COALESCE(ended_at, now()) > $1
+    UNION SELECT id FROM ticket WHERE status = 'closed' AND closed_at > now() - interval '7 days')`;
 
 export async function ticketsForWorkFlow(tx: Db, from: Date, to: Date): Promise<Row[]> {
   return (

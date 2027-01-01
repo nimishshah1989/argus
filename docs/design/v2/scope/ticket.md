@@ -275,3 +275,8 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 - 30 Dec (Bhaven's video, ADR 0396): the full-page ticket's "← Open tickets" becomes Back named for the page the
   ticket was opened from ("‹ Breakdown log"), returning there with its filters and scroll; with nothing behind it,
   it still reads "Open tickets" and goes to the Desk. The ticket beside a desk list is unchanged. Nothing removed.
+
+- 1 Jan 2027 (ADR 0450, S92): a plant task's ticket page shows a "Checklist" (or "Plant task") card after Actions: who it
+  is assigned to, status, category, each point with OK / Not OK and who answered and when, and for the assigned person
+  without maintenance rights their own Start, note and Done. Done is refused until every point is answered and, when
+  the task needs one, a photo is added.

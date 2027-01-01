@@ -1,5 +1,6 @@
 import {
   availableActions,
+  has,
   type ActionCrewMember,
   type ActorContext,
   type Role,
@@ -44,8 +45,11 @@ const LABELS: Record<Exclude<ActionSlot, 'cancel'>, MessageKey> = {
   close: 'action.label.close',
 };
 
+/** A plant task (ADR 0450): made on the Desk, not reported on a machine. */
+const isTask = (ticket: Ticket): boolean => ticket.raisedChannel === 'task';
+
 function labelFor(action: ActionSlot, ticket: Ticket): MessageKey {
-  if (action === 'cancel') return 'detail.action.cancel';
+  if (action === 'cancel') return isTask(ticket) ? 'ptask.cancel' : 'detail.action.cancel';
   if (action === 'start' && ticket.handedOver) return 'action.label.pickUp';
   // A PM job's form opens as soon as its work starts (Nimish, 23 Dec), so the button says so.
   if (action === 'start' && ticket.raisedChannel === 'pm') return 'pm.action.startChecklist';
@@ -109,16 +113,28 @@ function specFor(
   return { action: slot, label: labelFor(slot, ticket) };
 }
 
+/** A plant task is cancelled only by whoever plans tasks (supervisor, head, admin), as the server rules. */
+function taskOffers(
+  ticket: Ticket,
+  actor: ActorContext,
+  offered: readonly TicketAction[],
+): readonly TicketAction[] {
+  if (!isTask(ticket) || has(actor, 'tickets.assign')) return offered;
+  return offered.filter((action) => action !== 'cancel');
+}
+
 /** The actions the actor may take on the ticket now, labelled; the first one is primary (never Cancel). */
 export function actionSpecs(
   ticket: Ticket,
   crew: ActionCrewMember[],
   actor: ActorContext,
 ): ActionSpec[] {
-  const offered = availableActions({ ...ticket, crew }, actor);
+  const offered = taskOffers(ticket, actor, availableActions({ ...ticket, crew }, actor));
   const slots: Array<ActionSlot | 'close-no-report'> = [
-    // Acknowledge leads when the session may take it: it is what the clock is waiting for.
-    ...(ticket.canAcknowledge && actor.personId !== null ? (['acknowledge'] as const) : []),
+    // Acknowledge leads when the session may take it: it is what the clock is waiting for. A plant task has no clock.
+    ...(ticket.canAcknowledge && actor.personId !== null && !isTask(ticket)
+      ? (['acknowledge'] as const)
+      : []),
     ...ORDER.filter((slot) =>
       slot === 'close-no-report'
         ? offered.includes('close') && ticket.kind !== 'general'
@@ -149,5 +165,7 @@ export function quickSpec(ticket: Ticket, actor: ActorContext): ActionSpec | nul
 
 /** Whether one action is on offer; used by the floor's own-ticket cancel. */
 export function offers(ticket: Ticket, actor: ActorContext, action: TicketAction): boolean {
-  return availableActions({ ...ticket, crew: [] }, actor).includes(action);
+  return taskOffers(ticket, actor, availableActions({ ...ticket, crew: [] }, actor)).includes(
+    action,
+  );
 }

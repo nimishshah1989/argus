@@ -18,7 +18,8 @@ export type ListsPage =
   | 'location'
   | 'cell'
   | 'machine_category'
-  | 'machine_capacity';
+  | 'machine_capacity'
+  | 'task_category';
 type Flag = 'isVendor' | 'pausesSla' | 'needsLockout';
 
 const FLAG: Record<Flag, { labelKey: LabelKey; wordKey: LabelKey; only: string }> = {
@@ -75,6 +76,8 @@ type ListSpecInput = {
   aliases?: boolean;
   /** Machine categories (row 36): the tag is the register the category belongs to, picked from the plant's segments. */
   register?: boolean;
+  /** No Flags column: a list that never has flags, like the task categories (ADR 0450). */
+  plain?: boolean;
 };
 
 /** The keys a list's form leaves unseen: translations, and the tag, aliases and flags this list does not use. */
@@ -149,14 +152,16 @@ function listSpec(p: ListSpecInput): CrudSpec<ListItemReply> {
     ],
     // The row reads its label, with the old codes under it, so a switched-off code's aliases stay visible.
     look: lookOf(p),
-    columns: [
-      p.register
-        ? { labelKey: 'lists.field.register', cell: registerOf }
-        : {
-            labelKey: 'lists.flags',
-            cell: (row, c) => flagsOf(row, c, p.flags) || c.t('lists.noFlags'),
-          },
-    ],
+    columns: p.plain
+      ? []
+      : [
+          p.register
+            ? { labelKey: 'lists.field.register', cell: registerOf }
+            : {
+                labelKey: 'lists.flags',
+                cell: (row, c) => flagsOf(row, c, p.flags) || c.t('lists.noFlags'),
+              },
+        ],
     search: {
       labelKey: 'lists.search',
       text: (row) => `${row.label} ${row.code} ${p.aliases ? aliasesOf(row) : ''}`,
@@ -181,14 +186,19 @@ type Stem =
   | 'location'
   | 'cell'
   | 'machineCategory'
-  | 'machineCapacity';
+  | 'machineCapacity'
+  | 'taskCategory';
 
 /** A list's page: its catalogue keys all follow `lists.<stem>.*`, so each list is named once. */
 const listPage = (
   page: ListsPage,
   stem: Stem,
   flags: readonly Flag[],
-  { aliases = false, register = false }: { aliases?: boolean; register?: boolean } = {},
+  {
+    aliases = false,
+    register = false,
+    plain = false,
+  }: { aliases?: boolean; register?: boolean; plain?: boolean } = {},
 ): ListsPageSpec => ({
   page,
   titleKey: `lists.${stem}.title`,
@@ -201,6 +211,7 @@ const listPage = (
     emptyKey: `lists.${stem}.empty`,
     aliases,
     register,
+    plain,
   }),
 });
 
@@ -219,6 +230,8 @@ export const LIST_PAGES: readonly ListsPageSpec[] = [
   listPage('cell', 'cell', []),
   listPage('machine_category', 'machineCategory', [], { register: true }),
   listPage('machine_capacity', 'machineCapacity', []),
+  // Plant tasks (ADR 0450): the kinds New task offers (Kaizen, Tooling, Cleaning, 5S, Safety).
+  listPage('task_category', 'taskCategory', [], { plain: true }),
 ];
 
 /** The hub's rows, from the one page config: a list added there appears with no screen code. */

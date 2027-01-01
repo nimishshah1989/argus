@@ -90,7 +90,9 @@ export function minutesFacts(c: Ctx, ticket: Ticket): TicketFact[] {
   if (!figures) return [];
   const downtime = downtimeOf(c, ticket);
   return [
-    ...minutesFact(t('detail.fact.response'), figures.responseMin),
+    ...(ticket.raisedChannel === 'task'
+      ? []
+      : minutesFact(t('detail.fact.response'), figures.responseMin)),
     {
       label: t('detail.fact.workTime'),
       value: formatMinutes(handsOnSoFar(ticket, c.now)),
@@ -137,17 +139,21 @@ function workStarted(c: Ctx, ticket: Ticket, events: TicketEvent[], lead?: strin
   return atBy(c.t, formatDateTime(iso, c.config?.timeZone), starter);
 }
 
+function typeWords(t: Ctx['t'], ticket: Ticket): string {
+  if (ticket.raisedChannel === 'task') return t('ptask.kind');
+  return ticket.raisedChannel === 'pm' ? t('detail.kind.pm') : t(KIND_KEYS[ticket.kind]);
+}
+
 /** Type, who and when it was reported, severity, lead, place and when work started. */
 export function openingFacts(c: Ctx, ticket: Ticket, events: TicketEvent[] = []): TicketFact[] {
   const { t, config } = c;
   const lead = (config?.people ?? []).find((person) => person.id === ticket.leadPersonId);
   const time = (iso: string | null) => (iso ? formatDateTime(iso, config?.timeZone) : null);
   const reporter = ticket.reportedByPersonId ? c.names[ticket.reportedByPersonId] : undefined;
+  // A plant task (ADR 0450) is no breakdown: it says so, and has no severity.
+  const task = ticket.raisedChannel === 'task';
   return [
-    {
-      label: t('detail.fact.type'),
-      value: ticket.raisedChannel === 'pm' ? t('detail.kind.pm') : t(KIND_KEYS[ticket.kind]),
-    },
+    { label: t('detail.fact.type'), value: typeWords(t, ticket) },
     {
       label: t('detail.fact.reported'),
       value: atBy(
@@ -157,7 +163,7 @@ export function openingFacts(c: Ctx, ticket: Ticket, events: TicketEvent[] = [])
         roleLabel(t, ticket.reportedByRole),
       ),
     },
-    ...fact(t('ticket.fact.severity'), severityOf(ticket)),
+    ...(task ? [] : fact(t('ticket.fact.severity'), severityOf(ticket))),
     ...fact(t('ticket.fact.lead'), lead?.name),
     ...fact(t('ticket.fact.location'), ticket.location),
     ...fact(t('ticket.fact.workType'), ticket.workType),

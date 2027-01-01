@@ -50,6 +50,8 @@ export {
 export { pmSignoffsOf, pmTicketsAwaitingSignature, redatePmSignoffs } from './repo/pm-signoff.js';
 export { pmSignable } from './pm-signoff.js';
 export { startPmJobs, type PmJobDeps } from './pm-jobs.js';
+export { runTasksRaise, startPlantTaskJobs, TASKS_RAISE_QUEUE } from './plant-task-jobs.js';
+export { setTaskLeave, type TaskLeavePort } from './plant-task-ports.js';
 export { cancelOldPmJobs, type PmJobCleanupLine } from './cleanup.js';
 export { setPmCalendar, setPmJobPlan, setPmPlannedPeople, type PmCalendarPort } from './ports.js';
 export { activeTicketRefsOfPerson } from './repo/people.js';
