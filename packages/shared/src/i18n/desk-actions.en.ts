@@ -7,7 +7,7 @@ export const deskActionsEn = {
   'deskActions.count.waiting': 'Waiting on you',
   'deskActions.count.given': 'Given to you',
   'deskActions.col.waiting': 'Waiting on you',
-  'deskActions.col.waiting.sub': 'Changes sent for your approval',
+  'deskActions.col.waiting.sub': 'Changes and requests waiting for your signature',
   'deskActions.col.given': 'Given to you',
   'deskActions.col.given.sub': 'Jobs someone handed you',
   'deskActions.col.fix': 'Fix now',

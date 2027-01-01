@@ -265,6 +265,16 @@
       "by": "Nimish, decision card in thread \"Add travel claim form to Desk\", 1 Jan 2027 10:51 UTC (message cmsg_0112h64ymeRGVAFbRAe8d3avX3s9Qv2BcTQWMkiiDrCWzg): chose 'Approve as S97' on 'Approve the travel screens again under their new number?' (same pictures he approved at 10:48 UTC as S92, card cmsg_0112h64ymeRGVAFbRAe8d3av2eb75ahkQeABBSLVGpjUAp; renumbered because plant tasks owns S92)",
       "date": "2027-01-01",
       "hash": "1e9a6bc01814d56d"
+    },
+    "S95-my-requests": {
+      "by": "Nimish, decision card in thread \"Add leave requests with approvals\", 1 Jan 2027 10:32 UTC: chose 'Approve, go live' on 'Approve these leave screens so they can go live?' (My requests, Waiting on you, refuse with reason, Settings who signs and leave types)",
+      "date": "2027-01-01",
+      "hash": "fe5d605fd01d7355"
+    },
+    "S96-who-signs": {
+      "by": "Nimish, decision card in thread \"Add leave requests with approvals\", 1 Jan 2027 10:32 UTC: chose 'Approve, go live' on 'Approve these leave screens so they can go live?' (My requests, Waiting on you, refuse with reason, Settings who signs and leave types)",
+      "date": "2027-01-01",
+      "hash": "da3bbaae816af3ce"
     }
   }
 }

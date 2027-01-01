@@ -12,7 +12,7 @@ Date: 1 Jan 2027 · Thread "Add leave requests with approvals". Nimish asked for
    - Written through the existing `PUT /api/v1/settings/approval_steps` (the plant's writable list), by a head or admin, audited like every setting. No new route.
 2. **One pure rule in `@uptimo/domain/approvals`:** `stepsFor`, `nextStep`, `approvalStatus`, `whyNotSign`, `maySign`, `sign`.
    - Steps are signed in order. A refusal at any step ends the request.
-   - Nobody signs their own request (the person it is for, or whoever filed it for them).
+   - The person a request is for never signs it. Whoever files for someone else signs the first step their role may sign, as the check that step asks for (added 1 Jan after the walk); every later step still needs another person.
    - A shared login signs nothing.
    - One person signs at most one step of a request, so two steps always mean two people.
 3. **Each request keeps its own trail** in its own table, as `signoffs jsonb`: `[{ step, decision, by_login, at, note }]`. The trail holds login ids, never names; a reply reads names at send time (`SignoffView`), so erasing a leaver leaves nothing to rewrite in JSON.

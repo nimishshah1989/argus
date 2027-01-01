@@ -87,7 +87,13 @@ function Card({ card, acts }: { card: ActionCard; acts: BoardActs }) {
       {card.hours !== null ? (
         <span className="pmb-when">{t('deskActions.hours', { hours: card.hours })}</span>
       ) : null}
-      {card.line ? <span className="v2-sub pmb-line">{card.line}</span> : null}
+      {card.line ? (
+        <span
+          className={card.column === 'waiting' ? 'v2-sub pmb-line dact-wrap' : 'v2-sub pmb-line'}
+        >
+          {card.line}
+        </span>
+      ) : null}
       {card.column === 'waiting' ? null : <span className="v2-sub pmb-line">{who}</span>}
       {form ? (
         <AckForm

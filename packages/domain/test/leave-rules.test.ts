@@ -64,6 +64,8 @@ describe('leave rules (ADR 0431)', () => {
     const base = { typeCode: 'casual', halfDay: false, from: '2027-01-04', to: '2027-01-05' };
     expect(leaveProblem(base, settings, [])).toBeNull();
     expect(leaveProblem({ ...base, to: '2027-01-03' }, settings, [])).toBe('bad_dates');
+    // A day that does not exist is refused, not moved to the next one.
+    expect(leaveProblem({ ...base, from: '2027-02-29', to: '2027-03-01' }, settings, [])).toBe('bad_dates');
     expect(leaveProblem({ ...base, halfDay: true }, settings, [])).toBe('half_day_needs_one_day');
     expect(leaveProblem({ ...base, typeCode: 'sick' }, settings, [])).toBe('unknown_type');
     expect(leaveProblem({ ...base, to: '2027-09-01' }, settings, [])).toBe('too_long');
@@ -93,7 +95,7 @@ describe('leave rules (ADR 0431)', () => {
   });
 
   it('a company that set nothing has one plain type and January years', () => {
-    expect(DEFAULT_LEAVE_SETTINGS.types).toHaveLength(1);
+    expect(DEFAULT_LEAVE_SETTINGS.types).toEqual([{ code: 'leave', label: 'Leave', daysPerYear: null }]);
     expect(DEFAULT_LEAVE_SETTINGS.yearStartsMonth).toBe(1);
   });
 });

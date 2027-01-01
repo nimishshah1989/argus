@@ -16,6 +16,11 @@ export function useLeave(enabled = true) {
   });
 }
 
+/** How many requests wait for this person's signature: the Actions tab's count. Shares the page's read. */
+export function useSignCount(enabled: boolean): number | undefined {
+  return useLeave(enabled).data?.toSign.length;
+}
+
 /** Any write, then the page is read again so the balance, the lists and the Actions board move together. */
 function useWrite<A>(request: (args: A) => Promise<LeaveRequest>) {
   const client = useQueryClient();

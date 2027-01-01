@@ -54,6 +54,21 @@ const onFullLeave = (
   personId: string,
 ) => leave.get(day)?.get(personId) === 'full';
 
+/**
+ * "personId|day" for every full day of approved leave in a period: a caller that falls back to a person's usual shift
+ * (Floor Mode) must not do so on these days.
+ */
+export async function fullLeaveDays(
+  port: PortTx,
+  tenantId: string,
+  q: { from: string; to: string; personIds?: readonly string[] },
+): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (const [day, people] of await leaveByDay(port as Db, tenantId, q))
+    for (const [personId, kind] of people) if (kind === 'full') out.add(`${personId}|${day}`);
+  return out;
+}
+
 /** The longest period one question may span. */
 export const ROSTER_READ_MAX_DAYS = 92;
 

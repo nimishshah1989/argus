@@ -178,8 +178,19 @@ worker.addEventListener('push', (event) => {
   );
 });
 
-/** Where a tap goes: an emergency opens its alert, a chat push Chat (ADR 0155), a ticket push its ticket, anything else the desk. */
+/**
+ * Where a tap goes: an emergency opens its alert, a chat push Chat (ADR 0155), leave My requests (what waits for the
+ * signer, or the person's own list; a Floor login is sent on to the Floor's page), a ticket push its ticket, anything
+ * else the desk.
+ */
+const LEAVE_TAPS: Record<string, string> = {
+  'leave.waiting': '/desk/requests?show=waiting',
+  'leave.decided': '/desk/requests',
+};
+
 function tapUrl(data: { ticketId?: string; kind?: string } | undefined): string {
+  const leave = data?.kind ? LEAVE_TAPS[data.kind] : undefined;
+  if (leave) return new URL(leave, self.location.origin).href;
   const path = data?.kind?.startsWith('emergency.')
     ? '/emergency/alert'
     : data?.kind?.startsWith('chat.')
