@@ -87,7 +87,12 @@ function useDrawer(sources: RequestSource[]) {
  * "My requests" (Nimish 1 Jan: leave, travel and expenses are one thing): what waits for me to sign, then everything I
  * asked for, newest first, in one list; one "New request" button asks which kind.
  */
-function RequestsBody(p: { sources: RequestSource[]; onNew: () => void; canStart: boolean }) {
+function RequestsBody(p: {
+  sources: RequestSource[];
+  /** The Floor's own New request button; the Desk puts it in its head row instead. */
+  onNew?: () => void;
+  canStart: boolean;
+}) {
   const { t } = useTranslation();
   const myName = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.name;
   const { sources } = p;
@@ -98,7 +103,7 @@ function RequestsBody(p: { sources: RequestSource[]; onNew: () => void; canStart
   const hints = sources.map((s) => s.hint).filter((h): h is string => Boolean(h));
   return (
     <div className="requests-page">
-      {p.canStart ? (
+      {p.canStart && p.onNew ? (
         <PageActions>
           <Button primary onClick={p.onNew}>
             {t('requests.new')}
@@ -128,8 +133,19 @@ export function DeskRequestsPage(): ReactNode {
   const sources = useSources();
   const drawer = useDrawer(sources);
   return (
-    <DeskFrame title={t('requests.title')} current="mine" drawer={drawer.spec}>
-      <RequestsBody sources={sources} onNew={drawer.open} canStart={drawer.canStart} />
+    <DeskFrame
+      title={t('requests.title')}
+      current="mine"
+      drawer={drawer.spec}
+      actions={
+        drawer.canStart ? (
+          <Button primary small onClick={drawer.open}>
+            {t('requests.new')}
+          </Button>
+        ) : undefined
+      }
+    >
+      <RequestsBody sources={sources} canStart={drawer.canStart} />
     </DeskFrame>
   );
 }

@@ -18,7 +18,7 @@ import { holds, useCommand } from '../../../data/index.js';
 import { useWide } from '../../../patterns/wide.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { Icon } from '../../../ui/v2/icons.js';
-import { tierClass } from '../../../ui/v2/button.js';
+import { LinkButton, tierClass } from '../../../ui/v2/button.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import type { ChipFilter } from '../../desk/openLists.js';
@@ -30,6 +30,7 @@ import { TicketPage } from '../ticket/Page.js';
 import { openModel } from './adapter.js';
 import { ParkedTickets } from '../dashboard/MovedFromToday.js';
 import { DeskFrame, NotAvailable } from './Frame.js';
+import { REQUESTS_PATH } from './requests/kinds.js';
 import { MineView } from './MineView.js';
 import { MyActions } from './my-actions.js';
 import { fixPageHref } from './fix-model.js';
@@ -155,8 +156,21 @@ function ListPage({
   const user = me.data?.user;
   if (user && !mayOpen(view, user.role))
     return <NotAvailable roleLabel={roleLabel(user.role, t)} />;
+  // Mine's own key action (ADR 0460 head row): the way to My requests, for anyone signed in as themselves.
+  const actions =
+    view === 'mine' && user?.shared !== true ? (
+      <LinkButton href={REQUESTS_PATH} tier="secondary" icon="inbox" small>
+        {t('requests.title')}
+      </LinkButton>
+    ) : undefined;
   return (
-    <DeskFrame title={title} updated={updatedLine(state, t)} current={view} drawer={drawer}>
+    <DeskFrame
+      title={title}
+      updated={updatedLine(state, t)}
+      current={view}
+      drawer={drawer}
+      actions={actions}
+    >
       {children({ state })}
     </DeskFrame>
   );
@@ -205,18 +219,10 @@ function MineBody({ now }: { now: string }): ReactNode {
         }}
         dayReportFailed={failed}
         tools={
-          <>
-            <Link className={tierClass('secondary')} to={fixPageHref()}>
-              <Icon name="search" size={16} />
-              {t('fixFind.open')}
-            </Link>
-            {user && !user.shared ? (
-              <Link className={tierClass('secondary')} to="/desk/requests">
-                <Icon name="list" size={16} />
-                {t('requests.title')}
-              </Link>
-            ) : null}
-          </>
+          <Link className={tierClass('secondary')} to={fixPageHref()}>
+            <Icon name="search" size={16} />
+            {t('fixFind.open')}
+          </Link>
         }
       />
     </>
