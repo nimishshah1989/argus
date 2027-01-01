@@ -45,9 +45,14 @@ air failure), so "leave out every machine-less ticket" would change figures.
    ticket history plus a Tasks register (done, late, by whom) with an Excel download. It is a log, not a KPI.
 8. Categories are the plant's own list, `task_category`; nothing is invented for a plant beyond a starter set it can
    edit (Kaizen, Tooling, Cleaning, 5S, Safety).
+9. Whoever a task is assigned to may start, pause, resume, update, tick the checklist of and close that one task,
+   whatever their role, operators included (coordinator's call from Nimish's words, 1 Jan 2027). The extra rights are
+   added only to that command, only on a `task` ticket assigned to the acting person, and only for a login that raises
+   tickets; breakdown, PM and other people's tasks are unchanged (a test proves an operator is still refused there).
+   On a shared floor phone the acting person is the one chosen with Change person, never the shared login.
 
 ## Effect
 
 One table (`task_series`), two nullable columns on `ticket`, one wider channel rule. The General Work analytics screen
-stays off. Screens (Desk New task and Tasks register, Floor My work) follow with pictures from the running app for
+stays off. Screens (New task in Desk Open's action slot, tasks inside the Desk Work card with a full Plant tasks page and Excel, Desk Mine, "Today's tasks" on top of Floor My complaints) follow with pictures from the running app for
 Nimish's approval before they merge.

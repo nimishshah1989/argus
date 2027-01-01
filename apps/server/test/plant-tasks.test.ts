@@ -10,7 +10,7 @@ import {
   ticketsForInsights,
   ticketsForWorkFlow,
 } from '../src/modules/tickets/index.js';
-import { A, startFixture, type Fixture, type Res } from './plant-settings-fixture.js';
+import { A, M_FREE, startFixture, type Fixture, type Res } from './plant-settings-fixture.js';
 
 let f: Fixture;
 let keyCounter = 0;
@@ -50,8 +50,8 @@ async function today(): Promise<string> {
 }
 
 async function personOf(username: string): Promise<string> {
-  return (await f.admin.query('SELECT person_id FROM login WHERE username = $1', [username])).rows[0]
-    .person_id as string;
+  return (await f.admin.query('SELECT person_id FROM login WHERE username = $1', [username]))
+    .rows[0].person_id as string;
 }
 
 async function ticket(id: string) {
@@ -108,8 +108,22 @@ describe('plant tasks (ADR 0450)', () => {
 
   it('a technician may not make tasks, and a bad repeat is refused', async () => {
     const day = await today();
-    const base = { title: 'Clean', location: null, detail: DETAIL, assigneeId: null, backupId: null, startsOn: day };
-    expect((await post('/api/v1/plant-tasks', f.tokens.technician!, { ...base, repeat: { every: 'none' } })).statusCode).toBe(403);
+    const base = {
+      title: 'Clean',
+      location: null,
+      detail: DETAIL,
+      assigneeId: null,
+      backupId: null,
+      startsOn: day,
+    };
+    expect(
+      (
+        await post('/api/v1/plant-tasks', f.tokens.technician!, {
+          ...base,
+          repeat: { every: 'none' },
+        })
+      ).statusCode,
+    ).toBe(403);
     const bad = await post('/api/v1/plant-tasks', f.tokens.supervisor!, {
       ...base,
       repeat: { every: 'week', interval: 1, days: [], ends: { never: true } },
@@ -133,7 +147,10 @@ describe('plant tasks (ADR 0450)', () => {
     expect(seriesId).toBeTruthy();
     expect((await ticket(ticketId)).task_series_id).toBe(seriesId);
     await runTasksRaise({ pool: f.db.app, now: new Date(), tenantId: A, allowFakeClock: true });
-    const n = await f.admin.query('SELECT count(*)::int AS n FROM ticket WHERE task_series_id = $1', [seriesId]);
+    const n = await f.admin.query(
+      'SELECT count(*)::int AS n FROM ticket WHERE task_series_id = $1',
+      [seriesId],
+    );
     expect(n.rows[0].n).toBe(1);
   });
 
@@ -175,26 +192,43 @@ describe('plant tasks (ADR 0450)', () => {
       repeat: { every: 'none' },
     });
     const { ticketId } = res.json();
-    expect((await post(`/api/v1/tickets/${ticketId}/start`, f.tokens.technician!, {})).statusCode).toBe(200);
-    const early = await post(`/api/v1/tickets/${ticketId}/close`, f.tokens.technician!, { kind: 'done' });
+    expect(
+      (await post(`/api/v1/tickets/${ticketId}/start`, f.tokens.technician!, {})).statusCode,
+    ).toBe(200);
+    const early = await post(`/api/v1/tickets/${ticketId}/close`, f.tokens.technician!, {
+      kind: 'done',
+    });
     expect(early.statusCode).toBe(422);
     expect(early.json().error.field).toBe('checklist');
-    const saved = await f.call('PUT', `/api/v1/plant-tasks/${ticketId}/checklist`, f.tokens.technician!, {
-      checks: [
-        { id: '1', ok: true },
-        { id: '2', ok: false, note: 'Bin full, asked stores' },
-      ],
-    });
+    const saved = await f.call(
+      'PUT',
+      `/api/v1/plant-tasks/${ticketId}/checklist`,
+      f.tokens.technician!,
+      {
+        checks: [
+          { id: '1', ok: true },
+          { id: '2', ok: false, note: 'Bin full, asked stores' },
+        ],
+      },
+    );
     expect(saved.statusCode).toBe(200);
-    expect(saved.json().checklist[1]).toMatchObject({ ok: false, note: 'Bin full, asked stores', by: tech });
-    const done = await post(`/api/v1/tickets/${ticketId}/close`, f.tokens.technician!, { kind: 'done' });
+    expect(saved.json().checklist[1]).toMatchObject({
+      ok: false,
+      note: 'Bin full, asked stores',
+      by: tech,
+    });
+    const done = await post(`/api/v1/tickets/${ticketId}/close`, f.tokens.technician!, {
+      kind: 'done',
+    });
     expect(done.statusCode).toBe(200);
     expect((await ticket(ticketId)).status).toBe('closed');
   });
 
   it('this one only takes a day out and raises it changed; all future ones splits the series', async () => {
     const day = await today();
-    const start = new Date(Date.parse(`${day}T00:00:00Z`) + 2 * 86_400_000).toISOString().slice(0, 10);
+    const start = new Date(Date.parse(`${day}T00:00:00Z`) + 2 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
     const res = await post('/api/v1/plant-tasks', f.tokens.supervisor!, {
       title: 'Tooling: check the insert stock',
       location: 'Tool crib',
@@ -207,19 +241,31 @@ describe('plant tasks (ADR 0450)', () => {
     const { seriesId, ticketId } = res.json();
     expect(ticketId).toBeNull();
     const d2 = new Date(Date.parse(`${start}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-    const one = await f.call('PUT', `/api/v1/plant-tasks/series/${seriesId}`, f.tokens.supervisor!, {
-      scope: 'one',
-      day: d2,
-      assigneeId: head,
-    });
+    const one = await f.call(
+      'PUT',
+      `/api/v1/plant-tasks/series/${seriesId}`,
+      f.tokens.supervisor!,
+      {
+        scope: 'one',
+        day: d2,
+        assigneeId: head,
+      },
+    );
     expect(one.statusCode).toBe(200);
     expect((await ticket(one.json().ticketId)).assigned_to_person_id).toBe(head);
-    const d3 = new Date(Date.parse(`${start}T00:00:00Z`) + 2 * 86_400_000).toISOString().slice(0, 10);
-    const future = await f.call('PUT', `/api/v1/plant-tasks/series/${seriesId}`, f.tokens.supervisor!, {
-      scope: 'future',
-      day: d3,
-      title: 'Tooling: count the insert stock',
-    });
+    const d3 = new Date(Date.parse(`${start}T00:00:00Z`) + 2 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const future = await f.call(
+      'PUT',
+      `/api/v1/plant-tasks/series/${seriesId}`,
+      f.tokens.supervisor!,
+      {
+        scope: 'future',
+        day: d3,
+        title: 'Tooling: count the insert stock',
+      },
+    );
     expect(future.statusCode).toBe(200);
     const newId = future.json().seriesId as string;
     expect(newId).not.toBe(seriesId);
@@ -229,10 +275,18 @@ describe('plant tasks (ADR 0450)', () => {
     expect(fresh.json()).toMatchObject({ title: 'Tooling: count the insert stock', startsOn: d3 });
     expect(fresh.json().repeat.ends).toEqual({ count: 3 });
     // The list shows the old series' first day to come, the changed day raised, and the new series' days.
-    const to = new Date(Date.parse(`${start}T00:00:00Z`) + 10 * 86_400_000).toISOString().slice(0, 10);
-    const list = await f.call('GET', `/api/v1/plant-tasks?from=${start}&to=${to}`, f.tokens.technician!);
+    const to = new Date(Date.parse(`${start}T00:00:00Z`) + 10 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const list = await f.call(
+      'GET',
+      `/api/v1/plant-tasks?from=${start}&to=${to}`,
+      f.tokens.technician!,
+    );
     expect(list.statusCode).toBe(200);
-    const mine = list.json().items.filter((i: { seriesId: string }) => [seriesId, newId].includes(i.seriesId));
+    const mine = list
+      .json()
+      .items.filter((i: { seriesId: string }) => [seriesId, newId].includes(i.seriesId));
     expect(mine.map((i: { day: string; status: string }) => `${i.day}:${i.status}`)).toEqual([
       `${start}:upcoming`,
       `${d2}:open`,
@@ -240,6 +294,71 @@ describe('plant tasks (ADR 0450)', () => {
       expect.stringMatching(/:upcoming$/),
       expect.stringMatching(/:upcoming$/),
     ]);
+  });
+
+  it('an operator works the task assigned to them, and nothing else', async () => {
+    const operator = await personOf('plant-a-operator');
+    const mk = async (assigneeId: string) =>
+      (
+        await post('/api/v1/plant-tasks', f.tokens.supervisor!, {
+          title: 'Cleaning: wipe the machine guards',
+          location: 'Cell 1',
+          detail: { ...DETAIL, checklist: [{ id: '1', label: 'Guards wiped' }] },
+          assigneeId,
+          backupId: null,
+          startsOn: await today(),
+          repeat: { every: 'none' },
+        })
+      ).json().ticketId as string;
+    const own = await mk(operator);
+    const someoneElse = await mk(tech);
+    const op = f.tokens.operator!;
+    expect((await post(`/api/v1/tickets/${someoneElse}/start`, op, {})).statusCode).toBe(403);
+    expect(
+      (
+        await f.call('PUT', `/api/v1/plant-tasks/${someoneElse}/checklist`, op, {
+          checks: [{ id: '1', ok: true }],
+        })
+      ).statusCode,
+    ).toBe(403);
+    expect((await post(`/api/v1/tickets/${own}/start`, op, {})).statusCode).toBe(200);
+    expect(
+      (await post(`/api/v1/tickets/${own}/pause`, op, { reason: 'spare' })).statusCode,
+    ).not.toBe(403);
+    await post(`/api/v1/tickets/${own}/resume`, op, {});
+    const ticked = await f.call('PUT', `/api/v1/plant-tasks/${own}/checklist`, op, {
+      checks: [{ id: '1', ok: true }],
+    });
+    expect(ticked.statusCode).toBe(200);
+    expect(ticked.json().checklist[0].by).toBe(operator);
+    const closed = await post(`/api/v1/tickets/${own}/close`, op, { kind: 'done' });
+    expect(closed.statusCode).toBe(200);
+    // No new rights anywhere else: an operator still cannot start a breakdown or plan a task.
+    const bd = await post('/api/v1/tickets', f.tokens.supervisor!, {
+      kind: 'stopped',
+      machineId: M_FREE,
+      problem: 'Hydraulic leak',
+      channel: 'desk',
+    });
+    expect(bd.statusCode).toBe(201);
+    const bdId = bd.json().ticket.id as string;
+    expect((await post(`/api/v1/tickets/${bdId}/start`, op, {})).statusCode).toBe(403);
+    expect(
+      (await post(`/api/v1/tickets/${bdId}/close`, op, { kind: 'no_report' })).statusCode,
+    ).toBe(403);
+    expect(
+      (
+        await post('/api/v1/plant-tasks', op, {
+          title: 'Self-made task',
+          location: null,
+          detail: DETAIL,
+          assigneeId: operator,
+          backupId: null,
+          startsOn: await today(),
+          repeat: { every: 'none' },
+        })
+      ).statusCode,
+    ).toBe(403);
   });
 
   it('another plant cannot read a series', async () => {
@@ -252,7 +371,11 @@ describe('plant tasks (ADR 0450)', () => {
       startsOn: await today(),
       repeat: { every: 'week', interval: 1, days: [1, 2, 3, 4, 5, 6, 7], ends: { never: true } },
     });
-    const other = await f.call('GET', `/api/v1/plant-tasks/series/${res.json().seriesId}`, f.tokens['b-admin']!);
+    const other = await f.call(
+      'GET',
+      `/api/v1/plant-tasks/series/${res.json().seriesId}`,
+      f.tokens['b-admin']!,
+    );
     expect(other.statusCode).toBe(404);
   });
 
@@ -260,15 +383,25 @@ describe('plant tasks (ADR 0450)', () => {
     const reads = await withTenant(f.db.app, A, async (tx) => ({
       engine: await ticketsForEngine(tx),
       insights: await ticketsForInsights(tx),
-      flow: await ticketsForWorkFlow(tx, new Date(Date.now() - 30 * 86_400_000), new Date(Date.now() + 86_400_000)),
+      flow: await ticketsForWorkFlow(
+        tx,
+        new Date(Date.now() - 30 * 86_400_000),
+        new Date(Date.now() + 86_400_000),
+      ),
       data: await loadEngineData(tx, A),
     }));
-    const tasks = (await f.admin.query("SELECT id FROM ticket WHERE tenant_id = $1 AND raised_channel = 'task'", [A]))
-      .rows.map((r) => r.id as string);
+    const tasks = (
+      await f.admin.query(
+        "SELECT id FROM ticket WHERE tenant_id = $1 AND raised_channel = 'task'",
+        [A],
+      )
+    ).rows.map((r) => r.id as string);
     expect(tasks.length).toBeGreaterThan(3);
     for (const rows of [reads.engine, reads.insights, reads.flow]) {
       expect(rows.filter((r) => tasks.includes(r.id as string))).toEqual([]);
     }
-    expect([...reads.data.tickets, ...reads.data.tasks].filter((t) => tasks.includes(t.id))).toEqual([]);
+    expect(
+      [...reads.data.tickets, ...reads.data.tasks].filter((t) => tasks.includes(t.id)),
+    ).toEqual([]);
   });
 });
