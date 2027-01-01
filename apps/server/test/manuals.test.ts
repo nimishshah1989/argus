@@ -173,6 +173,8 @@ describe('asking the manual', () => {
     question = res.json() as ManualQuestion;
     expect(question.reply.state).toBe('pending');
     const { outcome, provider } = await answer('manual_answer', question.id, {
+      asked: 'alarm SV0401',
+      matches: ['P1'],
       found: true,
       safety: [
         {
@@ -235,6 +237,8 @@ describe('the ticket’s points from the manual', () => {
       )
     ).rows[0].id as string;
     const { outcome, provider } = await answer('manual_hint', ticket, {
+      asked: 'spindle oil level low',
+      matches: ['P1'],
       found: true,
       safety: [],
       steps: [
