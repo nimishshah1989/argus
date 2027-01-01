@@ -167,7 +167,7 @@ function ListPage({
     return <NotAvailable roleLabel={roleLabel(user.role, t)} />;
   // Mine's own key action (ADR 0460 head row): the way to My requests, for anyone signed in as themselves.
   const actions =
-    view === 'mine' && user?.shared !== true ? (
+    view === 'mine' && user !== undefined && !user.shared ? (
       <LinkButton href={REQUESTS_PATH} tier="secondary" icon="inbox" small>
         {t('requests.title')}
       </LinkButton>
