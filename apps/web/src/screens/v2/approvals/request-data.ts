@@ -21,9 +21,13 @@ export function useSaveSetting() {
   return useMutation({
     mutationFn: ({ key, value }: { key: string; value: unknown }) =>
       settings.update<{ ok: boolean }>(key, { value }),
-    onSettled: () => {
-      void client.invalidateQueries({ queryKey: SETTINGS_KEY });
-      void client.invalidateQueries({ queryKey: ['leave'] });
-    },
+    // returned, so the editors stay busy until the settings are read again: a quick second save must not write
+    // the whole setting back from a stale copy
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: SETTINGS_KEY }),
+        client.invalidateQueries({ queryKey: ['leave'] }),
+        client.invalidateQueries({ queryKey: ['travel'] }),
+      ]),
   });
 }

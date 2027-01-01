@@ -24,4 +24,10 @@ New page, nothing in v1 to carry over. Wireframe `design/wireframes/S87-approval
 | --------------------- | ------------------------------- | ----- | -------------------------------------------------------------------------------------- |
 | Approval steps        | Nimish, 1 Jan (leave ask), 0430 | new   | One card per request kind live on main: steps in order, who may sign, only over N days |
 | Leave types           | ADR 0431                        | new   | Name, days a year (blank = not counted), leave year starts January or April            |
-| Travel, expense steps | ADR 0430                        | later | Shown when each kind ships                                                             |
+| Travel, expense steps | ADR 0430                        | later | Shown when each kind ships (travel: see below)                                         |
+
+## Travel claims (1 Jan 2027, ADR 0420)
+
+| Item                    | Source | v2  | Where in v2                                                                 |
+| ----------------------- | ------ | --- | --------------------------------------------------------------------------- |
+| Who signs travel claims | S97    | new | "Who signs requests" shows Travel claims under Leave requests (same editor) |

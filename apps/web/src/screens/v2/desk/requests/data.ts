@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { LeaveFile, LeaveHomeReply, LeaveRequest, LeaveSign } from '@uptimo/shared/leave';
+import { getMe } from '../../../../api.js';
 import { http } from '../../../../data/index.js';
+import { useTravelRequests } from '../../travel/api.js';
+import { hasTravel } from '../../travel/request-source.js';
 
 const URL = '/api/v1/leave';
 export const LEAVE_KEY = ['leave'] as const;
@@ -17,12 +20,23 @@ export function useLeave(enabled = true) {
 }
 
 /**
- * How many requests wait for this person's signature: the Actions tab's count. Shares the page's read. Every Desk
- * page draws the tab bar, so a reply without the list (an older server mid-release) leaves the count out, never the page.
+ * How many requests of every kind wait for this person's signature, or undefined until one kind has answered. Leave
+ * and travel claims both count: an approver who sees the Actions count must find every request behind it.
  */
+export function signCount(
+  ...kinds: ({ toSign: readonly unknown[] } | undefined)[]
+): number | undefined {
+  // a reply without the list (an older server mid-release) leaves that kind out, never the page
+  const read = kinds.filter((k) => Array.isArray(k?.toSign)) as { toSign: readonly unknown[] }[];
+  return read.length ? read.reduce((sum, k) => sum + k.toSign.length, 0) : undefined;
+}
+
+/** The Actions tab's count: leave and travel claims waiting for this person. Shares the pages' reads. */
 export function useSignCount(enabled: boolean): number | undefined {
-  const toSign = useLeave(enabled).data?.toSign;
-  return Array.isArray(toSign) ? toSign.length : undefined;
+  const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
+  const leave = useLeave(enabled).data;
+  const travel = useTravelRequests(enabled && hasTravel(me)).data;
+  return signCount(leave, travel);
 }
 
 /** Any write, then the page is read again so the balance, the lists and the Actions board move together. */

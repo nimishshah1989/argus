@@ -105,6 +105,21 @@ export function canSetFloorRules(ctx: Pick<ActorContext, 'role' | 'grants'>): bo
   return has(ctx, 'floor.settings');
 }
 
+/** Travel claims (ADR 0420): log one's own trips and send the month. */
+export function canLogTravel(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
+  return has(ctx, 'travel.log');
+}
+
+/** Travel claims: the team's months, each person's claim, the Excel; signing also needs the step's role. */
+export function canSeeTeamTravel(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
+  return has(ctx, 'travel.team');
+}
+
+/** Travel claims: the company's rates per km. */
+export function canSetTravelRates(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
+  return has(ctx, 'travel.rates');
+}
+
 /** What a login's header search looks through. */
 export interface SearchScope {
   machines: boolean;
