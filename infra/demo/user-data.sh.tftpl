@@ -10,9 +10,9 @@ echo "$(curl -fsSL "$compose_url.sha256" | cut -d' ' -f1)  /usr/local/lib/docker
 chmod 755 /usr/local/lib/docker/cli-plugins/docker-compose
 mkdir -p /opt/demo
 cd /opt/demo
-echo '${compose}' | base64 -d > docker-compose.yml
-echo '${reset}' | base64 -d > reset.sh
-echo '${update}' | base64 -d > update.sh
+echo '${compose}' | base64 -d | gunzip > docker-compose.yml
+echo '${reset}' | base64 -d | gunzip > reset.sh
+echo '${update}' | base64 -d | gunzip > update.sh
 chmod 755 reset.sh update.sh
 cat > .env <<'ENV'
 REGISTRY=${registry}

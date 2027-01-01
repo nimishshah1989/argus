@@ -272,10 +272,10 @@ resource "aws_instance" "demo" {
     http_tokens                 = "required"
     http_put_response_hop_limit = 1 # containers cannot reach the instance role
   }
-  # First boot only: install Docker, drop the files, start the demo. The files come from this repo, so a change to them
-  # replaces the machine (the demo holds nothing that a reset does not rebuild).
-  # A change to user data replaces the machine, which comes back on `image_tag`: keep it equal to the running release.
-  user_data_replace_on_change = true
+  # First boot only: install Docker, drop the files, start the demo. Every release ships the current scripts anyway
+  # (deploy.yml job "demo"), so a later change to them no longer replaces the machine: that wiped prospect trials, and
+  # a size change (ADR 0166, t4g.large) must stay in place. The files are gzipped to stay under AWS's 16 KB limit.
+  user_data_replace_on_change = false
   user_data = templatefile("${path.module}/user-data.sh.tftpl", {
     registry       = local.registry
     site_address   = local.site_address
@@ -283,12 +283,12 @@ resource "aws_instance" "demo" {
     region         = var.region
     image_tag      = var.image_tag
     reset_hour_utc = var.reset_hour_utc
-    compose        = base64encode(file("${path.module}/instance/docker-compose.yml"))
-    reset          = base64encode(file("${path.module}/instance/reset.sh"))
-    update         = base64encode(file("${path.module}/instance/update.sh"))
+    compose        = base64gzip(file("${path.module}/instance/docker-compose.yml"))
+    reset          = base64gzip(file("${path.module}/instance/reset.sh"))
+    update         = base64gzip(file("${path.module}/instance/update.sh"))
   })
   lifecycle {
-    ignore_changes = [ami]
+    ignore_changes = [ami, user_data]
   }
   tags = { Name = "argus-demo" }
 }
