@@ -128,7 +128,9 @@ export function TripsTable({
       {...(actions ? { action: actions } : {})}
       {...(claim.trips.length === 0
         ? {}
-        : { total: [t('travel.total'), '', kmText(totals.km), amount] })}
+        : {
+            total: [t('travel.total'), '', t('travel.kmTotal', { km: kmText(totals.km) }), amount],
+          })}
       words={{
         title: t('travel.trips'),
         sub: t('travel.summary', { count: totals.trips, km: kmText(totals.km), amount }),

@@ -32,6 +32,7 @@ export const travelEn = {
   'travel.col.route': 'From → To',
   'travel.col.times': 'Times',
   'travel.col.km': 'Km',
+  'travel.kmTotal': '{{km}} km',
   'travel.col.rate': '₹ per km',
   'travel.col.amount': 'Amount',
   'travel.col.vehicle': 'Vehicle',

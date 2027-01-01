@@ -726,5 +726,7 @@
   .v2-app .v2-table.v2-table.v2-table[data-cards] tfoot td {
     border: 0;
     padding: 0;
+    /* the wide table's 1% width on number cells squeezed a card total to nothing: "82" and "₹379.00" overlapped */
+    width: auto;
   }
 }
