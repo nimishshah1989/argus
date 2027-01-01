@@ -175,7 +175,7 @@ Page order for `gallery/floor-order.spec.ts` is the whole of `apps/web/e2e/galle
 ## Speak your report (ADR 0175, 16 Dec 2026)
 
 - Step 1 gets "Speak your report" above the machine list (the same speak sheet as Step 3). The approved words fill the report: the machine, stopped or running, and the problem; the report opens on the first step still unanswered (Step 3 when all are said). No machine heard: Step 1 shows "Could not tell which machine..." and the words wait in Step 3. Step 1's search, groups, recent chips and Other work are unchanged; nothing is sent without the Send tap.
-- 1 Jan 2027 (ADR 0411, Nimish's written yes): the Step 1 Speak button and its line are OFF for now; Step 1 starts with Find a machine. Step 3's Speak stays. The code is kept behind one switch in `Page.tsx`.
+- 1 Jan 2027 (ADR 0411, Nimish's written yes) supersedes the Step 1 part above for now: the Step 1 Speak button and its line are OFF; Step 1 starts with Find a machine. Step 3's Speak stays. The code is kept behind one switch in `Page.tsx`.
 - 1 Jan 2027: My complaints (and the maintenance open-jobs list) show "Reported 13:19" only for today on the plant clock; any other day reads "Reported 14 Nov, 13:19" (the year added in another year), so an old complaint no longer looks like today's.
 
 ## Bhaven's note D7 (22 Dec 2026, ADR 0296)
