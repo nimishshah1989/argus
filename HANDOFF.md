@@ -24,3 +24,6 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - "Checked by" step: add 'task' to REQUEST_KINDS (approval-steps.ts).
 - A real spoken note was not recorded in the sandbox (typed notes tested; Speak uses the existing voice service).
 - Desk "Tasks (0)" (breakdown follow-ups) vs "Plant tasks" may confuse; watch for Nimish's view.
+- A one-off task dated more than 60 days after it was made shows no checklist card on its ticket page (the page reads the task list around the raise day); the Plant tasks page and the Floor still show it.
+- Task category is not checked against Settings > Lists on save (an unknown code shows as typed).
+- Merges are on hold while the demo account is blocked (deploy releases Cosmos only after demo). Never stop, resize or replace the Cosmos server.
