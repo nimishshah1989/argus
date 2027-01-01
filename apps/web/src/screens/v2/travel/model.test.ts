@@ -17,6 +17,14 @@ describe('travel trip form (ADR 0420)', () => {
     });
     expect(draftBody({ ...draft, from: 'a', to: 'b', kmEach: '4', times: '0' })).toBeNull();
     expect(draftBody({ ...draft, from: 'a', to: 'b', kmEach: '4,5' })?.kmEach).toBe(4.5);
+    const ok = { ...draft, from: 'a', to: 'b' };
+    expect(draftBody({ ...ok, kmEach: '4', times: '21' })).toBeNull();
+    expect(draftBody({ ...ok, kmEach: '4', times: '20' })?.times).toBe(20);
+    expect(draftBody({ ...ok, kmEach: '0' })).toBeNull();
+    // 0.04 km rounds to 0 before sending, which the server refuses: Save stays off
+    expect(draftBody({ ...ok, kmEach: '0.04' })).toBeNull();
+    expect(draftBody({ ...ok, kmEach: '501' })).toBeNull();
+    expect(draftBody({ ...ok, kmEach: '500' })?.kmEach).toBe(500);
   });
 
   it('shows what the trip is worth at the rate of its vehicle', () => {
