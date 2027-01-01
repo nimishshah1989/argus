@@ -21,6 +21,7 @@ export const manualOf = (d: DocumentRow): Manual => ({
   checkedAt: d.checkedAt?.toISOString() ?? null,
   withheld: d.withheld,
   codeRows: d.codeRows,
-  meaningSearch: d.rows > 0 && d.rowsWithVector === d.rows,
+  // Withheld rows never get a vector (they are never searched), so they do not count as waiting for one.
+  meaningSearch: d.rows > d.withheld && d.rowsWithVector >= d.rows - d.withheld,
   words: d.words,
 });

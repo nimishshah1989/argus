@@ -102,7 +102,7 @@
 }
 @media (min-width: 900px) {
   .v2-manual-body:has(.v2-manual-preview) {
-    grid-template-columns: minmax(0, 1fr) 180px;
+    grid-template-columns: minmax(0, 1fr) 150px;
     align-items: start;
   }
   .v2-manual-preview {
@@ -115,7 +115,7 @@
   }
   .v2-manual-preview img {
     width: 100%;
-    max-height: 200px;
+    max-height: 170px;
     object-fit: cover;
     object-position: top;
     border: 1px solid var(--color-v2-line);
@@ -206,4 +206,22 @@
 }
 .v2-manual-upload {
   max-width: 560px;
+}
+/* A phone: each label sits over its text, so the text keeps the full width. */
+@media (max-width: 600px) {
+  .v2-manual-facts {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+    margin-left: 0;
+  }
+  .v2-manual-facts dd + dt {
+    margin-top: 8px;
+  }
+  .v2-manual-hit > .v2-manual-where {
+    margin-left: 0;
+  }
+}
+/* A row of a checked page reads as one line of text, not one word per line. */
+.v2-manual-checkrow .v2-manual-text {
+  white-space: normal;
 }

@@ -61,11 +61,11 @@ function Block(p: { machineId: string; question: string; ticketId?: string }) {
       <div className="v2-manual-body">
         <div className="v2-stack">
           <Body state={state} />
+          {state.kind === 'answer' && asked.question ? <Helped id={asked.question.id} /> : null}
+          <p className="v2-sub">{t('manual.sentNote')}</p>
         </div>
         <Preview state={state} />
       </div>
-      {state.kind === 'answer' && asked.question ? <Helped id={asked.question.id} /> : null}
-      <p className="v2-sub">{t('manual.sentNote')}</p>
     </section>
   );
 }
