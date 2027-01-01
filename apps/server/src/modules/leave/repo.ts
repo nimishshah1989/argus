@@ -120,6 +120,13 @@ export async function leaveById(
   return rows[0] ? record(rows[0]) : undefined;
 }
 
+/** Holds one person's leave until the transaction ends, so two filings at once cannot both pass the overlap check. */
+export async function lockPersonLeave(tx: Db, tenantId: string, personId: string): Promise<void> {
+  await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
+    `leave:${tenantId}:${personId}`,
+  ]);
+}
+
 /** Live (waiting or approved) requests whose days touch a period, of some people or of all. */
 export async function liveLeaveBetween(
   tx: Db,

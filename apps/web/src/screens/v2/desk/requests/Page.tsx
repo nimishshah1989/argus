@@ -2,11 +2,12 @@
 import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getMe } from '../../../../api.js';
+import { mayOpenDesk } from '../../../../roles.js';
 import { useFloorData } from '../../../../faces/floor/use-floor.js';
 import { BottomSheet } from '../../../../ui/v2/bottom-sheet.js';
-import { Button, PageActions } from '../../../../ui/v2/button.js';
+import { Button, LinkButton, PageActions } from '../../../../ui/v2/button.js';
 import type { DrawerSpec } from '../../../../ui/v2/drawer.js';
 import { FloorPanel } from '../../../../ui/v2/floor-kit.js';
 import { Form } from '../../../../ui/v2/form-sheet.js';
@@ -16,7 +17,15 @@ import { Skeleton } from '../../../../ui/v2/screen-states.js';
 import { tabsModel } from '../../floor/adapter.js';
 import { FloorFrame } from '../../floor/View.js';
 import { DeskFrame } from '../Frame.js';
-import { merged, type RequestRow, type RequestSheet, type RequestSource } from './kinds.js';
+import {
+  merged,
+  REQUESTS_PATH,
+  WAITING_VIEW,
+  FLOOR_REQUESTS_PATH,
+  type RequestRow,
+  type RequestSheet,
+  type RequestSource,
+} from './kinds.js';
 import { useRequestSources as useSources } from './sources.js';
 import { RequestList } from './RequestList.js';
 import './requests.css';
@@ -83,6 +92,43 @@ function useDrawer(sources: RequestSource[]) {
   return { spec, open, canStart: startable.length > 0 };
 }
 
+/** What waits for the reader's signature; after Approve or Refuse, a line says who has it now. */
+function ToSignPanel(p: { sources: RequestSource[]; always: boolean }) {
+  const { t } = useTranslation();
+  const [done, setDone] = useState<string | null>(null);
+  const toSign = merged(p.sources.map((s) => s.toSign));
+  if (!toSign.length && !p.always && !done) return null;
+  return (
+    <>
+      {done ? <Notice tone="plan" title={done} /> : null}
+      <Panel title={t('requests.toSign.title')} sub={t('requests.toSign.sub')}>
+        {toSign.length ? (
+          <RequestList rows={toSign} sources={p.sources} showName={() => true} onDone={setDone} />
+        ) : (
+          <p className="v2-sub">{t('requests.toSign.none')}</p>
+        )}
+      </Panel>
+    </>
+  );
+}
+
+/** Everything the reader asked for, for themselves or someone else, newest first, with the leave left. */
+function MinePanel(p: { sources: RequestSource[]; canStart: boolean; myName: string | undefined }) {
+  const { t } = useTranslation();
+  const mine = merged(p.sources.map((s) => s.mine));
+  const hints = p.sources.map((s) => s.summary).filter((h): h is string => Boolean(h));
+  const forSomeoneElse = (row: RequestRow) => row.personName !== p.myName;
+  return (
+    <Panel title={t('requests.mine.title')} sub={hints.join(' · ') || undefined}>
+      {mine.length ? (
+        <RequestList rows={mine} sources={p.sources} showName={forSomeoneElse} />
+      ) : (
+        <p className="v2-sub">{p.canStart ? t('requests.mine.none') : t('leave.noPerson')}</p>
+      )}
+    </Panel>
+  );
+}
+
 /**
  * "My requests" (Nimish 1 Jan: leave, travel and expenses are one thing): what waits for me to sign, then everything I
  * asked for, newest first, in one list; one "New request" button asks which kind.
@@ -92,15 +138,16 @@ function RequestsBody(p: {
   /** The Floor's own New request button; the Desk puts it in its head row instead. */
   onNew?: () => void;
   canStart: boolean;
+  /** Reached from the Actions board: only what waits for the reader's signature. */
+  waitingOnly?: boolean;
 }) {
   const { t } = useTranslation();
-  const myName = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.name;
+  const user = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
   const { sources } = p;
+  // A shared floor phone asks for nothing (the server refuses it too): say so, and nothing else.
+  if (user?.shared === true || user?.role === 'board')
+    return <Notice tone="neutral" title={t('requests.shared')} />;
   if (!sources.some((s) => s.ready || s.failed)) return <Skeleton />;
-  const toSign = merged(sources.map((s) => s.toSign));
-  const mine = merged(sources.map((s) => s.mine));
-  const forSomeoneElse = (row: RequestRow) => row.personName !== myName;
-  const hints = sources.map((s) => s.hint).filter((h): h is string => Boolean(h));
   return (
     <div className="requests-page">
       {p.canStart && p.onNew ? (
@@ -111,18 +158,10 @@ function RequestsBody(p: {
         </PageActions>
       ) : null}
       {sources.some((s) => s.failed) ? <Notice tone="loss" title={t('requests.failed')} /> : null}
-      {toSign.length ? (
-        <Panel title={t('requests.toSign.title')} sub={t('requests.toSign.sub')}>
-          <RequestList rows={toSign} sources={sources} showName={() => true} />
-        </Panel>
-      ) : null}
-      <Panel title={t('requests.mine.title')} sub={hints.join(' · ') || undefined}>
-        {mine.length ? (
-          <RequestList rows={mine} sources={sources} showName={forSomeoneElse} />
-        ) : (
-          <p className="v2-sub">{p.canStart ? t('requests.mine.none') : t('leave.noPerson')}</p>
-        )}
-      </Panel>
+      <ToSignPanel sources={sources} always={p.waitingOnly === true} />
+      {p.waitingOnly ? null : (
+        <MinePanel sources={sources} canStart={p.canStart} myName={user?.name} />
+      )}
     </div>
   );
 }
@@ -132,20 +171,30 @@ export function DeskRequestsPage(): ReactNode {
   const { t } = useTranslation();
   const sources = useSources();
   const drawer = useDrawer(sources);
+  // From the Actions board the signer lands on what waits for them, under Actions, not on their own list.
+  const waitingOnly = useSearchParams()[0].get('show') === WAITING_VIEW;
+  const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
+  // A Floor login (an operator) typing the Desk address gets the same page in its own frame.
+  if (role !== undefined && !mayOpenDesk(role))
+    return <Navigate to={FLOOR_REQUESTS_PATH} replace />;
   return (
     <DeskFrame
-      title={t('requests.title')}
-      current="mine"
+      title={t(waitingOnly ? 'requests.waitingTitle' : 'requests.title')}
+      current={waitingOnly ? 'actions' : 'mine'}
       drawer={drawer.spec}
       actions={
-        drawer.canStart ? (
+        waitingOnly ? (
+          <LinkButton href={REQUESTS_PATH} tier="secondary" small>
+            {t('requests.allMine')}
+          </LinkButton>
+        ) : drawer.canStart ? (
           <Button primary small onClick={drawer.open}>
             {t('requests.new')}
           </Button>
         ) : undefined
       }
     >
-      <RequestsBody sources={sources} canStart={drawer.canStart} />
+      <RequestsBody sources={sources} canStart={drawer.canStart} waitingOnly={waitingOnly} />
     </DeskFrame>
   );
 }
@@ -158,7 +207,7 @@ export function FloorRequestsPage(): ReactNode {
   const sources = useSources();
   const drawer = useDrawer(sources);
   return (
-    <FloorFrame tabs={tabsModel(maintenance, pathname, t)}>
+    <FloorFrame tabs={{ ...tabsModel(maintenance, pathname, t), current: null }}>
       <FloorPanel title={t('requests.title')} sync={false}>
         <RequestsBody sources={sources} onNew={drawer.open} canStart={drawer.canStart} />
       </FloorPanel>

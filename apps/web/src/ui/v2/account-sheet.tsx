@@ -125,7 +125,8 @@ function NavRow({ to, icon: RowIcon, label }: { to: string; icon: IconComponent;
  * My requests (leave, travel, expenses; ADR 0430) for everyone who signs in as themselves. A board login asks for
  * nothing, and a shared floor phone changes person with no PIN, so it gets no requests at all.
  */
-const asksForThings = (user: Me): boolean => !user.shared && user.role !== 'board';
+const asksForThings = (user: Me): boolean =>
+  !user.shared && !user.supportGrantId && user.role !== 'board';
 const requestsPath = (role: string): string =>
   mayOpenDesk(role) ? '/desk/requests' : '/floor/requests';
 

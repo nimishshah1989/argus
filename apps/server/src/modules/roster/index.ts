@@ -7,6 +7,7 @@ export {
   whoIsFree,
   whoIsOnMachine,
   plannedShifts,
+  fullLeaveDays,
   setApprovedLeave,
   type ApprovedLeavePort,
   type PlannedShift,

@@ -5,7 +5,12 @@ import type { LeaveSettings, LeaveStatus, LeaveType } from '@uptimo/shared/leave
  * allowance, and what makes a new request wrong. Days are calendar days: a company's weekly off is not subtracted.
  */
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
+/** A real calendar day in YYYY-MM-DD: the shape alone lets 2027-02-29 through. */
+const DAY = {
+  test: (s: string): boolean =>
+    DAY_SHAPE.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s,
+};
 const MS_DAY = 86_400_000;
 
 /** The longest one request may be. */

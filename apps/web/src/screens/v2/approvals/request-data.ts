@@ -12,7 +12,6 @@ export function useSettingsRows(enabled: boolean) {
     queryKey: SETTINGS_KEY,
     queryFn: () => settings.one(),
     enabled,
-    retry: false,
   });
 }
 

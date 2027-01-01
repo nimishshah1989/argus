@@ -47,9 +47,9 @@ async function within<T>(
 ): Promise<T | undefined> {
   const ctx = await requireAuth(config.pool, request, reply);
   if (!ctx) return undefined;
-  if (ctx.shared || ctx.role === 'board') {
-    // A shared floor phone changes person with no PIN, so it could read or file a colleague's leave; the wall board
-    // is nobody (ADR 0431).
+  if (ctx.shared || ctx.role === 'board' || ctx.supportGrantId) {
+    // A shared floor phone changes person with no PIN, so it could read or file a colleague's leave; the wall board and a
+    // support session are nobody of this plant (ADR 0431).
     reply.code(403).send(SHARED_REFUSAL.body);
     return undefined;
   }

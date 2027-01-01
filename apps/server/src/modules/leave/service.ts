@@ -31,6 +31,7 @@ import {
   leaveFiledBy,
   leaveOfPerson,
   liveLeaveBetween,
+  lockPersonLeave,
   saveSignoffs,
   waitingLeave,
   type LeaveRecord,
@@ -169,6 +170,7 @@ export async function fileLeave(call: LeaveCall, body: LeaveFile): Promise<Outco
     to: body.to,
     halfDay: body.halfDay ?? false,
   };
+  await lockPersonLeave(tx, actor.tenantId, personId);
   const existing = await liveLeaveBetween(tx, actor.tenantId, {
     from: n.from,
     to: n.to,
@@ -200,6 +202,15 @@ export async function fileLeave(call: LeaveCall, body: LeaveFile): Promise<Outco
   });
   const row = (await leaveById(tx, actor.tenantId, id))!;
   await tellNext(call, row, steps);
+  // A supervisor's signature can settle a short request at once: the person hears, as after any last signature.
+  if (row.status === 'approved' && row.personId !== actor.personId)
+    await notify(tx, call.boss, {
+      tenantId: actor.tenantId,
+      to: [row.personId],
+      kind: 'leave.decided',
+      dedupeKey: `leave:${id}:approved`,
+      now: call.now,
+    });
   return { ok: view(actor, row, await contextFor(call, [row])) };
 }
 
@@ -212,12 +223,21 @@ const SIGN_TEXT: Record<SignRefusal, [number, string]> = {
 };
 
 /** Approve or refuse the waiting step. */
+/** The person reads why: a refusal carries a reason. */
+function refusedWithoutReason(body: LeaveSign): Refusal | null {
+  return body.decision === 'refused' && !body.note?.trim()
+    ? refuse(422, 'validation', 'Say why the request is refused', 'note')
+    : null;
+}
+
 export async function signLeave(
   call: LeaveCall,
   id: string,
   body: LeaveSign,
 ): Promise<Outcome<LeaveRequest> | null> {
   const { tx, actor } = call;
+  const noReason = refusedWithoutReason(body);
+  if (noReason) return { refusal: noReason };
   const row = await leaveById(tx, actor.tenantId, id, true);
   if (!row) return null;
   const { steps } = await approvalStepsOf(tx, actor.tenantId, 'leave');
@@ -304,8 +324,9 @@ export async function cancelLeaveRequest(
 async function tellNext(call: LeaveCall, row: LeaveRecord, steps: ApprovalStep[]): Promise<void> {
   const next = nextStep(steps, row.signoffs, row.days);
   if (!next || row.status !== 'waiting') return;
+  // Never the person it is for, nor whoever just signed: they may not sign a second step.
   const to = (await peopleInRoles(call.tx, call.actor.tenantId, next.roles)).filter(
-    (p) => p !== row.personId,
+    (p) => p !== row.personId && p !== call.actor.personId,
   );
   await notify(call.tx, call.boss, {
     tenantId: call.actor.tenantId,

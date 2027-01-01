@@ -16,7 +16,8 @@ export type FloorQuery = { maintenance?: boolean };
 export type FloorTabKey = 'report' | 'mine' | 'pm' | 'chat';
 export type FloorTab = { key: FloorTabKey; to: string; label: string };
 /** The tab bar: its accessible name ("Floor"), the tabs in order, and the one the path lights. */
-export type TabsModel = { label: string; tabs: FloorTab[]; current: FloorTabKey };
+/** `current` is null on a page that is none of the tabs (My requests). */
+export type TabsModel = { label: string; tabs: FloorTab[]; current: FloorTabKey | null };
 
 /** One machine row: the code first (its button name starts with it), the detail line, the live status pill. */
 export type MachineRowModel = {

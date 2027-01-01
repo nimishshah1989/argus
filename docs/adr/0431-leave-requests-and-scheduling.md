@@ -12,8 +12,8 @@ Date: 1 Jan 2027 · Thread "Add leave requests with approvals". Nimish: "we shou
 6. **The reason is private** to the person, whoever filed it, the people who may sign or did sign it, and the admin. The away list (`GET /leave/team`) never carries it. Erasing a person clears their reasons (trigger `person_erased_scrubs_leave`).
 7. **Scheduling.** Approved leave, not waiting leave, makes a person away:
    - `rosterAvailability` answers `available: false, reason: 'leave'` on those days, also on days the planner is not used, so PM assignment, PM clashes, next-best day and the PM day view refuse or skip the person without a change of their own.
-   - `whoIsFree` and `whoIsOnMachine` leave them out; `plannedShifts` gives Floor Mode no shift to lock their phone by.
-   - A half day keeps the person available with half the shift's minutes.
+   - `whoIsFree` and `whoIsOnMachine` leave them out; `plannedShifts` gives Floor Mode no shift to lock their phone by, and `fullLeaveDays` stops Floor Mode falling back to the usual shift on those days.
+   - A half day keeps the person available with half the shift's minutes in roster availability; Floor Mode keeps the whole shift on a half day.
    - The leave module publishes `approvedLeaveBetween` and `onLeave` from its index; `modules/index.ts` wires it into the roster (`setApprovedLeave`).
 8. **Pushes**: `leave.waiting` to everyone holding a role of the next step (never the person it is for), `leave.decided` to the person. Neither says who, when or why on the lock screen.
 
