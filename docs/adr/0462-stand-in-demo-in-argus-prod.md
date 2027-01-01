@@ -15,7 +15,8 @@ demo out of the Cosmos account, and AWS says a new account delays the verificati
 ## Options weighed
 
 1. **Same demo, its own machine, in Argus Prod** (`infra/demo` as it ran there until 25 Dec). About 14 US$ a month.
-   Own network, database and role; shares only the account, the image registry and the DNS zone with Cosmos.
+   Own network, database and role; shares only the account, the image registry, the DNS zone and the terraform state
+   bucket (own key) with Cosmos.
 2. **The demo company as a second tenant on the Cosmos server.** No new machine, but the nightly rebuild and trials
    would run on Cosmos's database, the demo commands refuse a database that holds another company (infra/DEMO.md,
    "The one rule"), and Cosmos runs `APP_ENV=production`. Rejected: risk to Cosmos.
@@ -31,7 +32,8 @@ Option 1, only for as long as Staging is blocked:
 - The address moves by one reviewed change batch in Prod's zone: the NS delegation to Staging out, two A records in.
   The move back is the reverse batch.
 - `deploy.yml` reads a repository variable `DEMO_ACCOUNT`. `prod`: the build does not push to Staging's registry and the
-  demo job signs in with the prod deploy role, which may send commands to the demo machine only (`argus-demo-release`).
+  demo job signs in with the prod deploy role. The new `argus-demo-release` policy adds the demo machine to what that
+  role may send commands to; the role keeps its existing Cosmos grant, and the demo job only targets `Name=argus-demo`.
   Unset: unchanged.
 - The stand-in has no voice, AI or report keys and a new password; copying any secret out of Staging needs Nimish's yes.
 
