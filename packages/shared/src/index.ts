@@ -22,6 +22,7 @@ export * from './emergency-line.js';
 export * from './feedback.js';
 export * from './floor.js';
 export * from './floor-replies.js';
+export * from './travel.js';
 export * from './conversation.js';
 export * from './people.js';
 export * from './access.js';

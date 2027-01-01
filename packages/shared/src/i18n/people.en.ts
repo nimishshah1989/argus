@@ -128,6 +128,8 @@ export const peopleEn = {
   'people.sub.desk.assign': 'Assign others and see the team',
   'people.sub.desk.closeAny': "Close anyone's ticket or SOS",
   'people.sub.desk.correct': 'Correct a closed ticket',
+  'people.sub.desk.travel': 'Log their own travel claim',
+  'people.sub.desk.travelTeam': "See and sign the team's travel claims",
   'people.sub.analytics.figures': 'Today, Machines, PM, Team and Reports',
   'people.sub.analytics.money': 'Money figures',
   'people.sub.analytics.planner': 'Manpower planner',

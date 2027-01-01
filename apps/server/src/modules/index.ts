@@ -22,6 +22,7 @@ import {
 import { reportsModule } from './reports/index.js';
 import { safetyModule } from './safety/index.js';
 import { floorModule } from './floor/index.js';
+import { travelModule } from './travel/index.js';
 import { searchModule } from './search/index.js';
 import { sparesModule } from './spares/index.js';
 import { rosterAvailability, rosterModule, setApprovedLeave } from './roster/index.js';
@@ -61,5 +62,6 @@ export const modules: readonly ModuleDefinition[] = [
   leaveModule,
   safetyModule,
   floorModule,
+  travelModule,
   feedbackModule,
 ];
