@@ -303,6 +303,13 @@ async function revertBatch1(pool: Pool): Promise<void> {
   await pool.query(
     readFileSync(new URL('../migrations/down/0095_emergency.down.sql', import.meta.url), 'utf8'),
   );
+  // 0086 (ADR 0166) hangs document_page and the library columns on 0085's tables: it goes first.
+  await pool.query(
+    readFileSync(
+      new URL('../migrations/down/0086_manual_library.down.sql', import.meta.url),
+      'utf8',
+    ),
+  );
   await pool.query(
     readFileSync(new URL('../migrations/down/0085_manuals.down.sql', import.meta.url), 'utf8'),
   );
