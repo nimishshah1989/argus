@@ -1,5 +1,12 @@
 import type { PoolClient } from 'pg';
-import { addDays, assignFor, occurrences, splitAt, withoutDay } from '@uptimo/domain/plant-tasks';
+import {
+  addDays,
+  assignFor,
+  nextOccurrence,
+  occurrences,
+  splitAt,
+  withoutDay,
+} from '@uptimo/domain/plant-tasks';
 import {
   apiError,
   type CreatePlantTaskBody,
@@ -189,6 +196,12 @@ async function editFuture(
   body: EditSeriesBody,
 ): Promise<Outcome<{ seriesId: string; ticketId: null }>> {
   const next = merged(series, body);
+  // Past a counted or dated end there is nothing left to change, and a split would add days the series never had.
+  if (
+    body.day > series.startsOn &&
+    nextOccurrence(series.repeat, series.startsOn, body.day) === null
+  )
+    return refuse(409, 'conflict', 'This task has no more days from then', 'day');
   if (body.day <= series.startsOn) {
     await repo.updateSeries(client, who.tenantId, series.id, next);
     return { seriesId: series.id, ticketId: null };
@@ -236,6 +249,9 @@ export async function stopSeries(
 ): Promise<Outcome<{ seriesId: string }>> {
   const series = await repo.loadSeries(client, tenantId, seriesId, true);
   if (!series) return refuse(404, 'not_found', 'Unknown task');
+  // A stopped series stays stopped: a later day would move its end out again.
+  if (series.stoppedOn && body.day >= series.stoppedOn)
+    return refuse(409, 'conflict', 'This task has stopped repeating', 'day');
   if (body.scope === 'one') {
     await repo.saveRepeat(client, tenantId, series.id, withoutDay(series.repeat, body.day));
     return { seriesId };

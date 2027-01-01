@@ -16,13 +16,13 @@ export function useTodayTasks(enabled = true): readonly PlantTaskItem[] {
   const config = useQuery({ queryKey: ['config'], queryFn: getConfig });
   const now = state.data ? new Date(state.data.now) : new Date();
   const today = plantToday(config.data?.timeZone ?? 'UTC', now);
-  return (
-    useQuery({
-      queryKey: [...TASKS_KEY, today, today],
-      queryFn: () => listTasks(today, today),
-      enabled: enabled && config.data !== undefined,
-      retry: false,
-      refetchInterval: POLL_MS,
-    }).data ?? { items: EMPTY }
-  ).items;
+  const tasks = useQuery({
+    queryKey: [...TASKS_KEY, today, today],
+    queryFn: () => listTasks(today, today),
+    // The plant's day needs both its clock and its time zone: never the device's date.
+    enabled: enabled && config.data !== undefined && state.data !== undefined,
+    retry: false,
+    refetchInterval: POLL_MS,
+  });
+  return tasks.data?.items ?? EMPTY;
 }

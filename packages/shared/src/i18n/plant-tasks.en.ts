@@ -91,6 +91,7 @@ export const plantTasksEn = {
   'weekday.short.6': 'Sat',
   'weekday.short.7': 'Sun',
   'ptask.status.upcoming': 'To come',
+  'ptask.cancel': 'Cancel task',
   'ptask.status.open': 'Not started',
   'ptask.status.working': 'Working',
   'ptask.status.waiting': 'Paused',

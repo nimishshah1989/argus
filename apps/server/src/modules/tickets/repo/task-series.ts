@@ -321,3 +321,14 @@ export async function isTaskOwner(
   ).rows[0];
   return row !== undefined;
 }
+
+/** Whether the ticket is a plant task (ADR 0450). */
+export async function isTaskTicket(tx: Db, tenantId: string, ticketId: string): Promise<boolean> {
+  const row = (
+    await tx.query(
+      `SELECT 1 FROM ticket WHERE tenant_id = $1 AND id = $2 AND raised_channel = 'task'`,
+      [tenantId, ticketId],
+    )
+  ).rows[0];
+  return row !== undefined;
+}

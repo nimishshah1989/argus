@@ -94,7 +94,11 @@ async function create(pool: Pool, request: FastifyRequest, reply: FastifyReply):
   }
   const g = await gate(pool, request, reply, { may: mayPlan, schema: createPlantTaskSchema });
   if (!g) return;
-  const binding = idem.computeBinding(g.ctx.tenantId, g.ctx.loginId, key, ['plant-task', g.data]);
+  const binding = idem.computeBinding(g.ctx.tenantId, g.ctx.loginId, key, [
+    'plant-task',
+    g.data,
+    idem.phoneActor(g.ctx),
+  ]);
   const outcome = await runOutcome(pool, binding, async (client) => {
     const stored = await idem.getIdempotent(client, binding);
     if (stored) return stored;

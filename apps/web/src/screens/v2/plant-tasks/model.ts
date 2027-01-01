@@ -1,6 +1,12 @@
 import type { TFunction } from 'i18next';
 import type { Sheet } from '@uptimo/shared/xlsx';
-import type { MonthOn, PlantTaskItem, Repeat, RepeatEnd } from '@uptimo/shared';
+import {
+  isPickable,
+  type MonthOn,
+  type PlantTaskItem,
+  type Repeat,
+  type RepeatEnd,
+} from '@uptimo/shared';
 import type { Config } from '../../../api.js';
 import { addDays, isoWeekday, occurrences } from '@uptimo/domain/plant-tasks';
 
@@ -199,7 +205,5 @@ export function tasksSheet(
 
 /** The people a task may go to: every active person who works (not the board's or the admin's seat). */
 export function assignable(config: Pick<Config, 'people'> | undefined) {
-  return (config?.people ?? [])
-    .filter((p) => p.active !== false && p.systemOnly !== true)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return (config?.people ?? []).filter(isPickable).sort((a, b) => a.name.localeCompare(b.name));
 }

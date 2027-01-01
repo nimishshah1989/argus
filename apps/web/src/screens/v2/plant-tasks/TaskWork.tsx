@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- ids, routes, tones and action names only; every visible word goes through t() */
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -78,7 +78,8 @@ function NoteBox({
   const speech = useSpeechService('action');
   const [text, setText] = useState('');
   const [saved, setSaved] = useState(false);
-  const id = 'task-note';
+  // Two task cards on one page (the Floor's list) each need their own note box id.
+  const id = useId();
   return (
     <div className="v2-stack v2-ticket-gap-sm">
       <label className="v2-floor-label" htmlFor={id}>
@@ -99,7 +100,10 @@ function NoteBox({
         fieldName={t('ptask.note.label')}
         service={speech}
         hint={false}
-        onUse={(s) => setText(s.text)}
+        onUse={(s) => {
+          setSaved(false);
+          setText(s.text);
+        }}
       />
       <div>
         <Button

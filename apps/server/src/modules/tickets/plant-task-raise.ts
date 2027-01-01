@@ -94,8 +94,9 @@ async function persistRaise(
     loginId: input.loginId,
     actingPersonId: input.personId,
     textFor: () => input.title,
+    // Not `task`: that key is a breakdown's follow-up task, which the ticket history reads and draws.
     payloadFor: () => ({
-      task: {
+      plantTask: {
         seriesId: input.seriesId,
         day: input.day,
         assigneeId: input.assigneeId,

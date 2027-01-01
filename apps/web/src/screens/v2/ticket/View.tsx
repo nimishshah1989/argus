@@ -40,7 +40,10 @@ const TICKET_CHAT = 'ticket' as const;
 const addsPhotos = (me: Me | undefined | null): boolean => holds(me?.role, 'tickets.work');
 /** A plant task's own person adds its photo too; the server checks the task is theirs (ADR 0450). */
 const addsPhotosTo = (ticket: TicketDetail['ticket'], me: Me | undefined | null): boolean =>
-  addsPhotos(me) || ticket.raisedChannel === 'task';
+  addsPhotos(me) ||
+  (ticket.raisedChannel === 'task' &&
+    !!me?.actingPersonId &&
+    ticket.assignedToPersonId === me.actingPersonId);
 
 export type TicketViewProps = {
   model: TicketModel;

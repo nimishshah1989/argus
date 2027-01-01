@@ -2,7 +2,7 @@ import type { PoolClient } from 'pg';
 import { DEFAULT_GRANTS, has, type Role } from '@uptimo/domain';
 import { apiError } from '@uptimo/shared';
 import * as tm from './mapper.js';
-import { isTaskOwner } from './repo/task-series.js';
+import { isTaskOwner, isTaskTicket } from './repo/task-series.js';
 
 /**
  * Whoever a plant task is assigned to may start, pause, resume, update and close that one task, whatever their role
@@ -53,6 +53,13 @@ const FORBIDDEN: tm.Outcome = {
  * all. Null means carry on.
  */
 export async function asTaskOwner(client: PoolClient, tx: tm.Tx): Promise<tm.Outcome | null> {
+  // Cancelling a plant task is for whoever plans tasks (supervisor, head, admin), not the person doing it.
+  if (
+    tx.action === 'cancel' &&
+    !has({ role: tx.auth.role as Role, grants: tx.auth.grants }, 'tickets.assign') &&
+    (await isTaskTicket(client, tx.tenantId, tx.ticketId))
+  )
+    return FORBIDDEN;
   const owner = await taskOwnerAuth(client, tx);
   if (owner) {
     tx.auth = owner;

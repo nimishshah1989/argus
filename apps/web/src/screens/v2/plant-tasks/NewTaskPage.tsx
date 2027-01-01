@@ -1,11 +1,11 @@
 /* eslint-disable i18next/no-literal-string -- ids, routes and icon names only; every visible word goes through t() */
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import type { CreatePlantTaskBody, Repeat } from '@uptimo/shared';
 import { getConfig, getMe, getState, type Config } from '../../../api.js';
-import { ApiError, holds } from '../../../data/index.js';
+import { ApiError, holds, idempotencyKey } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
 import { ChoiceField, Field } from '../../../ui/v2/close-kit.js';
 import { Icon } from '../../../ui/v2/icons.js';
@@ -47,7 +47,11 @@ const blank = (today: string): Values => ({
   custom: false,
 });
 
-const ready = (v: Values) => v.title.trim().length > 0 && v.assigneeId !== '';
+/** The most checklist points a task takes (the server's limit). */
+const MAX_POINTS = 60;
+
+/** As the server asks: a name of two letters or more, and someone to do it. */
+const ready = (v: Values) => v.title.trim().length >= 2 && v.assigneeId !== '';
 
 /** The body the server takes: empty points dropped, numbered in order. */
 function bodyOf(v: Values): CreatePlantTaskBody {
@@ -213,7 +217,11 @@ function Checks({ v, update }: { v: Values; update: Update }) {
         ))}
       </ol>
       <div>
-        <Button small onClick={() => update({ checks: [...v.checks, ''] })}>
+        <Button
+          small
+          disabled={v.checks.length >= MAX_POINTS}
+          onClick={() => update({ checks: [...v.checks, ''] })}
+        >
           {t('ptask.field.addCheck')}
         </Button>
       </div>
@@ -238,13 +246,18 @@ function TaskForm({ config, today }: { config: Config; today: string }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const update: Update = (patch) => setV((old) => ({ ...old, ...patch }));
+  // One key per body: Save pressed again after a failure resends the same task, not a second one.
+  const sent = useRef<{ body: string; key: string } | null>(null);
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!ready(v) || pending) return;
     setPending(true);
     setError(null);
     try {
-      await createTask(bodyOf(v));
+      const body = bodyOf(v);
+      const text = JSON.stringify(body);
+      if (sent.current?.body !== text) sent.current = { body: text, key: idempotencyKey() };
+      await createTask(body, sent.current.key);
       await Promise.all([
         client.invalidateQueries({ queryKey: TASKS_KEY }),
         client.invalidateQueries({ queryKey: ['state'] }),
@@ -290,14 +303,16 @@ export function NewTaskPage(): ReactNode {
   const state = useQuery({ queryKey: ['state'], queryFn: getState });
   const role = me.data?.user.role;
   let body: ReactNode;
-  if (role === undefined || !config.data) body = <p className="v2-sub">{t('common.loading')}</p>;
+  // The form starts on the plant's today, so it waits for the plant's clock as well as its time zone.
+  if (role === undefined || !config.data || !state.data)
+    body = <p className="v2-sub">{t('common.loading')}</p>;
   else if (!holds(role, 'tickets.assign'))
     body = <Notice tone="neutral" title={t('ptask.notAllowed')} />;
   else
     body = (
       <TaskForm
         config={config.data}
-        today={plantToday(config.data.timeZone, state.data ? new Date(state.data.now) : new Date())}
+        today={plantToday(config.data.timeZone, new Date(state.data.now))}
       />
     );
   return (

@@ -14,7 +14,15 @@ export function isTaskChannel(channel: string | null | undefined): boolean {
   return channel === TASK_CHANNEL;
 }
 
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'A day is written 2027-01-31');
+/** A real calendar day: 2027-02-30 is refused, not rolled over to March. */
+const isCalendarDay = (d: string): boolean => {
+  const at = new Date(`${d}T00:00:00Z`);
+  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === d;
+};
+const day = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'A day is written 2027-01-31')
+  .refine(isCalendarDay, 'No such day');
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'A time is written 09:30');
 
 /** How a repeat ends, as a calendar asks it: never, on a day, or after so many times. */

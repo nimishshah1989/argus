@@ -28,6 +28,8 @@ export async function eventsForInsights(tx: Db): Promise<Row[]> {
               (payload->>'isVendor')::boolean AS is_vendor
          FROM ticket_event
         WHERE type IN ('pause', 'resume', 'close', 'cancel', 'restore', 'handback_dispute')
+          AND NOT EXISTS (SELECT 1 FROM ticket task_t
+                           WHERE task_t.id = ticket_event.ticket_id AND task_t.raised_channel = 'task')
         ORDER BY ticket_id, seq`,
     )
   ).rows;

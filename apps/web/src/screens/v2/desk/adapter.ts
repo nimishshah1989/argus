@@ -249,7 +249,8 @@ function workCards(cards: OpenCard[], input: OpenInput, ctx: Ctx): OpenModel['wo
   );
   const all = cards.map((c) => withTask(c, items, input, t));
   const tasks = all.filter((c) => c.task);
-  const kind = input.workKind ?? 'all';
+  // With no task open the chips are hidden, so a remembered Plant tasks or Requests choice must not hide the list.
+  const kind = tasks.length > 0 ? (input.workKind ?? 'all') : 'all';
   const shown = kind === 'tasks' ? tasks : kind === 'requests' ? all.filter((c) => !c.task) : all;
   const chips =
     tasks.length > 0
