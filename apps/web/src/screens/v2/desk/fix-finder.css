@@ -102,8 +102,41 @@
   gap: 4px 12px;
   margin: 0;
 }
+.v2-fix-facts > div {
+  display: contents;
+}
 .v2-fix-facts dt {
   color: var(--color-v2-ink-3);
+}
+.v2-fix-card {
+  container-type: inline-size;
+}
+.v2-fix-problem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.v2-fix-problem-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-field);
+  background: var(--color-v2-selected);
+  color: var(--color-v2-accent);
+}
+/* A card as wide as the page lays its facts side by side, label over value, instead of leaving the right half empty. */
+@container (min-width: 640px) {
+  .v2-fix-facts {
+    grid-template-columns: 2fr 1.2fr 1fr 1fr;
+    gap: 12px var(--space-v2-gap);
+  }
+  .v2-fix-facts > div {
+    display: grid;
+    gap: 2px;
+    align-content: start;
+  }
 }
 .v2-fix-facts dd {
   margin: 0;
@@ -115,14 +148,32 @@
     max-width: none;
     width: 100%;
   }
+  /* Question, Speak, Machine and Search on one row at one height; the Speak sheet opens under the row. */
   .v2-fix-form {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 2fr) auto minmax(0, 1fr) auto;
     align-items: end;
+  }
+  .v2-fix-form .v2-speak {
+    display: contents;
+  }
+  .v2-fix-form .v2-speak-sheet {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
   .v2-fix-field input,
   .v2-fix-field select,
   .v2-fix-form button {
     min-height: 44px;
+    height: 44px;
+  }
+  .v2-fix-form .v2-btn.v2-speak-open {
+    align-self: end;
+    min-height: 44px;
+    height: 44px;
+    padding-block: 0;
+  }
+  .v2-fix-form .v2-speak-sheet button {
+    height: auto;
   }
   .v2-fix-note {
     text-align: left;

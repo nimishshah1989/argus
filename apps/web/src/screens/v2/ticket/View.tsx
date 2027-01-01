@@ -21,6 +21,7 @@ import { DownloadPdfButton } from './parts/DownloadPdf.js';
 import { Facts } from './parts/Facts.js';
 import { LockoutCard } from './parts/LockoutCard.js';
 import { LastTimeCard } from './parts/LastTimeCard.js';
+import { TicketManualCard } from '../manual/TicketManualCard.js';
 import { wantsLastTime } from './last-time.js';
 import { PmReportCard } from './parts/PmReportCard.js';
 import { PmRequestsCard } from './parts/PmRequests.js';
@@ -341,6 +342,7 @@ export function TicketView(props: TicketViewProps): ReactNode {
           <Facts rows={model.facts} />
         </Panel>
         <Minutes model={model} hidden={task} />
+        <TicketManualCard ticket={ticket} me={me} />
         <Report model={model} detail={detail} names={names} config={config} />
         <TicketPhotos ticketId={ticket.id} canAdd={addsPhotosTo(ticket, me)} />
         <History model={model} />

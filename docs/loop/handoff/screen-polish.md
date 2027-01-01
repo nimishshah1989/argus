@@ -6,3 +6,4 @@
 - Checked: typecheck, eslint on changed files, ui:check 0, vitest 847 tests in travel/desk/plant-tasks/approvals/ui/v2/shared; local real-app walk with before/after pictures (laptop and 390 px phone).
 - Unverified: e2e and gallery suites (CI). Gujarati for the three new travel keys: they fall back to English until translated.
 - Not done here: the Actions badge counting travel claims belongs to the travel thread.
+- Follow-up (PR after 1357): a travel claim's trail on My requests reads "Tarak P approved" like leave's, not "Approved by Tarak P, approved".

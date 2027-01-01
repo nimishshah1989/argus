@@ -362,7 +362,7 @@ resource "aws_iam_role_policy" "server" {
       {
         Effect   = "Allow"
         Action   = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"]
-        Resource = [aws_ecr_repository.server.arn, aws_ecr_repository.web.arn]
+        Resource = [aws_ecr_repository.server.arn, aws_ecr_repository.web.arn, aws_ecr_repository.reader.arn]
       },
       { Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"], Resource = "${aws_cloudwatch_log_group.server.arn}:*" },
     ]

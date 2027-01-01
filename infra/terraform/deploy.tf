@@ -44,7 +44,7 @@ resource "aws_iam_role_policy" "deploy" {
           "ecr:BatchCheckLayerAvailability", "ecr:InitiateLayerUpload", "ecr:UploadLayerPart",
           "ecr:CompleteLayerUpload", "ecr:PutImage", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:DescribeImages",
         ]
-        Resource = [aws_ecr_repository.server.arn, aws_ecr_repository.web.arn]
+        Resource = [aws_ecr_repository.server.arn, aws_ecr_repository.web.arn, aws_ecr_repository.reader.arn]
       },
     ]
   })
@@ -71,6 +71,18 @@ resource "aws_ecr_lifecycle_policy" "server" {
       action       = { type = "expire" }
     }]
   })
+}
+
+# The page reader for machine manuals (ADR 0166, services/reader). Built only when that folder changes; its tag is a
+# hash of the folder, so the last 10 builds are kept whatever the release count.
+resource "aws_ecr_repository" "reader" {
+  name                 = "${var.app}-reader"
+  image_tag_mutability = "IMMUTABLE"
+}
+
+resource "aws_ecr_lifecycle_policy" "reader" {
+  repository = aws_ecr_repository.reader.name
+  policy     = aws_ecr_lifecycle_policy.server.policy
 }
 
 resource "aws_ecr_lifecycle_policy" "web" {

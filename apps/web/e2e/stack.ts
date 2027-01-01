@@ -10,7 +10,7 @@ import { API_PORT, API_URL, E2E_PASSWORD, WEB_PORT, WEB_URL } from './fixtures.j
 import { assertPortFree, killPid, removeContainer, spawnLogged, waitForHttp } from './processes.js';
 
 /**
- * Boots the real stack for the e2e run: a postgres:16-alpine Testcontainer, migrated (each Playwright
+ * Boots the real stack for the e2e run: a pgvector/pgvector:pg16 Testcontainer, migrated (each Playwright
  * worker seeds its own tenant in test.ts), the Fastify API on :3001 and the Vite dev server on :3000.
  * The stack is started from globalSetup because Playwright starts `webServer` entries
  * before globalSetup, so a webServer could never receive the container's DATABASE_URL.
@@ -71,7 +71,7 @@ function migrationFiles(): string[] {
 }
 
 async function startDatabase(): Promise<Database> {
-  const container = await new PostgreSqlContainer('postgres:16-alpine')
+  const container = await new PostgreSqlContainer('pgvector/pgvector:pg16')
     .withStartupTimeout(180_000)
     .start();
   const pool = new Pool({ connectionString: container.getConnectionUri(), max: 2 });
