@@ -78,6 +78,17 @@ describe('travel claims (ADR 0420)', () => {
     expect(waitingStep(STEPS, { ...big, signoffs: [sign('check')] })?.key).toBe('approve');
   });
 
+  it('a claim whose next step was taken out of Settings can still be signed by a head', () => {
+    const big = { status: 'waiting' as const, signoffs: [sign('check')], amountPaise: 600_000 };
+    const fewer = STEPS.slice(0, 1); // the company removed "Approved by" while the claim waited
+    const step = waitingStep(fewer, big);
+    expect(step?.roles).toContain('head');
+    const head = { login: 'l9', role: 'head', isOwner: false, shared: false };
+    expect(signableStep(fewer, big, head)?.key).toBe(step?.key);
+    const after = { ...big, signoffs: [...big.signoffs, sign(step!.key, 'approved', 'l9')] };
+    expect(statusAfter(fewer, after)).toBe('approved');
+  });
+
   it('uses one head-level step when the company set none', () => {
     const claim = { status: 'waiting' as const, signoffs: [], amountPaise: 100 };
     expect(claimSteps([], claim).map((s) => s.step.label)).toEqual(['Approved by']);
