@@ -36,6 +36,12 @@ describe('who a leave request waits for', () => {
     ).toBe('requests.who.head');
   });
 
+  it('says the steps changed when the step it waited on was taken out', () => {
+    expect(
+      waitsFor(t, [steps[0]!], { signoffs: signedBySupervisor, days: 3, waitingOn: 'Approved by' }),
+    ).toBe('requests.who.changed');
+  });
+
   it('names nobody when the request no longer waits', () => {
     expect(waitsFor(t, steps, { signoffs: signedBySupervisor, days: 1, waitingOn: null })).toBe(
       null,

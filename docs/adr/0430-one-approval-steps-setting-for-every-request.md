@@ -17,6 +17,7 @@ Date: 1 Jan 2027 · Thread "Add leave requests with approvals". Nimish asked for
    - One person signs at most one step of a request, so two steps always mean two people.
 3. **Each request keeps its own trail** in its own table, as `signoffs jsonb`: `[{ step, decision, by_login, at, note }]`. The trail holds login ids, never names; a reply reads names at send time (`SignoffView`), so erasing a leaver leaves nothing to rewrite in JSON.
 4. **The steps are read at each signature, not frozen on the request.** A company that adds a step mid-way makes waiting requests pass it too; approved and refused requests keep their outcome.
+   - A waiting request whose next step was taken out (removed, or now above its size) does not sit forever: it waits on the last step that still applies to it, or on the default head step when none does, and a head, the plant head or an admin may always sign it (`waitingStep`; `SignerCheck.waiting`). Its card says the steps changed. Added 1 Jan after the merge re-walk.
 
 ## Why
 

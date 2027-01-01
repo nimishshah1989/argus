@@ -23,7 +23,7 @@ type Run = (work: () => Promise<unknown>) => void;
 function Named({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
-      <span className="requests-sr">{label}</span>
+      <span className="v2-sr">{label}</span>
       <span aria-hidden="true">{children}</span>
     </>
   );

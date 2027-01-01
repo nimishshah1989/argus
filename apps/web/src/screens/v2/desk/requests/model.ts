@@ -2,9 +2,9 @@ import type { TFunction } from 'i18next';
 import {
   LEAVE_MAX_DAYS,
   leaveDays,
-  nextStep,
   overAllowance,
   stepsFor,
+  waitingStep,
   type LeaveRow,
 } from '@uptimo/domain/approvals';
 import type { ApprovalStep } from '@uptimo/shared/approval-steps';
@@ -103,8 +103,9 @@ export function waitsFor(
 ): string | null {
   if (r.waitingOn === null) return null;
   const signed = r.signoffs.map((s) => ({ ...s, by_login: '' }));
-  const step = nextStep(steps, signed, r.days);
-  return step ? t(`requests.who.${whoOf(step.roles)}`) : r.waitingOn;
+  const step = waitingStep(steps, signed, r.days);
+  if (!step) return r.waitingOn;
+  return step.changed ? t('requests.who.changed') : t(`requests.who.${whoOf(step.roles)}`);
 }
 
 /** What the signer reads after Approve or Refuse: who has it now. */
