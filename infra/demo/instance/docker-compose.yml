@@ -29,7 +29,7 @@ services:
       NODE_ENV: production
       GIT_COMMIT: ${IMAGE_TAG}
       ROLE: api
-      READER_URL: http://reader:8090
+      READER_URL: ${READER_URL:-}
     depends_on:
       db: { condition: service_healthy }
     expose: ['3001']
@@ -45,7 +45,7 @@ services:
       NODE_ENV: production
       GIT_COMMIT: ${IMAGE_TAG}
       ROLE: worker
-      READER_URL: http://reader:8090
+      READER_URL: ${READER_URL:-}
     depends_on:
       db: { condition: service_healthy }
     networks: [demo]

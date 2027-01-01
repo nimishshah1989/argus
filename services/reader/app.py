@@ -103,7 +103,12 @@ def _read_blocking(body: bytes, first: int, last: int) -> tuple:
         try:
             got = queue.get(timeout=READ_TIMEOUT_S)
         except Exception:
+            got = ("timeout", 0, None)
             child.kill()
-            return ("timeout", 0, None)
-        child.join(timeout=30)
+        finally:
+            # The child is always gone before the one reading slot is given back: no second reading beside it.
+            child.join(timeout=30)
+            if child.is_alive():
+                child.kill()
+                child.join()
         return got

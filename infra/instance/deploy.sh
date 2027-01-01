@@ -11,9 +11,14 @@ set -a; . ./.env; set +a
 # instance/reader.tag. Without one the reader is simply not started (compose profile "reader").
 READER_TAG="$(cat "$UPTIMO_DIR/instance/reader.tag" 2>/dev/null || true)"
 case "$READER_TAG" in
-  '' | *[!A-Za-z0-9._-]*) READER_TAG=none ;;
-  *) export READER_TAG COMPOSE_PROFILES=reader ;;
+  '' | *[!A-Za-z0-9._-]*) READER_TAG=none READER_URL='' ;;
+  *) READER_URL=http://reader:8090 && export READER_TAG COMPOSE_PROFILES=reader ;;
 esac
+# Without a reader the server and worker get no READER_URL, so they never call one that is not running.
+export READER_URL
+# The reader checks the same token the server sends; it gets that one line of app.env, never the rest of it.
+READER_TOKEN="$(sed -n 's/^READER_TOKEN=//p' app.env 2>/dev/null | head -n1)"
+export READER_TOKEN
 
 current="$(cat .current_tag 2>/dev/null || true)"
 previous="$(cat .previous_tag 2>/dev/null || true)"

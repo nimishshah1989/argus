@@ -37,7 +37,7 @@ const COLUMNS = `id, title, make, model, machine_id, file_id, status, problem, p
   (SELECT count(*) FROM document_page p
     WHERE p.tenant_id = document.tenant_id AND p.document_id = document.id AND p.status = 'check')::int AS pages_to_check,
   (SELECT count(*) FILTER (WHERE c.restricted) || ',' || count(*) FILTER (WHERE c.code IS NOT NULL) || ','
-          || count(*) || ',' || count(c.embedding)
+          || count(*) || ',' || count(c.embedding) FILTER (WHERE NOT c.restricted)
      FROM document_chunk c WHERE c.tenant_id = document.tenant_id AND c.document_id = document.id) AS chunk_counts`;
 
 const toDocument = (r: Record<string, unknown>): DocumentRow => ({

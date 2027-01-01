@@ -120,7 +120,9 @@ function outputOf<T>(
 ): { output: T; usage: AiUsage } {
   const usage = usageOf(reply);
   const { content, why } = contentOf(reply);
-  if (content === null) throw new AiProviderError('provider_rejected', usage, null, why);
+  // An empty reply is a bad answer, tried again like any other; a reply cut at the length cap is never kept, even
+  // when its first part happens to parse.
+  if (content === null || why === 'length') throw new AiProviderError('schema_invalid', usage);
   let json: unknown;
   try {
     json = jsonOf(content);

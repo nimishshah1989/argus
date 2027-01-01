@@ -16,7 +16,8 @@ export const manualOf = (d: DocumentRow): Manual => ({
   uploadedAt: d.createdAt.toISOString(),
   kind: (d.kind as ManualKind | null) ?? null,
   models: d.modelKeys,
-  pagesRead: d.status === 'reading' ? d.pagesRead : d.pages,
+  // Only a ready manual has read every page; a failed one stopped where it stopped.
+  pagesRead: d.status === 'ready' ? d.pages : d.pagesRead,
   pagesToCheck: d.pagesToCheck,
   checkedAt: d.checkedAt?.toISOString() ?? null,
   withheld: d.withheld,

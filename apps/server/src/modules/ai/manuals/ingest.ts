@@ -69,6 +69,8 @@ export async function readManual(bytes: Buffer): Promise<Reading> {
   } catch {
     return { status: 'failed', problem: UNREADABLE, pages: 0 };
   }
+  // A PDF with no pages, or no words and no scans on any page, can never answer a question.
+  if (pages.length === 0) return { status: 'failed', problem: UNREADABLE, pages: 0 };
   const textPages = pages.filter((p) => readable(p) >= 40).length;
   // A page with almost nothing on it (a cover, a blank) is not a scan waiting to be read.
   const scans = pages.filter((p) => readable(p) < 40).length;

@@ -327,7 +327,10 @@ function registerWithheld(app: FastifyInstance, config: AppConfig): void {
     if (!ctx) return;
     const { id } = request.params as { id: string };
     if (!idOrNotFound(reply, id, 'manual')) return;
-    const rows = await withTenant(pool, ctx.tenantId, (tx) => withheldRows(tx, ctx.tenantId, id));
+    const rows = await withTenant(pool, ctx.tenantId, async (tx) =>
+      (await documentById(tx, ctx.tenantId, id)) ? withheldRows(tx, ctx.tenantId, id) : null,
+    );
+    if (rows === null) return reply.code(404).send(apiError('not_found', 'Unknown manual', 'id'));
     const pictures = await withTenant(pool, ctx.tenantId, (tx) =>
       pagesWithPicture(tx, ctx.tenantId, rows),
     );

@@ -11,7 +11,7 @@ services:
       NODE_ENV: production
       GIT_COMMIT: ${IMAGE_TAG}
       ROLE: api
-      READER_URL: http://reader:8090
+      READER_URL: ${READER_URL:-}
     expose:
       - '3001'
     logging:
@@ -30,7 +30,7 @@ services:
       NODE_ENV: production
       GIT_COMMIT: ${IMAGE_TAG}
       ROLE: worker
-      READER_URL: http://reader:8090
+      READER_URL: ${READER_URL:-}
     logging:
       driver: awslogs
       options:
@@ -46,6 +46,9 @@ services:
     image: ${ECR_REGISTRY}/uptimo-reader:${READER_TAG:-none}
     profiles: [reader]
     restart: unless-stopped
+    # The same shared token the server and worker send (from app.env, exported by deploy.sh); empty = no check.
+    environment:
+      READER_TOKEN: ${READER_TOKEN:-}
     cpus: 1.0
     mem_limit: 5g
     expose:

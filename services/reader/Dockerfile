@@ -3,7 +3,7 @@
 FROM python:3.12-slim-bookworm AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd libgl1 libglib2.0-0 \
+  && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd libgl1 libglib2.0-0 libgomp1 \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY requirements.txt .
@@ -13,6 +13,8 @@ RUN pip install -r requirements.txt
 # platform, not under arm64 emulation, which would take far longer.
 FROM --platform=$BUILDPLATFORM python:3.12-slim-bookworm AS models
 ENV PIP_NO_CACHE_DIR=1
+# ONNX Runtime needs the OpenMP library, in this stage (quantizing) as in the image.
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 WORKDIR /build
 COPY requirements.txt models.py ./
 RUN pip install -r requirements.txt && MODELS_DIR=/models python models.py
