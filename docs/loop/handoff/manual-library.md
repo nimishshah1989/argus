@@ -22,6 +22,7 @@
   Page pictures are one cached blob per page with an address per view; feedback taps (204) no longer fail.
 
 ## Follow-up (1 Jan 2027, evening): upload form
+
 - On Cosmos the second upload (Electrical) was saved with the first upload's title and kind, and both kept HMC-4's LH500B. It was corrected through the app's PATCH from Nimish's Chrome before reading finished (models FMH500 only).
 - The fix: the form closes as soon as an upload succeeds, and the title follows the chosen file until someone types one.
 - Still open: a screen to edit a manual's title, kind and models (the server PATCH exists; the screen edits only word pairs), and a way to remove a wrong upload.
