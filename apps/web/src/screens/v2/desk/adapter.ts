@@ -1,3 +1,5 @@
+import { TASK_CHANNEL, type PlantTaskItem } from '@uptimo/shared';
+import { categoryLabel } from '../plant-tasks/model.js';
 import type { TFunction } from 'i18next';
 import { taskState } from '@uptimo/shared/tasks';
 import type { Ticket } from '../../../api.js';
@@ -184,6 +186,7 @@ function wordsOf(t: TFunction): OpenModel['words'] {
     segments: t('deskLists.segments'),
     waiting: t('deskLists.chip.waiting'),
     needsReport: t('desk.needsReport'),
+    workKinds: t('ptask.chip.label'),
   };
 }
 
@@ -204,6 +207,65 @@ function breakdownsBlock(
     paused: paused.length
       ? { heading: t('deskLists.pausedSection', { count: paused.length }), cards: paused }
       : null,
+  };
+}
+
+/** A plant task's own two lines: "Plant task · By 11:00" and "Assigned to …". */
+function taskLines(item: PlantTaskItem | undefined, t: TFunction): { kind: string; who: string } {
+  const kind = t('ptask.kind');
+  return {
+    kind: item?.dueTime ? `${kind} · ${t('ptask.today.due', { time: item.dueTime })}` : kind,
+    who: item?.assigneeName ? t('ptask.assignedTo', { name: item.assigneeName }) : '',
+  };
+}
+
+/** A plant task's card (ADR 0450): where it is done in place of a machine, its category pill and repeat mark. */
+function withTask(
+  c: OpenCard,
+  items: ReadonlyMap<string, PlantTaskItem>,
+  input: OpenInput,
+  t: TFunction,
+): OpenCard {
+  if (c.ticket.raisedChannel !== TASK_CHANNEL) return { ...c, task: null };
+  const item = items.get(c.ticket.id);
+  const category = categoryLabel(input.config, item?.category ?? null);
+  return {
+    ...c,
+    machine: item?.location || category || t('ptask.chip.tasks'),
+    task: {
+      category,
+      repeats: item?.repeats ?? false,
+      late: item?.late ?? false,
+      ...taskLines(item, t),
+    },
+  };
+}
+
+/** The Work card: plant tasks and work requests in one list, with All / Plant tasks / Requests once a task is open. */
+function workCards(cards: OpenCard[], input: OpenInput, ctx: Ctx): OpenModel['work'] {
+  const { t } = ctx;
+  const items = new Map(
+    (input.tasks ?? []).flatMap((i) => (i.ticketId ? [[i.ticketId, i] as const] : [])),
+  );
+  const all = cards.map((c) => withTask(c, items, input, t));
+  const tasks = all.filter((c) => c.task);
+  // With no task open the chips are hidden, so a remembered Plant tasks or Requests choice must not hide the list.
+  const kind = tasks.length > 0 ? (input.workKind ?? 'all') : 'all';
+  const shown = kind === 'tasks' ? tasks : kind === 'requests' ? all.filter((c) => !c.task) : all;
+  const chips =
+    tasks.length > 0
+      ? (['all', 'tasks', 'requests'] as const).map((id) => ({
+          id,
+          label: `${t(`ptask.chip.${id}`)} ${id === 'all' ? all.length : id === 'tasks' ? tasks.length : all.length - tasks.length}`,
+          pressed: id === kind,
+        }))
+      : null;
+  return {
+    hint: t('deskLists.hint.work'),
+    empty: t('deskLists.empty.work'),
+    cards: shown,
+    chips,
+    seeAll: t('ptask.seeAll'),
   };
 }
 
@@ -245,6 +307,7 @@ export function openModel(input: OpenInput, t: TFunction): OpenModel {
   const tasks = taskCards(pending, today, ctx);
   const reports = reportCards(state.needReport, ctx);
   const work = workRequests(open);
+  const workBlock = workCards(work.map(card), input, ctx);
 
   return {
     badge: breakdownTotal,
@@ -260,11 +323,7 @@ export function openModel(input: OpenInput, t: TFunction): OpenModel {
     ),
     breakdowns: breakdownsBlock(start, paused, t),
     tasks: { hint: t('tasks.tabHint'), empty: t('tasks.tabEmpty'), cards: tasks },
-    work: {
-      hint: t('deskLists.hint.work'),
-      empty: t('deskLists.empty.work'),
-      cards: work.map(card),
-    },
+    work: workBlock,
     needsReport: needsReportBlock(reports, t),
     takeaways: { 'desk.breakdowns': breakdownsTakeaway, 'desk.tasks': tasksLine(tasks, today, t) },
     words: wordsOf(t),

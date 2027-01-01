@@ -1,0 +1,122 @@
+/* Plant tasks (ADR 0450): the New task form, the repeat box, the Plant tasks page, Today's tasks. Kit tokens only. */
+.v2-ptask-form {
+  max-width: 760px;
+}
+.v2-ptask-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-v2-inner);
+}
+.v2-ptask-every {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 220px);
+  gap: 8px;
+}
+.v2-ptask-custom {
+  padding: var(--space-v2-inner);
+  border: 1px solid var(--color-v2-line);
+  border-radius: 12px;
+  background: var(--color-v2-well);
+}
+.v2-ptask-weekdays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.v2-ptask-weekdays button {
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 999px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font: inherit;
+  font-size: var(--text-v2-secondary);
+  cursor: pointer;
+}
+.v2-ptask-weekdays button[aria-pressed='true'] {
+  border-color: var(--color-v2-accent);
+  background: var(--color-v2-accent);
+  color: var(--color-v2-on-ink);
+}
+.v2-ptask-say {
+  padding: var(--space-v2-inner);
+  border-left: 3px solid var(--color-v2-accent);
+  background: var(--color-v2-well);
+  border-radius: 8px;
+}
+.v2-ptask-rule {
+  margin: 0 0 4px;
+  color: var(--color-v2-ink);
+  font-weight: 600;
+}
+.v2-ptask-points {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-ptask-point {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.v2-ptask-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.v2-ptask-repeat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+}
+.v2-ptask-chips {
+  margin-bottom: 8px;
+}
+.v2-ptask-card-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+}
+.v2-ptask-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-ptask-check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 12px;
+  background: var(--color-v2-panel);
+}
+.v2-ptask-check-by {
+  display: block;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+}
+.v2-ptask-today {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+}
+.v2-ptask-task-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

@@ -26,11 +26,12 @@ const ICON: Record<PillTone, IconName> = {
 };
 
 /** A status chip on the kit (v1 `StatusPill`): icon and word together, so colour never carries it alone. */
-export function StatusTag({ status }: { status: StatusRef }) {
+export function StatusTag({ status }: { status: StatusRef & { text?: string } }) {
   const { t } = useTranslation();
   const { tone, label } = statusMeaning(status);
   const pill = PILL_TONE[tone];
-  return <KeyPill text={t(label)} tone={pill} icon={ICON[pill]} />;
+  // A chip may carry its own word (a plant task not started says "Not started", not "Booked").
+  return <KeyPill text={status.text ?? t(label)} tone={pill} icon={ICON[pill]} />;
 }
 
 /** The "Needs lockout" chip (v1 `LockoutChip`): the risk tone, an icon and the words. */

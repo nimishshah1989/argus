@@ -315,6 +315,22 @@ export async function plantToday(tx: Db, tenantId: string, at: Date = new Date()
   return at.toLocaleDateString('en-CA', { timeZone });
 }
 
+/** The plant's own day and time of day ("HH:MM"), for a deadline given as a clock time. */
+export async function plantClock(
+  tx: Db,
+  tenantId: string,
+  at: Date = new Date(),
+): Promise<{ day: string; time: string }> {
+  const { time_zone: timeZone } = await tenantInfo(tx, tenantId);
+  const time = at.toLocaleTimeString('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
+  return { day: at.toLocaleDateString('en-CA', { timeZone }), time };
+}
+
 /** A `failure_code` entry: the plant's canonical code and the old codes folded onto it. */
 export interface FailureCodeEntry {
   code: string;
