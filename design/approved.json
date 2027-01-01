@@ -260,6 +260,16 @@
       "by": "Nimish, project chat, 30 Dec 2026 02:12 UTC (message cmsg_0112h64ymeRGVAFbRAe8d3avHoUznJgjBVXywGHZptieLv, relayed by the coordinator): asked what was needed from him on machines from photos, he answered \"Take the right call, go ahead\". The three steps had been shown to him rendered in the Uptimo kit; built with the coordinator's six notes of 29 Dec 17:51 UTC",
       "date": "2026-12-30",
       "hash": "99494b4fcf595b77"
+    },
+    "S95-my-requests": {
+      "by": "Nimish, decision card in thread \"Add leave requests with approvals\", 1 Jan 2027 10:32 UTC: chose 'Approve, go live' on 'Approve these leave screens so they can go live?' (My requests, Waiting on you, refuse with reason, Settings who signs and leave types)",
+      "date": "2027-01-01",
+      "hash": "fe5d605fd01d7355"
+    },
+    "S96-who-signs": {
+      "by": "Nimish, decision card in thread \"Add leave requests with approvals\", 1 Jan 2027 10:32 UTC: chose 'Approve, go live' on 'Approve these leave screens so they can go live?' (My requests, Waiting on you, refuse with reason, Settings who signs and leave types)",
+      "date": "2027-01-01",
+      "hash": "da3bbaae816af3ce"
     }
   }
 }
