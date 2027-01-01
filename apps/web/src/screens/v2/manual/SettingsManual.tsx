@@ -145,7 +145,9 @@ function CheckOne(p: { id: string; info: ManualPageInfo; left: number; next: () 
           {t('manual.admin.looksRight')}
         </Button>
         <Button
-          disabled={draft === null || save.isPending || (!picture.url && !unread)}
+          disabled={
+            draft === null || save.isPending || (!picture.url && (!unread || draft.trim() === ''))
+          }
           onClick={() => save.mutate(draft ?? undefined)}
         >
           {t('manual.admin.saveFix')}

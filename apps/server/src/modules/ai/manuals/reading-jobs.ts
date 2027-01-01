@@ -140,7 +140,8 @@ async function storeBatch(
         page: r.page,
         kind: r.kind,
         rotation: r.rotation,
-        confidence: r.confidence,
+        // Confidence 0 marks a page not read (UNREAD_PAGE); a page that was read never carries it.
+        confidence: r.confidence === 0 ? 0.001 : r.confidence,
         body: r.markdown,
         ...pageCheck(r),
         image: r.image === null ? null : Buffer.from(r.image, 'base64'),

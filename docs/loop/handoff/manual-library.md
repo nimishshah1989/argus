@@ -36,5 +36,5 @@
 
 - On Cosmos the Electrical manual stopped at page 96: pages 97-102 hit the reader's 280 s limit (504) on every try until the job used up its 20 retries. The Troubleshooting vector job gave up the same way.
 - Fix: a reader timeout (`slow`) asks for the same pages in halves; a single page still too slow is stored as not read (scan, confidence 0, no text, status check; `isUnreadPage`), and reading goes on one page at a time, growing back to the full batch. Settings shows it as not read and takes its typed text without a picture.
-- When the worker starts, `resumeStalled` sends again the newest reading or vector job of a manual whose last job failed for good, so a manual picks up where it stopped after a release. Tests: plan/manual-read-timeout-seed.
+- When the worker starts, `resumeStalled` sends again the newest reading or vector job of a manual whose last job failed for good, so a manual picks up where it stopped after a release. Tests: `apps/server/test/manual-slow-pages.test.ts`, `apps/server/test/manual-resume.test.ts` (plan branch `plan/manual-read-timeout-seed`).
 - Cosmos: ai.monthlyCapUsd = 10 (set through the app). ai.consent still waits on Cosmos's signed letter, its signing date and the admin who received it.

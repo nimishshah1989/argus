@@ -94,10 +94,9 @@ export function createReader(config: ReaderConfig, fetchImpl: typeof fetch = fet
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error) {
-      const name = (error as Error).name;
-      // Our own wait ran out: the reader is up but these pages take too long (as a 504 below).
-      if (name === 'TimeoutError') throw new ReaderError('slow', 'reader took too long');
-      throw new ReaderError('failed', `reader unreachable: ${name}`);
+      // Our own wait running out proves nothing about the pages (a dropped connection looks the same): only the
+      // reader's own 504 below says the pages took too long.
+      throw new ReaderError('failed', `reader unreachable: ${(error as Error).name}`);
     }
     if (response.status === 429) throw new ReaderError('busy', 'reader busy');
     if (response.status === 504) throw new ReaderError('slow', 'reader took too long');

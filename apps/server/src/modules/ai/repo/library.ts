@@ -83,7 +83,7 @@ export async function readPageCount(tx: Db, tenantId: string, documentId: string
   const row = (
     await tx.query(
       `SELECT count(*)::int AS n FROM document_page
-        WHERE tenant_id = $1 AND document_id = $2 AND kind IN ('text', 'scan')`,
+        WHERE tenant_id = $1 AND document_id = $2 AND kind IN ('text', 'scan') AND body <> ''`,
       [tenantId, documentId],
     )
   ).rows[0];

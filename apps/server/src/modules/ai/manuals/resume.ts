@@ -43,8 +43,15 @@ export function stalledJobs(jobs: readonly Seen[]): unknown[] {
 export async function resumeStalled(boss: PgBoss): Promise<number> {
   let sent = 0;
   for (const name of [READ_QUEUE, EMBED_QUEUE]) {
-    const jobs = await boss.findJobs(name, { limit: 10_000 });
-    for (const data of stalledJobs(jobs as Seen[])) {
+    const jobs: Seen[] = [];
+    // Every job of the queue, a page at a time (findJobs gives the oldest first).
+    for (let after: string | undefined; ;) {
+      const page = await boss.findJobs(name, { limit: 1_000, ...(after ? { after } : {}) });
+      jobs.push(...(page as Seen[]));
+      if (page.length < 1_000) break;
+      after = page[page.length - 1]!.id;
+    }
+    for (const data of stalledJobs(jobs)) {
       await boss.send(name, data as object, BATCH_JOB);
       sent += 1;
     }

@@ -115,8 +115,8 @@ function useAsked(machineId: string, q: string, found: boolean, ticketId?: strin
         : false,
   });
   const question: ManualQuestion | undefined = poll.data ?? ask.data;
-  // The server refuses a question (409) while written answers are off for this company, e.g. no AI consent yet.
-  const off = ask.error instanceof ApiError && ask.error.code === 'conflict';
+  // The server refuses a question (409, not_configured) while written answers are off for this company, e.g. no AI consent yet.
+  const off = ask.error instanceof ApiError && ask.error.code === 'not_configured';
   return { question, timedOut, off };
 }
 
