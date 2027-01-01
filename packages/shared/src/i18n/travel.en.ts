@@ -86,7 +86,7 @@ export const travelEn = {
   'travel.req.title': 'Travel claim, {{month}}',
   'travel.req.detail_one': '{{count}} trip · {{km}} km · {{amount}}',
   'travel.req.detail_other': '{{count}} trips · {{km}} km · {{amount}}',
-  'travel.req.signed': '{{step}} {{name}}, {{decision}}',
+  'travel.req.signed': '{{name}} {{decision}}',
   'travel.req.decision.approved': 'approved',
   'travel.req.decision.refused': 'sent back',
   'settings.guide.travel-rates.what':
