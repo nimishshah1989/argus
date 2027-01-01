@@ -77,10 +77,11 @@ describe('searchFixes match scores', () => {
 
   it('never shows a strong match when a key word of the question is in no past case', () => {
     expect(searchFixes(ENGINE_DATA, { query: 'alarm' }).cases[0]?.match).toBe(100);
-    const found = searchFixes(ENGINE_DATA, { query: 'qzxv alarm' });
+    expect(searchFixes(ENGINE_DATA, { query: 'qzxv alarm' }).cases).toEqual([]);
+    const found = searchFixes(ENGINE_DATA, { query: 'spindle overload qzxv' });
     expect(found.cases.length).toBeGreaterThan(0);
-    for (const item of found.cases) expect(item.match).toBeLessThan(50);
-    expect(searchFixes(ENGINE_DATA, { query: 'qzxv wjkq alarm' }).cases).toEqual([]);
+    for (const item of found.cases) expect(item.match).toBeLessThan(60);
+    expect(found.cases[0]?.ticketId).toBe(ids('spindle overload')[0]);
   });
 
   it('finds nothing for words no past case uses', () => {

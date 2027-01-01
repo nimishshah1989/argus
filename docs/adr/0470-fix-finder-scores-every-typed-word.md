@@ -16,10 +16,11 @@ missed every spindle case and answered through a rare neighbour ("spinder"), whi
 
 Only on the Desk (`fix-search.ts`); the figure's frozen key query is untouched:
 
-1. A typed word no past case uses weighs as much as a word exactly one case uses, `ln(1 + cases)`, the rarest the
-   log knows. It can match nothing, so it lowers every score alike: a case can reach 100% only if it carries every
-   word the log knows about. Two such words against one common word drop the list to nothing, which is the honest
-   answer.
+1. A typed word no past case uses weighs as much as the rarest word the log knows, `ln(1 + cases / fewest)`. It
+   can match nothing, so it lowers every score alike. The problem-group bonus (+25%) applies only when every typed
+   word is known, so a case can reach 100% only if it carries every typed word (or a synonym, prefix or typo of it).
+   On the answer-key fixture "qzxv alarm" lists nothing and "spindle overload qzxv" lists the spindle fixes under
+   60%; how far a given log drops depends on how common its known words are.
 2. Before scoring, a typed word of 4+ letters the log does not use is replaced by the first spelling with two
    neighbouring letters swapped that the log does use ("spindel" → "spindle").
 
