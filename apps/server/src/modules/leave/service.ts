@@ -5,7 +5,7 @@ import {
   leaveProblem,
   leaveYearOf,
   mayCancelLeave,
-  nextStep,
+  waitingStep,
   sign,
   whyNotSign,
   type LeaveProblem,
@@ -322,8 +322,8 @@ export async function cancelLeaveRequest(
 
 /** Push the people who may sign the waiting step, never the person the leave is for. */
 async function tellNext(call: LeaveCall, row: LeaveRecord, steps: ApprovalStep[]): Promise<void> {
-  const next = nextStep(steps, row.signoffs, row.days);
-  if (!next || row.status !== 'waiting') return;
+  const next = row.status === 'waiting' ? waitingStep(steps, row.signoffs, row.days) : null;
+  if (!next) return;
   // Never the person it is for, nor whoever just signed: they may not sign a second step.
   const to = (await peopleInRoles(call.tx, call.actor.tenantId, next.roles)).filter(
     (p) => p !== row.personId && p !== call.actor.personId,
