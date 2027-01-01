@@ -21,7 +21,10 @@
   gap: var(--space-v2-inner);
 }
 .v2-app .approvals-step > .v2-btn {
+  align-self: end;
+  height: 44px;
   min-height: 44px;
+  margin: 0;
 }
 .v2-app .approvals-steps .approvals-step:not(:has(.approvals-step-n)) {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 6em;

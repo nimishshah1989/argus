@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- decision values sent to the server; every visible word goes through t() */
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { describeFailure } from '../../../../data/index.js';
 import { Button, tierClass } from '../../../../ui/v2/button.js';
@@ -91,11 +91,19 @@ function Row(p: { row: RequestRow; source: RequestSource | undefined; showName: 
         </span>
         <KeyPill text={t(`requests.status.${row.status}`)} tone={look.tone} icon={look.icon} />
       </div>
-      <p>{row.detail}</p>
+      <p>
+        {row.detail.split(' · ').map((part, i) => (
+          // Each fact stays whole on a phone, and the dot goes with the fact after it.
+          <Fragment key={i}>
+            {i > 0 ? ' ' : null}
+            <span className="requests-fact">{i > 0 ? `· ${part}` : part}</span>
+          </Fragment>
+        ))}
+      </p>
       {row.note ? <p className="v2-sub">{t('requests.note', { note: row.note })}</p> : null}
       {row.trail || row.waitingOn ? (
         <p className="v2-sub">
-          {[row.trail, row.waitingOn ? t('requests.waitingOn', { step: row.waitingOn }) : null]
+          {[row.trail, row.waitingOn ? t('requests.waitingFor', { who: row.waitingOn }) : null]
             .filter(Boolean)
             .join(' · ')}
         </p>

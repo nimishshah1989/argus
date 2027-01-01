@@ -55,3 +55,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.v2-app .requests-fact {
+  white-space: nowrap;
+}
