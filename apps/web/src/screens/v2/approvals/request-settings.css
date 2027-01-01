@@ -16,7 +16,7 @@
 }
 .v2-app .approvals-step {
   display: grid;
-  grid-template-columns: auto minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr) auto;
+  grid-template-columns: 4em minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr) 6em;
   align-items: end;
   gap: var(--space-v2-inner);
 }
@@ -24,7 +24,7 @@
   min-height: 44px;
 }
 .v2-app .approvals-steps .approvals-step:not(:has(.approvals-step-n)) {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 6em;
 }
 .v2-app .approvals-step-n {
   align-self: end;

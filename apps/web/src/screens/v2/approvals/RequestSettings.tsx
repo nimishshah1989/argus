@@ -90,7 +90,9 @@ function StepRow(p: {
         <Button small tier="tertiary" onClick={p.onRemove}>
           {t('steps.removeShort')}
         </Button>
-      ) : null}
+      ) : (
+        <span aria-hidden="true" />
+      )}
     </li>
   );
 }
@@ -170,7 +172,9 @@ function TypeRow(p: {
         <Button small tier="tertiary" onClick={p.onRemove}>
           {t('steps.removeShort')}
         </Button>
-      ) : null}
+      ) : (
+        <span aria-hidden="true" />
+      )}
     </li>
   );
 }
