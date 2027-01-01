@@ -11,7 +11,6 @@ import { describeFailure } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
 import { Field } from '../../../ui/v2/form-sheet.js';
 import { Panel } from '../../../ui/v2/panel.js';
-import { SelectField } from '../../../ui/v2/select-field.js';
 import { useSaveSetting, useSettingsRows } from './request-data.js';
 import './request-settings.css';
 import {
@@ -65,13 +64,19 @@ function StepRow(p: {
         value={step.label}
         onChange={(label) => p.onChange({ ...step, label })}
       />
-      <SelectField
-        label={t('steps.roles')}
-        all=""
-        value={step.who}
-        options={WHO_KEYS.map((key) => ({ key, label: t(`steps.who.${key}`) }))}
-        onChange={(who) => p.onChange({ ...step, who: who as Who })}
-      />
+      <label className="v2-crud-field">
+        {t('steps.roles')}
+        <select
+          value={step.who}
+          onChange={(e) => p.onChange({ ...step, who: e.target.value as Who })}
+        >
+          {WHO_KEYS.map((key) => (
+            <option key={key} value={key}>
+              {t(`steps.who.${key}`)}
+            </option>
+          ))}
+        </select>
+      </label>
       <Field
         field={{
           name: 'over',

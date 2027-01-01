@@ -42,3 +42,16 @@
   font-size: var(--text-v2-body);
   font-weight: 600;
 }
+/* A company with four leave types: the type bar wraps onto a second line instead of running past the sheet. */
+.v2-app .requests-sheet .v2-segmented {
+  flex-wrap: wrap;
+}
+/* On the Floor the sheet already names the form; the form's own heading would say it twice. */
+.v2-app .requests-sheet .v2-crud-form > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

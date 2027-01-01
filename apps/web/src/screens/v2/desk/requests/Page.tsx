@@ -151,7 +151,7 @@ export function FloorRequestsPage(): ReactNode {
         onOpenChange={(open) => (open ? undefined : drawer.spec?.onClose())}
         title={drawer.spec?.label ?? ''}
       >
-        {drawer.spec?.content}
+        <div className="requests-sheet">{drawer.spec?.content}</div>
       </BottomSheet>
     </FloorFrame>
   );

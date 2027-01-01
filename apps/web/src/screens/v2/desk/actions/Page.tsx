@@ -40,7 +40,10 @@ function approvalCards(
 }
 
 /** Leave, travel and expenses waiting for the reader's signature (ADR 0430): each opens My requests. */
-function requestCards(sources: readonly RequestSource[]): ActionCard[] {
+function requestCards(
+  sources: readonly RequestSource[],
+  next: (step: string) => string,
+): ActionCard[] {
   return sources.flatMap((source) =>
     source.toSign.map((row) => ({
       id: `request:${row.kind}:${row.id}`,
@@ -49,13 +52,9 @@ function requestCards(sources: readonly RequestSource[]): ActionCard[] {
       title: `${row.personName} · ${row.title}`,
       hours: null,
       owner: '',
-      line: [row.detail, row.waitingOn].filter(Boolean).join(' · '),
+      line: [row.detail, row.waitingOn ? next(row.waitingOn) : null].filter(Boolean).join(' · '),
       machine: null,
-      write: {
-        kind: 'request' as const,
-        id: `${row.kind}:${row.id}`,
-        to: row.openTo ?? REQUESTS_PATH,
-      },
+      write: { kind: 'open' as const, to: row.openTo ?? REQUESTS_PATH },
     })),
   );
 }
@@ -88,9 +87,11 @@ function useActs(): BoardActs {
 }
 
 const cardId = (write: ActionCard['write']): string =>
-  write.kind === 'approval' || write.kind === 'request'
-    ? `${write.kind}:${write.id}`
-    : `${write.kind}:${write.key}`;
+  write.kind === 'approval'
+    ? `approval:${write.id}`
+    : write.kind === 'open'
+      ? `open:${write.to}`
+      : `${write.kind}:${write.key}`;
 
 /** `/desk/actions`: the Actions board inside the Desk's frame. A login without the right goes back to the Desk. */
 export function DeskActionsPage(): ReactNode {
@@ -106,7 +107,7 @@ export function DeskActionsPage(): ReactNode {
   const model: ActionsBoard | undefined = read.data
     ? boardOf({ reply: read.data, codeOf, me: me?.name ?? '' }, [
         ...approvalCards(approvals, (name) => t('deskActions.sentBy', { name })),
-        ...requestCards(requests),
+        ...requestCards(requests, (step) => t('requests.waitingOn', { step })),
       ])
     : undefined;
   const retry = () => void read.refetch();

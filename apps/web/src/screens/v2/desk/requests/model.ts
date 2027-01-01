@@ -113,11 +113,9 @@ export function leaveRow(t: TFunction, r: LeaveRequest): import('./kinds.js').Re
 /** "Casual leave: 4 of 7 left · Without pay": the picker's line under Leave. */
 export function balanceHint(t: TFunction, home: LeaveHomeReply): string | null {
   if (!home.me) return null;
-  return home.balance
-    .map((b) =>
-      b.allowed === null
-        ? b.label
-        : t('leave.balance.line', { type: b.label, left: b.left, allowed: b.allowed }),
-    )
-    .join(' · ');
+  // A type with no allowance has nothing to count down, so only counted types show.
+  const lines = home.balance
+    .filter((b) => b.allowed !== null)
+    .map((b) => t('leave.balance.line', { type: b.label, left: b.left, allowed: b.allowed }));
+  return lines.length ? lines.join(' · ') : null;
 }

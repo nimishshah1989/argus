@@ -48,7 +48,7 @@ function Button({ card, acts, onForm }: { card: ActionCard; acts: BoardActs; onF
         {t('deskActions.approve')}
       </button>
     );
-  if (card.write.kind === 'request')
+  if (card.write.kind === 'open')
     return (
       <Link className="v2-btn v2-btn-small v2-btn-primary" to={card.write.to}>
         {t('deskActions.open')}

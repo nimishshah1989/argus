@@ -15,7 +15,7 @@ import {
   type SignRefusal,
 } from '@uptimo/domain/approvals';
 import type { Role } from '@uptimo/domain';
-import type { ApprovalStep } from '@uptimo/shared/approval-steps';
+import type { ApprovalStep, Signoff } from '@uptimo/shared/approval-steps';
 import type {
   LeaveFile,
   LeaveHomeReply,
@@ -244,6 +244,30 @@ function problemRefusal(problem: LeaveProblem): Refusal {
 }
 
 /** Ask for leave, for oneself or (supervisors and up) for another person. */
+/**
+ * A supervisor who asks for a worker's leave has checked it: the first step is signed in their name when their role
+ * may sign it (ADR 0431). Asking for oneself signs nothing, and later steps still need someone else.
+ */
+function signedByFiler(
+  actor: LeaveActor,
+  steps: ApprovalStep[],
+  ask: { personId: string; days: number; now: Date },
+): Signoff[] {
+  const { personId, days, now } = ask;
+  if (personId === actor.personId) return [];
+  const check = {
+    steps,
+    signoffs: [],
+    size: days,
+    role: actor.role,
+    loginId: actor.loginId,
+    isOwner: false,
+    shared: actor.shared,
+  };
+  if (whyNotSign(check) !== null) return [];
+  return sign(check, { decision: 'approved', at: now.toISOString() });
+}
+
 export async function fileLeave(call: LeaveCall, body: LeaveFile): Promise<Outcome<LeaveRequest>> {
   const { tx, actor } = call;
   const who = await personToFileFor(call, body.personId);
@@ -265,13 +289,14 @@ export async function fileLeave(call: LeaveCall, body: LeaveFile): Promise<Outco
   if (problem) return { refusal: problemRefusal(problem) };
   const days = leaveDays(n.from, n.to, n.halfDay);
   const { steps } = await approvalStepsOf(tx, actor.tenantId, 'leave');
+  const signoffs = signedByFiler(actor, steps, { personId, days, now: call.now });
   const id = await insertLeave(tx, actor.tenantId, {
     personId,
     ...n,
     days,
     reason: body.reason?.trim() || null,
-    status: approvalStatus(steps, [], days),
-    signoffs: [],
+    status: approvalStatus(steps, signoffs, days),
+    signoffs,
     filedByLoginId: actor.loginId,
     filedForOther: personId !== actor.personId,
   });
@@ -282,7 +307,7 @@ export async function fileLeave(call: LeaveCall, body: LeaveFile): Promise<Outco
     entity: 'leave_request',
     entityId: id,
     before: null,
-    after: { personId, ...n, days },
+    after: { personId, ...n, days, signedSteps: signoffs.map((so) => so.step) },
   });
   const row = (await leaveById(tx, actor.tenantId, id))!;
   await tellNext(call, row, steps);

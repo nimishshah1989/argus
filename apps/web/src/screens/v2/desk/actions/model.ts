@@ -33,8 +33,8 @@ export type CardWrite =
   | { kind: 'nudge'; key: string }
   | { kind: 'focus'; key: string; period: string; status: string; note: string }
   | { kind: 'approval'; id: string }
-  /** Leave, travel or an expense waiting for the reader's signature: opens My requests (ADR 0430). */
-  | { kind: 'request'; id: string; to: string };
+  /** Something that waits for the reader elsewhere (a leave request, a travel claim): its Open link. */
+  | { kind: 'open'; to: string };
 
 export interface ActionCard {
   id: string;
