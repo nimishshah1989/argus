@@ -61,6 +61,34 @@ describe('the safety rule', () => {
       false,
     );
     expect(isRestricted('Replace the clamp switch and check X7.4 turns on.')).toBe(false);
+    expect(isRestricted('Alarm 2106: clamp bypass valve stuck. Clean the valve.')).toBe(false);
+  });
+
+  it('withholds a keep-relay bit that bypasses a check, and a row the maker keeps for itself', () => {
+    expect(isRestricted('2107 PMC K5.2=1 (A20.1) Cause: 1. K5.2=1 Table lock bypass on')).toBe(
+      true,
+    );
+    expect(isRestricted('2108 PMC K6.0=1 (A20.2) Cause: Reserved for manufacturer')).toBe(true);
+  });
+
+  it('marks such an alarm row withheld while its neighbours stay shown', () => {
+    const chunks = chunksOf([
+      {
+        page: 3,
+        body: [
+          'MESSAGES',
+          '| 2106 PLS. PRESS JOG +A BUTTON | Cause: 1. PRESS JOG +A BUTTON |',
+          '| 2107 PMC K5.2=1 (A20.1) | Cause: 1. K5.2=1 Table lock bypass on |',
+          '| 2108 PMC K6.0=1 (A20.2) | Cause: Reserved for manufacturer |',
+        ].join('\n'),
+      },
+    ]);
+    const alarms = chunks.filter((c) => c.kind === 'alarm');
+    expect(alarms.map((c) => [c.code, c.restricted])).toEqual([
+      ['2106', false],
+      ['2107', true],
+      ['2108', true],
+    ]);
   });
 });
 
