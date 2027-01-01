@@ -185,7 +185,7 @@ function bodyOf(rest: string): { cause: string | null; steps: string[] } {
   const causeText = causeOf(causeRaw) ?? (lead ? causeOf(lead) : null);
   // Steps written as one sentence, without numbers, are one step.
   const steps =
-    after.steps.length === 0 && lead && causeRaw !== '' ? [sentence(lead)] : after.steps;
+    after.steps.length === 0 && lead && causeRaw.trim() !== '' ? [sentence(lead)] : after.steps;
   return { cause: causeText, steps };
 }
 
