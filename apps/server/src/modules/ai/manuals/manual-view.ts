@@ -22,4 +22,5 @@ export const manualOf = (d: DocumentRow): Manual => ({
   withheld: d.withheld,
   codeRows: d.codeRows,
   meaningSearch: d.rows > 0 && d.rowsWithVector === d.rows,
+  words: d.words,
 });

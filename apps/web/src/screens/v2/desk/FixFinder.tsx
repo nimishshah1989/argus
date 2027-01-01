@@ -11,8 +11,10 @@ import { tierClass } from '../../../ui/v2/button.js';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { formatMinutes } from '../../../ui/v2/format.js';
 import { Notice } from '../../../ui/v2/notice.js';
+import { SpeakToFill } from '../../../ui/v2/speak-field.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { DeskWho, useDeskNav } from './Frame.js';
+import { ManualAnswer } from '../manual/ManualAnswer.js';
 import { fixDay, fixGroups, fixPageHref, fixSearchUrl, type FixGroup } from './fix-model.js';
 import './fix-finder.css';
 
@@ -55,6 +57,7 @@ export function DeskFixPage(): ReactNode {
             machines={machines}
             go={go}
           />
+          <ManualAnswer machineId={machine} question={asked} role={role} />
           <Results
             url={url}
             loading={found.isPending && url !== null}
@@ -95,6 +98,15 @@ function FixForm(p: {
           onChange={(event) => setWords(event.target.value)}
         />
       </label>
+      <SpeakToFill
+        fieldName={t('fixFind.problem')}
+        hint={false}
+        onUse={(spoken) => {
+          const said = spoken.original ?? spoken.text;
+          setWords(said);
+          go({ q: said });
+        }}
+      />
       <div className="v2-fix-field">
         <label htmlFor="fix-machine">{t('fixFind.machine')}</label>
         <ChoiceControl

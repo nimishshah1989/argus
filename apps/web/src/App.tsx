@@ -72,6 +72,11 @@ const BoardPage = page(() => import('./screens/v2/board/Page.js'), 'BoardPage');
 const DeskChatPage = page(() => import('./screens/v2/desk/chat-page.js'), 'DeskChatPage');
 const DeskActionsPage = page(() => import('./screens/v2/desk/actions/Page.js'), 'DeskActionsPage');
 const DeskFixPage = page(() => import('./screens/v2/desk/FixFinder.js'), 'DeskFixPage');
+const ManualPageView = page(() => import('./screens/v2/manual/PageView.js'), 'ManualPageView');
+const ManualSettingsPage = page(
+  () => import('./screens/v2/manual/SettingsManual.js'),
+  'ManualSettingsPage',
+);
 const AddBreakdownPage = page(
   () => import('./screens/v2/breakdown-add/Page.js'),
   'AddBreakdownPage',
@@ -157,6 +162,15 @@ const CHAT_ROUTES = (
   </>
 );
 
+// Fix Finder, and Ask the manual (ADR 0166): a manual's page, and one manual in Settings.
+const MANUAL_ROUTES = (
+  <>
+    <Route path="/desk/fix" element={<DeskFixPage />} />
+    <Route path="/desk/manual/:id/:page" element={<ManualPageView />} />
+    <Route path="/settings/manual/:id" element={<ManualSettingsPage />} />
+  </>
+);
+
 export function App() {
   const location = useLocation();
   usePrefetchPages();
@@ -180,7 +194,7 @@ export function App() {
           <Route path="/desk/pm" element={<DeskPmPage />} />
           <Route path="/desk/team" element={<DeskTeamPage />} />
           <Route path="/desk/board" element={<BoardPage />} />
-          <Route path="/desk/fix" element={<DeskFixPage />} />
+          {MANUAL_ROUTES}
           <Route path="/desk/settings" element={<DeskSettingsView />} />
           <Route path="/settings" element={<SettingsView page="home" />} />
           {PLANT_PAGES.map(({ page }) => (

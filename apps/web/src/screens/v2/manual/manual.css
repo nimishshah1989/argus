@@ -1,0 +1,96 @@
+/* Ask the manual (ADR 0166): the answer block, the page viewer and the manual's own page in Settings. Kit tokens only. */
+.v2-manual {
+  display: grid;
+  gap: var(--space-v2-inner);
+}
+.v2-manual-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  line-height: 1.5;
+}
+.v2-manual-hits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.v2-manual-hit {
+  display: grid;
+  gap: 4px;
+  padding: var(--space-v2-inner) 0;
+  border-top: 1px solid var(--color-v2-line);
+}
+.v2-manual-hit:first-child {
+  border-top: 0;
+}
+.v2-manual-text {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.v2-manual-where,
+.v2-manual-page {
+  color: var(--color-v2-ink-2);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.v2-manual-page {
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.v2-manual-picture {
+  width: 100%;
+  max-width: 900px;
+  border: 1px solid var(--color-v2-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-v2-subtle);
+  touch-action: pinch-zoom;
+}
+.v2-manual-pages {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.v2-manual-read {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.v2-manual-check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-v2-gap);
+}
+.v2-manual-check textarea {
+  width: 100%;
+  min-height: 360px;
+  font: inherit;
+  padding: var(--space-v2-inner);
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: var(--radius-field);
+}
+@media (max-width: 760px) {
+  .v2-manual-check {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.v2-manual-pair input {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-v2-inner);
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: var(--radius-field);
+  font: inherit;
+}
+.v2-manual-upload {
+  max-width: 560px;
+}

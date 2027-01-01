@@ -21,6 +21,7 @@ import { DownloadPdfButton } from './parts/DownloadPdf.js';
 import { Facts } from './parts/Facts.js';
 import { LockoutCard } from './parts/LockoutCard.js';
 import { LastTimeCard } from './parts/LastTimeCard.js';
+import { TicketManualCard } from '../manual/TicketManualCard.js';
 import { wantsLastTime } from './last-time.js';
 import { PmReportCard } from './parts/PmReportCard.js';
 import { PmRequestsCard } from './parts/PmRequests.js';
@@ -325,6 +326,7 @@ export function TicketView(props: TicketViewProps): ReactNode {
         <Actions {...props} />
         <OpenPmRequests detail={detail} config={config} />
         {wantsLastTime(ticket) ? <LastTimeCard ticket={ticket} config={config} /> : null}
+        <TicketManualCard ticket={ticket} me={me} />
         {params.get('sla') === '1' ? <SlaTimers ticket={ticket} detailed config={config} /> : null}
         <Panel title={t('ticket.facts')}>
           <Facts rows={model.facts} />

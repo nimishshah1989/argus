@@ -17,6 +17,7 @@ import { statusFloorEn } from './status-floor.en.js';
 import { statusTaskEn } from './status-task.en.js';
 import { deskWideEn } from './desk-wide.en.js';
 import { fixFindEn } from './fix-find.en.js';
+import { manualEn } from './manual.en.js';
 import { deskSettingsEn } from './desk-settings.en.js';
 import { detailEn } from './detail.en.js';
 import { statusFlowEn } from './status-flow.en.js';
@@ -132,6 +133,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   'status-task': statusTaskEn,
   'desk-wide': deskWideEn,
   'fix-find': fixFindEn,
+  manual: manualEn,
   'desk-settings': deskSettingsEn,
   'report-floor': reportFloorEn,
   closes: closesEn,
@@ -247,6 +249,7 @@ export const en = {
   ...statusTaskEn,
   ...deskWideEn,
   ...fixFindEn,
+  ...manualEn,
   ...reportFloorEn,
   ...closesEn,
   ...signinEn,

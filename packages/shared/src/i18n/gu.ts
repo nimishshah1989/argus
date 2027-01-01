@@ -16,6 +16,7 @@ import { statusSignalGu } from './status-signal.gu.js';
 import { statusFloorGu } from './status-floor.gu.js';
 import { deskWideGu } from './desk-wide.gu.js';
 import { fixFindGu } from './fix-find.gu.js';
+import { manualGu } from './manual.gu.js';
 import { deskSettingsGu } from './desk-settings.gu.js';
 import { statusTaskGu } from './status-task.gu.js';
 import { detailGu } from './detail.gu.js';
@@ -133,6 +134,7 @@ export const gu = {
   ...statusTaskGu,
   ...deskWideGu,
   ...fixFindGu,
+  ...manualGu,
   ...reportFloorGu,
   ...closesGu,
   ...signinGu,

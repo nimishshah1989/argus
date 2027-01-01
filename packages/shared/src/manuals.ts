@@ -47,6 +47,8 @@ export const manualSchema = z
     codeRows: z.number().int().min(0),
     /** True once every passage can be found by meaning (any language); words and codes work before that. */
     meaningSearch: z.boolean(),
+    /** The plant's word pairs for this manual: manual word -> the word the plant uses. */
+    words: z.record(z.string(), z.string()),
   })
   .strict();
 export type Manual = z.infer<typeof manualSchema>;
