@@ -109,9 +109,10 @@ function Upload({ models, done }: { models: string; done: () => void }) {
   const [fits, setFits] = useState(models);
   const send = useMutation({
     mutationFn: () => uploadManual({ file: file!, title: title.trim(), kind, models: fits }),
-    onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ['manuals'] });
+    onSuccess: () => {
+      // Close at once: the next upload opens a fresh form, never this one with the last file's title and kind.
       done();
+      void client.invalidateQueries({ queryKey: ['manuals'] });
     },
   });
   const submit = (event: FormEvent) => {
@@ -122,23 +123,7 @@ function Upload({ models, done }: { models: string; done: () => void }) {
     send.error instanceof ApiError ? send.error.message : send.isError ? t('manual.failed') : null;
   return (
     <form className="v2-stack v2-manual-upload" onSubmit={submit}>
-      <label className="v2-field">
-        <span>{t('manual.up.file')}</span>
-        <input
-          type="file"
-          accept="application/pdf"
-          required
-          onChange={(e) => {
-            const f = e.target.files?.[0] ?? null;
-            setFile(f);
-            if (f && title === '') setTitle(f.name.replace(/\.pdf$/i, ''));
-          }}
-        />
-      </label>
-      <label className="v2-field">
-        <span>{t('manual.up.name')}</span>
-        <input value={title} maxLength={120} required onChange={(e) => setTitle(e.target.value)} />
-      </label>
+      <FileAndTitle setFile={setFile} title={title} setTitle={setTitle} />
       <KindAndModels kind={kind} setKind={setKind} fits={fits} setFits={setFits} />
       <p className="v2-sub">{t('manual.up.replaces')}</p>
       <p className="v2-sub">{t('manual.set.uploadNote')}</p>
@@ -181,6 +166,46 @@ function KindAndModels(p: {
         <span>{t('manual.up.models')}</span>
         <input value={p.fits} onChange={(e) => p.setFits(e.target.value)} />
         <small className="v2-sub">{t('manual.up.modelsHint')}</small>
+      </label>
+    </>
+  );
+}
+
+/** The PDF and its title. The title follows the chosen file until someone types their own. */
+function FileAndTitle(p: {
+  setFile: (f: File | null) => void;
+  title: string;
+  setTitle: (v: string) => void;
+}) {
+  const { t } = useTranslation();
+  const [typed, setTyped] = useState(false);
+  const { setFile, title, setTitle } = p;
+  return (
+    <>
+      <label className="v2-field">
+        <span>{t('manual.up.file')}</span>
+        <input
+          type="file"
+          accept="application/pdf"
+          required
+          onChange={(e) => {
+            const f = e.target.files?.[0] ?? null;
+            setFile(f);
+            if (f && !typed) setTitle(f.name.replace(/\.pdf$/i, ''));
+          }}
+        />
+      </label>
+      <label className="v2-field">
+        <span>{t('manual.up.name')}</span>
+        <input
+          value={title}
+          maxLength={120}
+          required
+          onChange={(e) => {
+            setTitle(e.target.value);
+            setTyped(true);
+          }}
+        />
       </label>
     </>
   );

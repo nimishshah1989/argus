@@ -28,6 +28,8 @@ export const manualEn = {
   'manual.thanks': 'Thank you. This helps the next answer.',
   'manual.sentNote':
     'Written answers send the question and the pages used to Sarvam AI in India. Names are never sent.',
+  'manual.writtenOff':
+    'Written answers are off for this company until its AI consent and monthly AI limit are recorded. The manual pages above still show.',
   'manual.ticketHeading': 'Manual says',
   'manual.ticketAlarm': 'Alarm {{code}} on this ticket',
   'manual.askAbout': 'Ask the manual about this breakdown',
@@ -90,6 +92,8 @@ export const manualEn = {
   'manual.admin.unsure': 'Codes to look at: {{codes}}',
   'manual.admin.weakPage':
     'This page was hard to read but no code is in doubt. Compare it with the picture; if it looks right, say so.',
+  'manual.admin.unreadPage':
+    'Not read: this page took the reader too long. Type its text from the paper manual under "Edit the whole page" and save it, so it can be searched.',
   'manual.admin.wholePage': 'Edit the whole page',
   'manual.admin.codeIs': 'What the picture shows for {{code}}',
   'manual.admin.codesHint':

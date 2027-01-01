@@ -64,6 +64,9 @@ def embed(body: EmbedBody) -> dict:
 
 
 def _child(path: str, first: int, last: int, out: mp.Queue) -> None:
+    # Reading yields the CPU to /embed: on Cosmos (1 CPU for the reader) a question's vector and the vectors of a
+    # finished manual timed out for the whole time another manual was being read (1 Jan 2027).
+    os.nice(10)
     try:
         from reading import page_count, read_pages
 

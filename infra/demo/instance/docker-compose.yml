@@ -57,7 +57,7 @@ services:
     restart: unless-stopped
     logging: *logging
     cpus: 1.0
-    mem_limit: 5g
+    mem_limit: ${READER_MEM:-3500m}
     expose: ['8090']
     networks: [demo]
 

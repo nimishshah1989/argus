@@ -3,9 +3,11 @@ import type { PgBoss } from 'pg-boss';
 import { extractText, getDocumentProxy } from 'unpdf';
 import { logFailures, withTenant, type JobRole } from '../../../kernel/index.js';
 import { manualContent } from '../../files/index.js';
+import { setProgress } from '../repo/library.js';
 import { documentById, storeReading } from '../repo/manuals.js';
 import { chunksOf } from './library.js';
 import { READ_BATCH, type Reader } from './reader.js';
+import { resumeStalled } from './resume.js';
 import {
   BATCH_JOB,
   EMBED_QUEUE,
@@ -128,6 +130,10 @@ export async function runIngest(
   const boss = deps.reader ? (deps.boss ?? null) : null;
   let status: 'ready' | 'failed' | 'reading' = reading.status === 'ready' ? 'ready' : 'failed';
   if (reading.status === 'scans' && boss) {
+    // The page count is known before the first batch, so even a first page too slow to read can be kept as not read.
+    await withTenant(pool, ids.tenantId, (tx) =>
+      setProgress(tx, ids.tenantId, ids.documentId, { pages: reading.pages, pagesRead: 0 }),
+    );
     await ensureReadingQueues(boss);
     await boss.send(READ_QUEUE, { ...ids, first: 1 }, BATCH_JOB);
     status = 'reading';
@@ -190,4 +196,5 @@ export async function startManualJobs(
       if (job) await runEmbed(batch, job.data);
     }),
   );
+  await resumeStalled(boss);
 }

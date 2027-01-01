@@ -206,7 +206,9 @@ async function ask(
         body: apiError('conflict', 'This machine has no manual that has been read yet.'),
       };
     const off = await askingOff(tx, ctx.tenantId, ai);
-    if (off || !boss) return { status: 409, body: apiError('conflict', off ?? OFF) };
+    // Written answers off for this company (no consent, key or limit) has its own code, so the screen can say so.
+    if (off) return { status: 409, body: apiError('not_configured', off) };
+    if (!boss) return { status: 409, body: apiError('conflict', OFF) };
     const q = await insertQuestion(tx, {
       tenantId: ctx.tenantId,
       machineId,
