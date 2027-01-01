@@ -100,9 +100,7 @@ describe('searchFixes match scores', () => {
 /** Hindi and Gujarati filler typed in Latin letters says nothing about the fault (coordinator, 1 Jan 2027). */
 describe('searchFixes filler words', () => {
   const top = (query: string) =>
-    searchFixes(ENGINE_DATA, { query })
-      .cases.slice(0, 5)
-      .map((item) => [item.ticketId, item.match]);
+    searchFixes(ENGINE_DATA, { query }).cases.map((item) => [item.ticketId, item.match]);
 
   it('scores "spindle overload ho gaya" as "spindle overload"', () => {
     expect(top('spindle overload ho gaya')).toEqual(top('spindle overload'));
@@ -110,6 +108,11 @@ describe('searchFixes filler words', () => {
 
   it('scores "coolant leak thay che" as "coolant leak"', () => {
     expect(top('coolant leak thay che')).toEqual(top('coolant leak'));
+  });
+
+  it('keeps "lag" and "pan", which are also fault words in English', () => {
+    expect(top('axis lag')).not.toEqual(top('axis'));
+    expect(top('coolant pan')).not.toEqual(top('coolant'));
   });
 
   it('finds nothing for filler alone', () => {
