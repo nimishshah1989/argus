@@ -65,3 +65,6 @@ __pycache__/
 .private-data/
 infra/instance/reader.tag
 infra/demo/instance/reader.tag
+
+# Stand-in demo in Argus Prod: local plan, tfvars and zone copies (infra/DEMO-FALLBACK.md)
+infra/demo/.fallback/

@@ -38,6 +38,10 @@ jobs:
       # DEMO_DOWN=true (repo variable): the demo's account can't be reached, so Cosmos releases without it. Set it
       # back to false once the demo is up; the next release (or a re-run with this tag) brings the demo up to date.
       DEMO_DOWN: ${{ vars.DEMO_DOWN }}
+      # DEMO_ACCOUNT=prod (repository variable): the stand-in demo runs in Argus Prod (infra/DEMO-FALLBACK.md, ADR 0462),
+      # so Argus Staging is not signed in to or pushed to. Unset or "staging": the demo lives in Argus Staging as usual.
+      STAGING_OFF: ${{ vars.DEMO_DOWN == 'true' || vars.DEMO_ACCOUNT == 'prod' }}
+      DEMO_ACCOUNT: ${{ vars.DEMO_ACCOUNT }}
       # The manual reader (ADR 0166) is OFF unless switched on per server by repo variable: READER_DEMO=true for the
       # demo, READER_COSMOS=true for Cosmos (after its ECR repository exists and the server has room; Nimish's yes).
       # Off, its image is neither built nor pushed there, and the server gets an empty reader.tag (reader not started).
@@ -77,18 +81,22 @@ jobs:
           # that folder changes and most releases reuse the image already in both registries.
           RTAG="$(git rev-parse HEAD:services/reader)"
           echo "reader_tag=$RTAG" >> "$GITHUB_OUTPUT"
-          if [ "$READER_COSMOS" != true ] || aws ecr describe-images --repository-name "$APP-reader" --image-ids imageTag="$RTAG" >/dev/null 2>&1; then
+          # Prod's registry needs the reader for Cosmos, or for the demo while it runs in Argus Prod (DEMO_ACCOUNT=prod).
+          WANT=false
+          [ "$READER_COSMOS" = true ] && WANT=true
+          [ "$READER_DEMO" = true ] && [ "$DEMO_ACCOUNT" = prod ] && WANT=true
+          if [ "$WANT" != true ] || aws ecr describe-images --repository-name "$APP-reader" --image-ids imageTag="$RTAG" >/dev/null 2>&1; then
             echo "reader=" >> "$GITHUB_OUTPUT"
           else
             echo "reader=-t $REG/$APP-reader:$RTAG" >> "$GITHUB_OUTPUT"
           fi
       - uses: aws-actions/configure-aws-credentials@v4
-        if: env.DEMO_DOWN != 'true'
+        if: env.STAGING_OFF != 'true'
         with:
           role-to-assume: ${{ env.AWS_STAGING_ROLE_ARN }}
           aws-region: ap-south-1
       - uses: aws-actions/amazon-ecr-login@v2
-        if: env.DEMO_DOWN != 'true'
+        if: env.STAGING_OFF != 'true'
         id: staging_ecr
       - name: Which images does Argus Staging lack?
         id: missing
@@ -101,7 +109,7 @@ jobs:
         run: |
           staging=""
           for repo in "$APP-server" "$APP-web"; do
-            [ "$DEMO_DOWN" = true ] && continue
+            [ "$STAGING_OFF" = true ] && continue
             aws ecr describe-images --repository-name "$repo" --image-ids imageTag="$TAG" >/dev/null 2>&1 || staging="$staging $repo"
           done
           # Tags are immutable: push each image only to the registries that lack it.
@@ -114,7 +122,7 @@ jobs:
           if [ -n "$PROD_REPOS$staging" ] && [ "$TAG" != "$GITHUB_SHA" ]; then echo "image $TAG not in ECR"; exit 1; fi
           if [ -n "$PROD_REPOS$staging" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
           r="$PROD_READER"
-          [ "$READER_DEMO" != true ] || [ "$DEMO_DOWN" = true ] || aws ecr describe-images --repository-name "$APP-reader" --image-ids imageTag="$READER_TAG" >/dev/null 2>&1 ||
+          [ "$READER_DEMO" != true ] || [ "$STAGING_OFF" = true ] || aws ecr describe-images --repository-name "$APP-reader" --image-ids imageTag="$READER_TAG" >/dev/null 2>&1 ||
             r="$r -t $REG/$APP-reader:$READER_TAG"
           echo "reader=$r" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v4
@@ -145,7 +153,8 @@ jobs:
         if: steps.missing.outputs.reader != ''
         run: docker buildx build --platform linux/arm64 ${{ steps.missing.outputs.reader }} --push services/reader
 
-  # The demo and prospect trials (Argus Staging) take the release first. The demo keeps its own machine and database:
+  # The demo and prospect trials (Argus Staging, or Argus Prod while DEMO_ACCOUNT=prod) take the release first.
+  # The demo keeps its own machine and database:
   # only the image tag and the demo's own scripts move (reset.sh release: migrate and restart, no rebuild).
   demo:
     needs: build
@@ -160,7 +169,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_STAGING_ROLE_ARN }}
+          # The stand-in demo in Argus Prod is moved by the prod deploy role, which may send commands to that one machine only.
+          role-to-assume: ${{ vars.DEMO_ACCOUNT == 'prod' && secrets.AWS_ROLE_ARN || secrets.AWS_STAGING_ROLE_ARN }}
           aws-region: ap-south-1
       # The demo's scripts are shipped with every release so the machine never runs stale ones, then update.sh moves
       # the image tag and resets the company. A reset already running (nightly at 21:00 UTC) is waited out.

@@ -109,6 +109,8 @@ the same row security that keeps real plants apart), and the nightly demo reset 
 
 ## Where it runs
 
+> While AWS blocks Argus Staging (from 1 Jan 2027), a stand-in of this same demo can run in Argus Prod: `infra/DEMO-FALLBACK.md` (ADR 0462).
+
 On a demo server of its own, **never staging** (staging becomes production). Terraform in `infra/demo/`, its own state
 file (`demo/terraform.tfstate`), its own network and its own database (a container on the machine; no RDS). One
 `t4g.small` in ap-south-1, in the new Uptimo AWS account (Nimish, 15 Dec: not the current account). It pulls the same release images as staging from the registry and
