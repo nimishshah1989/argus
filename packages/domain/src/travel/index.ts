@@ -5,12 +5,7 @@
 import type { ApprovalStep, Signoff } from '@uptimo/shared/approval-steps';
 import type { Role } from '../types.js';
 import { DEFAULT_APPROVAL_STEPS } from '@uptimo/shared/approval-steps';
-import {
-  approvalStatus,
-  maySign,
-  stepsFor,
-  waitingStep as waitingOn,
-} from '../approvals/steps.js';
+import { approvalStatus, maySign, stepsFor, waitingStep as waitingOn } from '../approvals/steps.js';
 
 /** No steps set means the company's default one-step sign-off (ADR 0430). */
 const orDefault = (steps: readonly ApprovalStep[]): readonly ApprovalStep[] =>
