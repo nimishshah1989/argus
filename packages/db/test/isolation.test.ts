@@ -43,6 +43,10 @@ const DATED_TABLES: Record<string, string> = {
     'ADR 0340, 29 Dec 2026: the gate-code key no login may read (Nimish, thread "Build Floor Mode HR system", 29 Dec)',
   leave_request:
     'ADR 0431, 1 Jan 2027: leave requests signed by the company\'s approval steps (Nimish, thread "Add leave requests with approvals", 1 Jan)',
+  travel_claim:
+    'ADR 0420, 1 Jan 2027: a person\'s month of travel, sent and signed (Nimish, thread "Add travel claim form to Desk", 1 Jan)',
+  travel_trip:
+    'ADR 0420, 1 Jan 2027: each trip logged on the Desk at its rate (Nimish, thread "Add travel claim form to Desk", 1 Jan)',
 };
 
 const ROUTER_TABLES =

@@ -127,6 +127,8 @@ const ARTIFACTS: Record<string, string> = {
       SELECT 1 FROM setting s JOIN tenant t ON t.id = s.tenant_id
        WHERE t.slug = 'cosmos' AND s.key = 'audit.forms'
          AND s.value #>> '{machines,formNo}' = 'CE-MTN-F-01') AS installed`,
+  '0170_travel_claims.sql': `SELECT to_regclass('public.travel_claim') IS NOT NULL
+    AND to_regclass('public.travel_trip') IS NOT NULL AS installed`,
   '0153_service_types.sql': `SELECT to_regclass('public.service_type') IS NOT NULL
     AND EXISTS (
       SELECT 1 FROM information_schema.columns
