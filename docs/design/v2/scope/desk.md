@@ -208,9 +208,9 @@ ticket page's status pill is the only "Waiting" in a header. Nothing added or re
 
 ## My requests (S95, 1 Jan 2027)
 
-| Item                    | Source                           | v2  | Where in v2                                                                                   |
-| ----------------------- | -------------------------------- | --- | --------------------------------------------------------------------------------------------- |
-| My requests page        | Nimish, 1 Jan ("one thing only") | new | /desk/requests and /floor/requests: waiting for you, then asked for; no Desk tab of its own   |
-| Way in                  | ADR 0460                         | new | Mine's head row button and the profile menu row; none for shared phones or the board          |
-| Leave on Actions        | ADR 0430                         | new | Waiting on you cards open a Waiting on you view; the Actions tab counts requests to sign      |
-| Refuse with a reason    | walk, 1 Jan                      | new | Refuse asks why; the person reads "Navya S refused: reason"                                   |
+| Item                 | Source                           | v2  | Where in v2                                                                                 |
+| -------------------- | -------------------------------- | --- | ------------------------------------------------------------------------------------------- |
+| My requests page     | Nimish, 1 Jan ("one thing only") | new | /desk/requests and /floor/requests: waiting for you, then asked for; no Desk tab of its own |
+| Way in               | ADR 0460                         | new | Mine's head row button and the profile menu row; none for shared phones or the board        |
+| Leave on Actions     | ADR 0430                         | new | Waiting on you cards open a Waiting on you view; the Actions tab counts requests to sign    |
+| Refuse with a reason | walk, 1 Jan                      | new | Refuse asks why; the person reads "Navya S refused: reason"                                 |
