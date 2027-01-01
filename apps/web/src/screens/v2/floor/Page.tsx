@@ -38,6 +38,12 @@ import { FloorFrame, FloorWaitingView, OtherWorkView, ReportView } from './View.
  * `useOnline()`, the router. Draws `FloorFrame` around `ReportView` / `OtherWorkView`, or `FloorWaitingView`.
  */
 
+/**
+ * Step 1's "Speak your report" (ADR 0175) is off for now: spoken machine names came out wrong on Cosmos, so the
+ * machine is typed or picked (Nimish, 1 Jan 2027, ADR 0411). Set to true to bring the Step 1 button back.
+ */
+const SPEAK_WHOLE_REPORT: boolean = false;
+
 /** The report flow once the plant is in; `key` restarts it fresh. */
 function ReportFlow(p: { data: FloorData; deepLink: string | null; onAnother: () => void }) {
   const { t } = useTranslation();
@@ -77,16 +83,18 @@ function ReportFlow(p: { data: FloorData; deepLink: string | null; onAnother: ()
         onProblem: report.setProblem,
         onChip: report.pickChip,
         onSpoken: (said) => report.addSpoken(spokenWithCodes(said, data.config.machines)),
-        onSpokenReport: (spoken) => {
-          const said = spokenWithCodes(spoken, data.config.machines);
-          const card = readNote(said.original ?? said.text, data.config.machines);
-          const machine = card.machine.id === null ? undefined : machineById(card.machine.id);
-          report.addSpoken(said);
-          if (machine) report.pick(machine, () => undefined);
-          if (machine && card.kind.kind) report.setKind(card.kind.kind);
-          const start = !machine ? 0 : card.kind.kind ? 2 : 1;
-          setVoice((v) => ({ round: (v?.round ?? 0) + 1, start, missed: !machine }));
-        },
+        onSpokenReport: !SPEAK_WHOLE_REPORT
+          ? undefined
+          : (spoken) => {
+              const said = spokenWithCodes(spoken, data.config.machines);
+              const card = readNote(said.original ?? said.text, data.config.machines);
+              const machine = card.machine.id === null ? undefined : machineById(card.machine.id);
+              report.addSpoken(said);
+              if (machine) report.pick(machine, () => undefined);
+              if (machine && card.kind.kind) report.setKind(card.kind.kind);
+              const start = !machine ? 0 : card.kind.kind ? 2 : 1;
+              setVoice((v) => ({ round: (v?.round ?? 0) + 1, start, missed: !machine }));
+            },
         speech,
         onStartNow: report.setStartNow,
         onSend: report.send,
