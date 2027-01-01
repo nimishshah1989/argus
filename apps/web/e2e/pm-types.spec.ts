@@ -83,6 +83,13 @@ test('the head sets the day the full PM comes next on one machine of a kind', as
   await page.getByLabel(t('pmsetup.nextOf', { name: machine.code })).fill(farMonday());
   await save.click();
   const row = page.getByRole('row').filter({ hasText: machine.code });
-  await expect(row).toContainText(farMonday().slice(0, 4));
+  // The row prints the day and month, and the year only when it is not this year (so no year from 1 Jan 2027 on).
+  const next = new Date(`${farMonday()}T12:00:00Z`);
+  const dayMonth = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(next);
+  await expect(row).toContainText(dayMonth);
   await expect(row).not.toContainText(t('pmsetup.cell.about', { day: '|' }).split('|')[1]!);
 });

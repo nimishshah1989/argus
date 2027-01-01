@@ -9,6 +9,7 @@ import {
   type Refusal,
 } from '../../../components/signoff.js';
 import { jobStagePill } from '../pm-phase.js';
+import { momentOf } from './moment.js';
 import { clock } from '../../../faces/floor/use-floor.js';
 import type { ViewState } from '../../../patterns/view-state.js';
 import {
@@ -104,7 +105,7 @@ function signoffOf(ticket: Ticket, ctx: ListsContext, t: TFunction): SignoffMode
   if (shows === 'answered') return answeredLines(ticket, t, ctx.timeZone);
   if (shows !== 'ask') return null;
   const answer = ctx.answer?.ticketId === ticket.id ? ctx.answer : null;
-  const closed = timeOf(ticket.closedAt, ctx.timeZone);
+  const closed = momentOf(ticket.closedAt, ctx.nowIso, ctx.timeZone);
   // a follow-up task is asked about as a task: "Is this task done?" (D11)
   const words = ticket.parentId ? 'tasks.signoff' : 'signoff';
   return {
@@ -146,7 +147,9 @@ function cardOf(ticket: Ticket, ctx: ListsContext, t: TFunction): ComplaintCard 
     stopped: ticket.kind === 'stopped' && !ticket.machineRunningAt,
     // The floor reads its own words: what the worker said or typed in their language, else the problem as written.
     problem: ticket.problemLang?.trim() || ticket.problem,
-    reported: t('reportFloor.reportedAt', { time: timeOf(ticket.reportedAt, ctx.timeZone) }),
+    reported: t('reportFloor.reportedAt', {
+      time: momentOf(ticket.reportedAt, ctx.nowIso, ctx.timeZone),
+    }),
     cancel: mayCancel(ticket, ctx.me) ? t('action.cancel') : null,
     signoff: signoffOf(ticket, ctx, t),
     tasks: followUpsOf(ticket, ctx, t),
@@ -222,7 +225,9 @@ export function pmModel(rows: readonly Ticket[], ctx: ListsContext, t: TFunction
           ref: ticket.ref,
           stage: jobStagePill(ticket.status, t),
           title: ticket.problem,
-          reported: t('reportFloor.reportedAt', { time: timeOf(ticket.reportedAt, ctx.timeZone) }),
+          reported: t('reportFloor.reportedAt', {
+            time: momentOf(ticket.reportedAt, ctx.nowIso, ctx.timeZone),
+          }),
         }))
       : [],
     more: moreOf(ctx, t),
