@@ -45,10 +45,7 @@ test('from the floor an admin opens the account sheet and taps Desk', async ({ p
   await expect(page).toHaveURL(/\/desk$/);
   await expect(page.getByRole('heading', { name: 'Open', exact: true })).toBeVisible();
 
-  // The Desk's Report tab is the way back to the floor (Bhaven's review row 73, the phone app's tabs).
-  await page
-    .getByRole('navigation', { name: 'Desk' })
-    .getByRole('link', { name: 'Report', exact: true })
-    .click();
+  // The Desk's Report a problem button is the way back to the floor (was the Report tab; ADR 0460).
+  await page.getByRole('link', { name: 'Report a problem', exact: true }).click();
   await expect(page).toHaveURL(/\/floor$/);
 });
