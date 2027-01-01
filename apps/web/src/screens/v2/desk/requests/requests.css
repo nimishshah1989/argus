@@ -131,6 +131,10 @@
 .v2-app .requests-side .requests-actions {
   flex-wrap: nowrap;
 }
+/* A request with nothing to do (signed, or someone else's turn) draws no empty row under it on a phone. */
+.v2-app .requests-side:empty {
+  display: none;
+}
 /* Refuse asks why across the whole row. */
 .v2-app .requests-side:has(.requests-refuse) {
   grid-column: 2 / -1;

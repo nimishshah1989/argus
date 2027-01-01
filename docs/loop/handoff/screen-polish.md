@@ -4,5 +4,5 @@
 - Approval: Nimish, 1 Jan 12:10 UTC, card "Approve the tidier look for requests, travel and plant tasks?" -> "Approve, go live" (noted in design/approved.json for S92, S95, S96, S97).
 - Seed: plan/screen-polish-seed (calendar icon in protected icons.tsx, scope rows in desk/travel/approvals, approval notes).
 - Checked: typecheck, eslint on changed files, ui:check 0, vitest 847 tests in travel/desk/plant-tasks/approvals/ui/v2/shared; local real-app walk with before/after pictures (laptop and 390 px phone).
-- Unverified: e2e and gallery suites (CI). Gujarati for the three new travel keys (Gujarati is off product-wide).
+- Unverified: e2e and gallery suites (CI). Gujarati for the three new travel keys: they fall back to English until translated.
 - Not done here: the Actions badge counting travel claims belongs to the travel thread.

@@ -123,5 +123,5 @@ export function useKeptScrollTop(
       cancelAnimationFrame(frame);
       node.removeEventListener('scroll', onScroll);
     };
-  }, [box, entry, own, slot]);
+  }, [box, entry, own, slot, ready]);
 }
