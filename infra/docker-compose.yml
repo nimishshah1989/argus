@@ -50,7 +50,9 @@ services:
     environment:
       READER_TOKEN: ${READER_TOKEN:-}
     cpus: 1.0
-    mem_limit: 5g
+    # The reader's memory cap (READER_MEM in .env to change it). Reading a scan peaked at 2.8 GB in tests; Cosmos
+    # (m6g.large, 7.7 GB) had 6.6 GB free on 1 Jan 2027, so 3.5 GB leaves the rest room to spare.
+    mem_limit: ${READER_MEM:-3500m}
     expose:
       - '8090'
     logging:
