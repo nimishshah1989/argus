@@ -18,5 +18,6 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
   DEMO_DOWN=false.
 
 ## Unverified
+
 - The reset.sh change ran only as the equivalent hand commands, not as the script itself. The next nightly rebuild
   (21:00 UTC) on the stand-in finds no mismatch, so the new branch first really runs on the old Staging demo.
