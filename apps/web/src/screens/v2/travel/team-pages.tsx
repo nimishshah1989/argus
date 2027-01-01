@@ -31,7 +31,11 @@ function useTeamColumns(): Column<TravelTeamRow>[] {
       label: t('travel.team.col.status'),
       cell: (r) => <StatusTag status={r.status} />,
     },
-    { key: 'waiting', label: t('travel.team.col.waiting'), cell: (r) => waitsFor(t, r.waitingRoles) ?? '' },
+    {
+      key: 'waiting',
+      label: t('travel.team.col.waiting'),
+      cell: (r) => waitsFor(t, r.waitingRoles) ?? '',
+    },
     {
       key: 'trips',
       label: t('travel.team.col.trips'),

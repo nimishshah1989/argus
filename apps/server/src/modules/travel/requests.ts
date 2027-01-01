@@ -14,7 +14,12 @@ export function rowState(
   ctx: AuthContext,
   steps: readonly ApprovalStep[],
   c: TeamRow,
-): { amountPaise: number; waitingFor: string | null; waitingRoles: string[] | null; canSign: boolean } {
+): {
+  amountPaise: number;
+  waitingFor: string | null;
+  waitingRoles: string[] | null;
+  canSign: boolean;
+} {
   const amountPaise = Number(c.amount_paise);
   const state = { status: c.status, signoffs: c.signoffs, amountPaise };
   const reader = readerOf(ctx, c.person_id, [c.sent_by_login_id, ...c.makers]);
