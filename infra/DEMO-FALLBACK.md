@@ -7,6 +7,19 @@ database) up in Argus Prod (067506874684) for as long as Staging stays blocked, 
 **Nothing here runs without Nimish's yes** (Nimish chose on 25 Dec to keep the demo out of the Cosmos account, and the
 machine costs money).
 
+## Live state (1 Jan 2027)
+
+Applied 13:50 UTC on Nimish's yes, from `~/argus/infra/demo/.fallback/` on his Mac (terraform 20 added, 0 changed,
+0 destroyed). Instance `i-045228535c6097eed`, elastic IP `13.232.14.207`, release `8ec0c2a9`. State:
+`s3://uptimo-tfstate-067506874684/demo-fallback/terraform.tfstate`. DNS moved 13:52 UTC (change
+`C02822332ZIFFCP3YQ8A3`, zone `Z026373110SUW18TLRN8A`); Caddy restarted, certificate valid.
+
+The NS record it replaced (needed to move back): `demo.uptimo.parallaxindia.com.` NS, TTL 300:
+`ns-118.awsdns-14.com.`, `ns-1495.awsdns-58.org.`, `ns-1729.awsdns-24.co.uk.`, `ns-671.awsdns-19.net.`
+
+Terraform can't read `aws login` credentials itself: export them first with
+`eval "$(aws configure export-credentials --profile uptimo-prod --format env)"`.
+
 ## What it touches and what it never touches
 
 | Made new in Argus Prod (all named `argus-demo*`)                                                                                                                               | Changed in Argus Prod                                                                                                                                        | Never touched                                                                                      |
