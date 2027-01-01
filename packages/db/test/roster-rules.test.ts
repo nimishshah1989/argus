@@ -1,8 +1,9 @@
 import { execFile } from 'node:child_process';
+import { pgvectorContainer } from './pg-container.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { Client } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -66,7 +67,7 @@ const runMigration = () =>
   });
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
+  container = await pgvectorContainer().start();
   const admin = new Client({ connectionString: container.getConnectionUri() });
   await admin.connect();
   await admin.query(

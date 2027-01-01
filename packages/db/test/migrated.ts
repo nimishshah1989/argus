@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { pgvectorContainer } from './pg-container.js';
+import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { Client, Pool } from 'pg';
 import { installJobSchema } from '../src/install-jobs.js';
 
@@ -9,7 +10,7 @@ const MIGRATIONS = new URL('../migrations/', import.meta.url);
 export async function startMigratedDb(
   options: { through?: string; seed?: boolean } = {},
 ): Promise<{ container: StartedPostgreSqlContainer; client: Client; url: string }> {
-  const container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
+  const container = await pgvectorContainer().start();
   const url = container.getConnectionUri();
   const client = new Client({ connectionString: url });
   await client.connect();

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { pgvectorContainer } from './pg-container.js';
 import { Pool } from 'pg';
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MissingTenantError, withTenant } from '../src/tenant.js';
 
@@ -9,7 +10,7 @@ let container: StartedPostgreSqlContainer;
 let pool: Pool;
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
+  container = await pgvectorContainer().start();
   pool = new Pool({ connectionString: container.getConnectionUri() });
   await pool.query(
     readFileSync(new URL('../migrations/0001_schema_v1.sql', import.meta.url), 'utf8'),
