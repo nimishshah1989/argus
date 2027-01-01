@@ -7,6 +7,8 @@ export {
   whoIsFree,
   whoIsOnMachine,
   plannedShifts,
+  setApprovedLeave,
+  type ApprovedLeavePort,
   type PlannedShift,
   type OnMachine,
   type RosterAvailability,

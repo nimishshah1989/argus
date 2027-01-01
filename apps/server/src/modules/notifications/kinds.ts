@@ -30,6 +30,9 @@ export const KINDS = {
   // ADR 0340: a worker's floor phone stopped reporting, was ended without the exit code, or lost its protection. Never
   // the name on the lock screen; the Floor phones page shows who and what.
   'floor.alert': 'A floor phone needs a look',
+  // ADR 0431: never the person, the dates or the reason, which a lock screen would show to anyone.
+  'leave.waiting': 'A leave request waits for you',
+  'leave.decided': 'Your leave request was answered',
   'push.test': 'Push works',
 } as const;
 
