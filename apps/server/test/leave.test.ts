@@ -208,6 +208,9 @@ describe('filing for others, taking back and privacy', () => {
     });
     expect(res.statusCode).toBe(201);
     expect(res.json().canSign).toBe(false);
+    // Asking for a worker is the supervisor's check: one day needs no second step, so it is approved at once.
+    expect(res.json()).toMatchObject({ status: 'approved', waitingOn: null });
+    expect(res.json().signoffs.map((s: { stepLabel: string }) => s.stepLabel)).toEqual(['Checked by']);
     expect((await home('supervisor')).people.length).toBeGreaterThan(0);
     expect((await home('operator')).people).toEqual([]);
   });
