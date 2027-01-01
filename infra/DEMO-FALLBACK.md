@@ -115,7 +115,8 @@ Sign in first: `aws login --profile argus-demo` and pick **Argus Management Acco
 
 ## Move back when Staging is cleared
 
-Set the repository variable `DEMO_HOLD=true` first, so no release runs half way through, and back to `false` after step 4.
+Set the repository variable `DEMO_HOLD=true` first, then wait for (or cancel) every deploy run already going or queued:
+the hold stops new runs only. Set it back to `false` after step 4.
 
 1. Start the Staging demo (`aws ec2 start-instances --instance-ids i-0200581b2bb4b8ca6 --profile argus-staging`).
 2. Copy the release Cosmos runs into Staging's registry, because releases stopped pushing there while the stand-in ran:
