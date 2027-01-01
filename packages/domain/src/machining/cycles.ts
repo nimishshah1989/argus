@@ -31,17 +31,23 @@ export const CYCLES = new Set([73, 74, 76, 81, 82, 83, 84, 85, 86, 87, 88, 89]);
 const SUPPORTED = new Set([73, 76, 81, 82, 83, 84, 85, 86, 89]);
 const FEED_OUT = new Set([84, 85, 89]);
 const DWELL = new Set([82, 89]);
+const SHIFT = {
+  'x+': { x: 1, y: 0 },
+  'x-': { x: -1, y: 0 },
+  'y+': { x: 0, y: 1 },
+  'y-': { x: 0, y: -1 },
+} as const;
 
 /** Feed for a tapping cycle, mm/min, with a finding when F looks like a pitch under G94. */
 export function tapFeed(
   b: Block,
-  ctx: { spindle: number; perRev: boolean; machine: MachineSpec },
+  ctx: { spindle: number; perRev: boolean; scale: number; machine: MachineSpec },
   findings: Finding[],
 ): number {
   const { spindle, perRev, machine } = ctx;
-  const f = word(b, 'F') ?? 0;
+  const f = (word(b, 'F') ?? 0) * ctx.scale;
   if (perRev || machine.tapFeed === 'pitch') return f * spindle;
-  if (f > 0 && f < 5 && spindle > 50)
+  if (f > 0 && f < 5 * ctx.scale && spindle > 50)
     findings.push({
       level: 'error',
       code: 'tap-feed-pitch',
@@ -113,10 +119,11 @@ class Hole {
       return;
     }
     // G76: orient, shift off the wall by Q, rapid out, shift back. The shift direction is a machine parameter.
-    const shift = c.code === 76 ? (c.q ?? 0) : 0;
-    this.rapid({ x: this.a.x + shift });
+    const q = c.code === 76 ? (c.q ?? 0) : 0;
+    const dir = SHIFT[this.a.machine.boringShift ?? 'x+'];
+    this.rapid({ x: this.a.x + dir.x * q, y: this.a.y + dir.y * q });
     this.rapid({ z: back });
-    this.rapid({ x: this.a.x });
+    this.rapid({ x: this.a.x, y: this.a.y });
   }
 }
 
@@ -130,6 +137,13 @@ export function holeMotions(a: HoleArgs, findings: Finding[]): { motions: Motion
       code: 'cycle-unsupported',
       line,
       message: `Cycle G${c.code} is not simulated; shown as a straight feed.`,
+    });
+  if (c.code === 76 && !a.machine.boringShift)
+    findings.push({
+      level: 'notice',
+      code: 'bore-shift-assumed',
+      line,
+      message: 'G76 shift direction not set for this machine; shown as +X.',
     });
   if (c.r < c.z)
     findings.push({

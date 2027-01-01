@@ -33,7 +33,15 @@ export class HeightMap {
         if ((cx - p.x) ** 2 + (cy - p.y) ** 2 <= r * r && fn(j * this.nx + i)) return true;
       }
     }
-    return false;
+    return this.own(p, fn);
+  }
+
+  /** The cell under p itself, so a thin tool between cell centres is not missed. */
+  private own(p: Vec3, fn: (index: number) => boolean | void): boolean {
+    const i = Math.floor((p.x - this.stock.min.x) / this.cell);
+    const j = Math.floor((p.y - this.stock.min.y) / this.cell);
+    if (i < 0 || j < 0 || i >= this.nx || j >= this.ny) return false;
+    return fn(j * this.nx + i) === true;
   }
 
   /** Lowers material under a flat tool of this radius with its tip at p. */

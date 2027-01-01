@@ -33,11 +33,22 @@ export function runProgram(input: RunInput): RunResult {
   const run = interpret(input);
   const findings = [...run.findings];
   const resolved = resolveComp(run.motions, findings);
-  const moves = resolved.map((m) => timed(m, input.machine.rapidRate));
+  const rate = input.machine.rapidRate;
+  const rateOk = Number.isFinite(rate) && rate > 0;
+  if (!rateOk)
+    findings.push({
+      level: 'error',
+      code: 'machine-rapid',
+      line: 0,
+      message: 'Machine rapid rate must be a positive number; rapids are timed as zero.',
+    });
+  const moves = resolved.map((m) => timed(m, rateOk ? rate : Infinity));
   findings.push(...checkMoves(moves, input, run.speeds));
 
   const byTool = new Map<number, ToolTime>();
   for (const m of moves) {
+    // Moves before the first tool (homing) count in the total but get no row.
+    if (!m.tool) continue;
     // A tool change counts against the tool coming in.
     const key = m.tool;
     const row = byTool.get(key) ?? { tool: key, cutting: 0, moving: 0, changing: 0, total: 0 };

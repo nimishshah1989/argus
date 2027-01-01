@@ -21,7 +21,7 @@ class Checker {
 
   constructor(private readonly input: RunInput) {
     this.tools = new Map(input.tools.map((t) => [t.number, t]));
-    this.cell = input.cell ?? 1;
+    this.cell = cellSize(input.cell);
     this.map = input.stock ? new HeightMap(input.stock, this.cell) : null;
   }
 
@@ -87,16 +87,19 @@ class Checker {
     for (const s of speeds)
       if (max && s.rpm > max)
         this.add('error', 'rpm-machine', s.line, `S${s.rpm} is above the spindle's ${max} rpm.`);
-    for (const m of moves) {
-      const tool = this.tools.get(m.tool);
-      if (tool?.maxRpm && m.spindle > tool.maxRpm)
-        this.add(
-          'error',
-          'rpm-tool',
-          m.line,
-          `S${m.spindle} is above the ${tool.maxRpm} rpm allowed for T${tool.number}.`,
-        );
-    }
+    for (const s of speeds) this.toolRpm(s.tool, s.rpm, s.line);
+    for (const m of moves) this.toolRpm(m.tool, m.spindle, m.line);
+  }
+
+  private toolRpm(number: number, rpm: number, line: number): void {
+    const tool = this.tools.get(number);
+    if (tool?.maxRpm && rpm > tool.maxRpm)
+      this.add(
+        'error',
+        'rpm-tool',
+        line,
+        `S${rpm} is above the ${tool.maxRpm} rpm allowed for T${tool.number}.`,
+      );
   }
 
   notices(): void {
@@ -110,6 +113,12 @@ class Checker {
     if (!this.input.machine.travel)
       this.add('notice', 'no-travel', 0, 'No machine travel given: axis limits were not checked.');
   }
+}
+
+/** Cell size kept to 0.1-10 mm so a bad value cannot stall or break the run. */
+export function cellSize(cell: number | undefined): number {
+  if (cell === undefined || !Number.isFinite(cell)) return 1;
+  return Math.min(10, Math.max(0.1, cell));
 }
 
 function at(p: Vec3): string {

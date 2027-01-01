@@ -4,6 +4,7 @@ import type { Vec3 } from './types.js';
 export const EPS = 1e-6;
 /** Largest gap between an arc and the chords that stand for it, mm. */
 export const CHORD_TOLERANCE = 0.01;
+const MAX_ARC_POINTS = 20000;
 
 export function dist(a: Vec3, b: Vec3): number {
   return Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
@@ -38,11 +39,13 @@ export function centreFromRadius(
 export function sweep(from: Vec3, to: Vec3, c: { x: number; y: number }, cw: boolean): number {
   const a0 = Math.atan2(from.y - c.y, from.x - c.x);
   const a1 = Math.atan2(to.y - c.y, to.x - c.x);
+  // Same end point = a full turn; otherwise go round in the given direction.
+  if (distXY(from, to) < EPS) return cw ? -2 * Math.PI : 2 * Math.PI;
   let da = a1 - a0;
   if (cw) {
-    while (da >= -EPS) da -= 2 * Math.PI;
+    while (da >= 0) da -= 2 * Math.PI;
   } else {
-    while (da <= EPS) da += 2 * Math.PI;
+    while (da <= 0) da += 2 * Math.PI;
   }
   return da;
 }
@@ -53,7 +56,11 @@ export function arcPoints(from: Vec3, to: Vec3, c: { x: number; y: number }, cw:
   const tolerance = CHORD_TOLERANCE;
   const da = sweep(from, to, c, cw);
   const step = r > tolerance ? 2 * Math.acos(1 - tolerance / r) : Math.PI / 8;
-  const n = Math.max(2, Math.ceil(Math.abs(da) / Math.min(step, Math.PI / 8)));
+  // Capped so a huge radius cannot stall the run (the chord error then grows past the tolerance).
+  const n = Math.min(
+    MAX_ARC_POINTS,
+    Math.max(2, Math.ceil(Math.abs(da) / Math.min(step, Math.PI / 8))),
+  );
   const a0 = Math.atan2(from.y - c.y, from.x - c.x);
   const out: Vec3[] = [];
   for (let k = 1; k <= n; k++) {

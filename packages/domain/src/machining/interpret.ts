@@ -43,6 +43,9 @@ class Interpreter {
   private cycle: Cycle | null = null;
   private comp: { side: 'left' | 'right'; radius: number } | null = null;
   private operation = 'Start';
+  private ended = false;
+  /** Compensation turned on or off by a block with no move takes effect on the next move. */
+  private pendingPhase: 'start' | 'end' | null = null;
 
   constructor(private readonly input: RunInput) {
     this.machine = input.machine;
@@ -51,7 +54,10 @@ class Interpreter {
 
   run(): Interpreted {
     this.blocks = parseProgram(this.input.program);
-    for (const b of this.blocks) this.block(b);
+    for (const b of this.blocks) {
+      this.block(b);
+      if (this.ended) break;
+    }
     return this.out;
   }
 
@@ -72,6 +78,7 @@ class Interpreter {
     const g = codes(b, 'G');
     const m = codes(b, 'M');
     this.unknownCodes(b, g, m);
+    this.otherAxes(b);
     for (const c of g) MODAL[c]?.(this.modes);
     this.settings(b, m);
     this.toolCodes(b, g, m);
@@ -89,9 +96,25 @@ class Interpreter {
       this.warn(b.line, 'plane', 'Only the XY plane (G17) is simulated.', 'error');
   }
 
+  private otherAxes(b: Block): void {
+    const other = b.words.filter(([l]) => 'ABCUVW'.includes(l)).map(([l]) => l);
+    for (const l of new Set(other))
+      this.warn(
+        b.line,
+        'axis-unsupported',
+        `${l} axis moves are not simulated; this block is shown without them.`,
+        'error',
+      );
+  }
+
+  private cancelComp(b: Block): void {
+    if (this.comp && !this.has(b, 'XYZIJ')) this.pendingPhase = 'end';
+    this.comp = null;
+  }
+
   private settings(b: Block, m: number[]): void {
     const f = word(b, 'F');
-    if (f !== undefined) this.feed = this.modes.perRev ? f : f * this.modes.scale;
+    if (f !== undefined) this.feed = f * this.modes.scale;
     const s = word(b, 'S');
     if (s !== undefined) {
       this.spindle = s;
@@ -107,7 +130,7 @@ class Interpreter {
     if (m.includes(6)) this.toolChange(b);
     if (g.includes(43)) this.lengthOffset(b);
     if (g.includes(49)) this.lengthComp = false;
-    if (g.includes(40)) this.comp = null;
+    if (g.includes(40)) this.cancelComp(b);
     if (g.includes(80)) this.cycle = null;
     for (const c of [0, 1, 2, 3]) if (g.includes(c)) this.motion = c;
   }
@@ -128,6 +151,7 @@ class Interpreter {
       );
     const at = this.pos;
     this.tool = this.pending;
+    this.spindleOn = false;
     this.push(b, {
       kind: 'toolChange',
       from: at,
@@ -135,7 +159,6 @@ class Interpreter {
       feed: 0,
       seconds: this.machine.toolChangeSeconds,
     });
-    this.spindleOn = false;
     this.lengthComp = false;
     this.cycle = null;
   }
@@ -184,6 +207,7 @@ class Interpreter {
     const starts = g.includes(41) || g.includes(42);
     if (starts) this.startComp(b, g.includes(41) ? 'left' : 'right');
     if (this.has(b, 'XYZIJ')) return this.move(b, this.phase(starts, g));
+    if (starts) this.pendingPhase = 'start';
     if (starts)
       this.warn(
         b.line,
@@ -203,7 +227,9 @@ class Interpreter {
   private phase(starts: boolean, g: number[]): 'start' | 'on' | 'end' | undefined {
     if (starts) return 'start';
     if (g.includes(40)) return 'end';
-    return this.comp ? 'on' : undefined;
+    const pending = this.pendingPhase;
+    this.pendingPhase = null;
+    return pending ?? (this.comp ? 'on' : undefined);
   }
 
   private dwell(b: Block): void {
@@ -238,12 +264,24 @@ class Interpreter {
     const f = tap
       ? tapFeed(
           b,
-          { spindle: this.spindle, perRev: this.modes.perRev, machine: this.machine },
+          { spindle: this.spindle, perRev: this.modes.perRev, scale, machine: this.machine },
           this.out.findings,
         )
-      : this.feed;
+      : this.modes.perRev
+        ? this.feed * this.spindle
+        : this.feed;
+    if (f <= 0) this.warn(b.line, 'no-feed', `G${code} with no feed rate set.`, 'error');
+    const q = word(b, 'Q');
     const initial = this.cycle?.initial ?? this.pos.z;
-    this.cycle = { code, z: level(z), r: level(r), q: word(b, 'Q'), p: word(b, 'P'), f, initial };
+    this.cycle = {
+      code,
+      z: level(z),
+      r: level(r),
+      q: q === undefined ? undefined : q * scale,
+      p: word(b, 'P'),
+      f,
+      initial,
+    };
     if (!absolute)
       this.warn(
         b.line,
@@ -336,6 +374,7 @@ class Interpreter {
     if (!hit) return;
     const note = b.comment ?? this.blocks[b.line - 1]?.comment;
     this.out.stops.push({ line: b.line, code: hit[1], ...(note ? { note } : {}) });
+    if (hit[1] === 'M30' || hit[1] === 'M02') this.ended = true;
   }
 }
 

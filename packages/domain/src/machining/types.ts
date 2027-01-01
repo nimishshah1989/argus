@@ -1,7 +1,9 @@
 /**
  * Machining engine types (ADR 0490). Pure data: no I/O, no clock.
  * Units are millimetres, seconds and mm/min. Coordinates are program
- * coordinates (the active work offset), tool tip, unless a name says otherwise.
+ * coordinates (the active work offset) of the tool tip. Programmed points
+ * are on the part outline; `Move` points are the tool centre after cutter
+ * radius compensation.
  */
 
 export interface Vec3 {
@@ -60,17 +62,19 @@ export interface MachineSpec {
    * 'pitch' reads F as the thread pitch. Check the controller manual before changing.
    */
   tapFeed: 'per-minute' | 'pitch';
+  /** Which way a G76 fine-boring bar shifts off the wall (a machine parameter). Default +X, with a notice. */
+  boringShift?: 'x+' | 'x-' | 'y+' | 'y-';
 }
 
 export interface RunInput {
   program: string;
   machine: MachineSpec;
   tools: ToolSpec[];
-  /** Cutter radius (or diameter, see machine) in each D register. */
+  /** Cutter radius in each D register; convert a controller's diameter values before passing them. */
   dRegisters?: Record<number, number>;
   stock?: Stock;
   keepouts?: Keepout[];
-  /** Height-map cell size for the stock, mm. Default 1. */
+  /** Height-map cell size for the stock, mm, kept to 0.1-10. Default 1. */
   cell?: number;
 }
 
