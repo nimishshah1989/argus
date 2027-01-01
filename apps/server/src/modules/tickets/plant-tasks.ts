@@ -13,6 +13,7 @@ import {
   type EditSeriesBody,
   type Repeat,
   type StopSeriesBody,
+  type TaskCheck,
 } from '@uptimo/shared';
 import { activePeople } from '../identity/index.js';
 import { plantToday } from '../plant/index.js';
@@ -89,12 +90,18 @@ export async function raiseSeriesDay(
 }
 
 /** POST /api/v1/plant-tasks: a one-off task is raised at once; a repeating one raises today if today is one of its days. */
+/** The checklist as asked: answers, notes, who and when are the worker's and the server's, never the planner's. */
+function asked<D extends { checklist: TaskCheck[] }>(detail: D): D {
+  return { ...detail, checklist: detail.checklist.map(({ id, label }) => ({ id, label })) };
+}
+
 export async function createPlantTask(
   client: PoolClient,
   who: Who,
-  body: CreatePlantTaskBody,
+  given: CreatePlantTaskBody,
   q: { key: string; now: Date },
 ): Promise<Outcome<{ seriesId: string | null; ticketId: string | null; ref: string | null }>> {
+  const body = { ...given, detail: asked(given.detail) };
   const refused = await peopleRefusal(client, who.tenantId, body);
   if (refused) return refused;
   if (body.repeat.every === 'none') {
@@ -136,7 +143,7 @@ function merged(series: repo.SeriesRow, body: EditSeriesBody) {
   return {
     title: body.title ?? series.title,
     location: body.location === undefined ? series.location : body.location,
-    detail: body.detail ?? series.detail,
+    detail: body.detail ? asked(body.detail) : series.detail,
     assigneeId: body.assigneeId === undefined ? series.assigneeId : body.assigneeId,
     backupId: body.backupId === undefined ? series.backupId : body.backupId,
     repeat: body.repeat ?? series.repeat,
