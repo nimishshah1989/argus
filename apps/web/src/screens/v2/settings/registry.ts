@@ -13,6 +13,7 @@ import { LadderView, PmPlansView, RegistersView, RosterView } from '../settings-
 import { PmTypesView } from '../pm-types/View.js';
 import { FaultLearningView } from '../fault-learning/View.js';
 import { ApprovalsView } from '../approvals/View.js';
+import { TravelRatesView } from '../travel/RatesView.js';
 
 /**
  * The v2 view of each plant settings page (ADR 0046 d3). Each
@@ -41,6 +42,8 @@ export const V2_VIEWS: Record<Exclude<PlantPage, 'home'>, ComponentType> = {
   access: AccessView,
   // S87
   approvals: ApprovalsView,
+  // ADR 0420
+  'travel-rates': TravelRatesView,
   // S26-5
   audit: AuditView,
   'audit-pack': AuditPackView,

@@ -19,6 +19,56 @@ type Db = Pick<PoolClient, 'query'>;
  * plan covers is answered from the board as it stands, which is the plant's standing plan.
  */
 
+/** Approved leave as the leave module answers it (ADR 0431); wired in modules/index.ts, none until then. */
+export type ApprovedLeavePort = (
+  tx: PortTx,
+  tenantId: string,
+  q: { from: string; to: string; personIds?: readonly string[] },
+) => Promise<{ personId: string; from: string; to: string; halfDay: boolean }[]>;
+
+let approvedLeave: ApprovedLeavePort = async () => [];
+
+export function setApprovedLeave(port: ApprovedLeavePort): void {
+  approvedLeave = port;
+}
+
+/** Day -> person -> 'full' or 'half', for the approved leave touching a period. */
+async function leaveByDay(
+  tx: Db,
+  tenantId: string,
+  q: { from: string; to: string; personIds?: readonly string[] },
+): Promise<Map<string, Map<string, 'full' | 'half'>>> {
+  const out = new Map<string, Map<string, 'full' | 'half'>>();
+  for (const l of await approvedLeave(tx as PortTx, tenantId, q))
+    for (const day of daysBetween(l.from < q.from ? q.from : l.from, l.to > q.to ? q.to : l.to)) {
+      const m = out.get(day) ?? new Map<string, 'full' | 'half'>();
+      m.set(l.personId, l.halfDay ? 'half' : 'full');
+      out.set(day, m);
+    }
+  return out;
+}
+
+const onFullLeave = (
+  leave: Map<string, Map<string, 'full' | 'half'>>,
+  day: string,
+  personId: string,
+) => leave.get(day)?.get(personId) === 'full';
+
+/**
+ * "personId|day" for every full day of approved leave in a period: a caller that falls back to a person's usual shift
+ * (Floor Mode) must not do so on these days.
+ */
+export async function fullLeaveDays(
+  port: PortTx,
+  tenantId: string,
+  q: { from: string; to: string; personIds?: readonly string[] },
+): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (const [day, people] of await leaveByDay(port as Db, tenantId, q))
+    for (const [personId, kind] of people) if (kind === 'full') out.add(`${personId}|${day}`);
+  return out;
+}
+
 /** The longest period one question may span. */
 export const ROSTER_READ_MAX_DAYS = 92;
 
@@ -73,12 +123,15 @@ export async function whoIsOnMachine(
 ): Promise<OnMachine[]> {
   const [at] = await boardsOf(tx, tenantId, q.day, q.day);
   if (!at) return [];
-  return whoIsOn(at.board, q.machineId, q.shiftCode).map((p) => ({
-    personId: p.personId,
-    positionId: p.positionId,
-    shiftCode: p.shiftCode,
-    hours: p.hours,
-  }));
+  const leave = await leaveByDay(tx, tenantId, { from: q.day, to: q.day });
+  return whoIsOn(at.board, q.machineId, q.shiftCode)
+    .filter((p) => !onFullLeave(leave, q.day, p.personId))
+    .map((p) => ({
+      personId: p.personId,
+      positionId: p.positionId,
+      shiftCode: p.shiftCode,
+      hours: p.hours,
+    }));
 }
 
 /** The planned people who stand nowhere in a roster shift on a day, optionally of one team. */
@@ -90,8 +143,14 @@ export async function whoIsFree(
   const [at] = await boardsOf(tx, tenantId, q.day, q.day);
   if (!at) return [];
   const free = new Set(freeIn(at.board, q.shiftCode));
+  const leave = await leaveByDay(tx, tenantId, { from: q.day, to: q.day });
   return at.board.people
-    .filter((p) => free.has(p.id) && (q.team === undefined || p.team === q.team))
+    .filter(
+      (p) =>
+        free.has(p.id) &&
+        !onFullLeave(leave, q.day, p.id) &&
+        (q.team === undefined || p.team === q.team),
+    )
     .map((p) => p.id);
 }
 
@@ -103,7 +162,7 @@ export interface RosterAvailability {
   shiftCode: string | null;
   /** How long that shift is planned for the person; null when they stand in none. */
   minutes: number | null;
-  /** The planner knows one reason only: the person stands nowhere on that day's plan. Leave is not kept here. */
+  /** `leave`: approved leave (ADR 0431); `not_rostered`: the person stands nowhere on that day's plan. */
   reason: 'off' | 'leave' | 'not_rostered' | null;
 }
 
@@ -118,24 +177,69 @@ export async function rosterAvailability(
 ): Promise<RosterAvailability[]> {
   const tx = port as Db;
   const wanted = q.personIds ? new Set(q.personIds) : null;
+  const leave = await leaveByDay(tx, tenantId, q);
   const out: RosterAvailability[] = [];
+  const answered = new Set<string>();
   for (const { day, board } of await boardsOf(tx, tenantId, q.from, q.to)) {
-    // A day nobody is planned on is a day the planner is not used for: nobody is known to be away.
+    // A day nobody is planned on is a day the planner is not used for: only approved leave says who is away.
     if (board.placements.length === 0) continue;
     const shifts = shiftsOfPeople(board);
     for (const person of board.people) {
       if (!person.active || (wanted && !wanted.has(person.id))) continue;
-      const code = shifts.get(person.id)?.[0] ?? null;
-      out.push({
-        personId: person.id,
-        day,
-        available: code !== null,
-        shiftCode: code,
-        minutes: code === null ? null : minutesInShift(board, person.id, code),
-        reason: code === null ? 'not_rostered' : null,
-      });
+      answered.add(`${day}|${person.id}`);
+      out.push(
+        plannedDay(
+          board,
+          { day, personId: person.id, code: shifts.get(person.id)?.[0] ?? null },
+          leave.get(day)?.get(person.id),
+        ),
+      );
     }
   }
+  out.push(...leaveOnlyDays(leave, answered, wanted));
+  return out;
+}
+
+/** One planned person's day, with approved leave laid over it: a full day makes them away, a half day halves it. */
+function plannedDay(
+  board: RosterBoard,
+  at: { day: string; personId: string; code: string | null },
+  away: 'full' | 'half' | undefined,
+): RosterAvailability {
+  const { day, personId, code } = at;
+  const minutes = code === null ? null : minutesInShift(board, personId, code);
+  if (away === 'full')
+    return { personId, day, available: false, shiftCode: code, minutes: null, reason: 'leave' };
+  return {
+    personId,
+    day,
+    available: code !== null,
+    shiftCode: code,
+    minutes: away === 'half' && minutes !== null ? Math.round(minutes / 2) : minutes,
+    reason: code === null ? 'not_rostered' : null,
+  };
+}
+
+/** Approved leave of people the plan does not answer for (no planner in use, or not on it) still makes them away. */
+function leaveOnlyDays(
+  leave: Map<string, Map<string, 'full' | 'half'>>,
+  answered: ReadonlySet<string>,
+  wanted: ReadonlySet<string> | null,
+): RosterAvailability[] {
+  const out: RosterAvailability[] = [];
+  for (const [day, people] of leave)
+    for (const [personId, kind] of people) {
+      if (kind !== 'full' || answered.has(`${day}|${personId}`)) continue;
+      if (wanted && !wanted.has(personId)) continue;
+      out.push({
+        personId,
+        day,
+        available: false,
+        shiftCode: null,
+        minutes: null,
+        reason: 'leave',
+      });
+    }
   return out;
 }
 
@@ -160,11 +264,14 @@ export async function plannedShifts(
   const tx = port as Db;
   const wanted = q.personIds ? new Set(q.personIds) : null;
   const out: PlannedShift[] = [];
+  const leave = await leaveByDay(tx, tenantId, q);
   for (const { day, board } of await boardsOf(tx, tenantId, q.from, q.to)) {
     if (board.placements.length === 0) continue;
     const byCode = new Map(board.shifts.map((s) => [s.code, s]));
     for (const [personId, codes] of shiftsOfPeople(board)) {
       if (wanted && !wanted.has(personId)) continue;
+      // A person on a full day of approved leave has no shift to start their phone's lock by.
+      if (onFullLeave(leave, day, personId)) continue;
       const shift = codes[0] ? byCode.get(codes[0]) : undefined;
       if (shift)
         out.push({

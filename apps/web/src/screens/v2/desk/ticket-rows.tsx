@@ -103,9 +103,9 @@ export function momentText(iso: string, now: string): string {
 function WhatCell({ kind, problem, who }: { kind: string; problem: string; who: string }) {
   return (
     <span className="v2-desk-what">
-      <span className="v2-sub">{kind}</span>
+      {kind ? <span className="v2-sub">{kind}</span> : null}
       <span>{problem}</span>
-      <span className="v2-sub">{who}</span>
+      {who ? <span className="v2-sub">{who}</span> : null}
     </span>
   );
 }

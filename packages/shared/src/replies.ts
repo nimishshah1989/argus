@@ -80,6 +80,7 @@ import {
 } from './plant-settings.js';
 import { PM_TYPE_REPLIES, pmTypeReplySchema } from './pm-types.js';
 import { SERVICE_REPLIES, serviceTypeReplySchema } from './services.js';
+import { LEAVE_REPLIES } from './leave.js';
 import { pmCalendarReplySchema, pmPlanReplySchema, pmRescheduleReplySchema } from './pm.js';
 import { pmAnalysisReplySchema } from './pm-analysis.js';
 import { pmFiguresReplySchema } from './pm-figures.js';
@@ -101,6 +102,7 @@ import { CAPACITY_REPLIES } from './machine-specs.js';
 import { EMERGENCY_REPLIES } from './emergency.js';
 import { FEEDBACK_REPLIES } from './feedback.js';
 import { FLOOR_REPLIES } from './floor-replies.js';
+import { TRAVEL_REPLIES } from './travel.js';
 import { COMMAND_ACTIONS } from './ticket.js';
 import { whyWhyPayloadSchema } from './why-why.js';
 import {
@@ -201,6 +203,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ...EMERGENCY_REPLIES,
   ...FEEDBACK_REPLIES,
   ...FLOOR_REPLIES,
+  ...TRAVEL_REPLIES,
   ...CONVERSATION_REPLIES,
   ...ok(`DELETE ${P}/dashboards/:id`),
   ...settingsResource('machines', machineReplySchema),
@@ -227,6 +230,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ...settingsResource('settings/registers', assetRegisterReplySchema),
   ...settingsResource('settings/service-types', serviceTypeReplySchema),
   ...SERVICE_REPLIES,
+  ...LEAVE_REPLIES,
   ...settingsResource('roster', rosterReplySchema),
   [`POST ${P}/roster/copy`]: rosterCopyReplySchema,
   ...settingsResource('escalation-rules', ruleReplySchema),

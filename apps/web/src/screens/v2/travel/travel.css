@@ -1,0 +1,256 @@
+/* Travel claims on the Desk (ADR 0420). Kit tokens only. */
+.v2-travel-month {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+
+.v2-travel-month .v2-h2 {
+  margin: 0;
+}
+
+.v2-travel-spacer {
+  flex: 1;
+}
+
+.v2-travel-form,
+.v2-travel-sign {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+}
+
+.v2-travel-form .v2-h3 {
+  margin: 0;
+}
+
+/* Log a trip: one compact card. Wide: the trip on one line (date, from, to, times, km, vehicle), the note and Save on
+   the next. Narrow: places full width, the numbers side by side. Named areas keep a later place search in its slot. */
+.v2-travel-form {
+  container-type: inline-size;
+}
+
+.v2-travel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+
+.v2-travel-again {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.v2-travel-grid {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 1.6fr) minmax(3.5rem, 0.7fr) minmax(4.5rem, 1fr);
+  grid-template-areas:
+    'from from from'
+    'to to to'
+    'date times km'
+    'vehicle vehicle vehicle'
+    'note note note'
+    'foot foot foot';
+  gap: 12px var(--space-v2-inner);
+  align-items: end;
+}
+
+@container (min-width: 46rem) {
+  .v2-travel-grid {
+    grid-template-columns: 10rem 1fr 1fr 6rem 7.5rem;
+    grid-template-areas:
+      'date from to times km'
+      'vehicle note note note note'
+      'foot foot foot foot foot';
+  }
+}
+
+@container (min-width: 68rem) {
+  .v2-travel-grid {
+    grid-template-columns: 10rem minmax(9rem, 1fr) minmax(9rem, 1fr) 5.5rem 7.5rem auto;
+    grid-template-areas:
+      'date from to times km vehicle'
+      'note note note foot foot foot';
+  }
+}
+
+.v2-travel-grid [data-area='date'] {
+  grid-area: date;
+}
+.v2-travel-grid [data-area='from'] {
+  grid-area: from;
+}
+.v2-travel-grid [data-area='to'] {
+  grid-area: to;
+}
+.v2-travel-grid [data-area='times'] {
+  grid-area: times;
+}
+.v2-travel-grid [data-area='km'] {
+  grid-area: km;
+}
+.v2-travel-grid [data-area='vehicle'] {
+  grid-area: vehicle;
+}
+.v2-travel-grid [data-area='note'] {
+  grid-area: note;
+}
+.v2-travel-grid [data-area='foot'] {
+  grid-area: foot;
+}
+
+.v2-travel-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+}
+
+.v2-travel-for {
+  max-width: 22rem;
+}
+
+.v2-travel-field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 9px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font: inherit;
+  font-size: var(--text-v2-body);
+}
+
+.v2-travel-field input:focus-visible {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: 2px;
+}
+
+.v2-travel-field .v2-date-field {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.v2-travel-field .v2-date-field input {
+  width: 100%;
+}
+
+.v2-travel-field .v2-segmented {
+  width: 100%;
+}
+
+/* 38 px inside the kit's 3 px inset: the choice is exactly as tall as the 44 px fields beside it. */
+.v2-travel-grid .v2-travel-field .v2-segmented > button {
+  flex: 1;
+  min-height: 38px;
+  white-space: nowrap;
+}
+
+.v2-travel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-v2-inner);
+  min-height: 44px;
+}
+
+.v2-travel-worth {
+  flex: 1;
+  margin: 0;
+  color: var(--color-v2-ink);
+  font-family: var(--font-v2-num);
+  font-size: var(--text-v2-body);
+  text-align: right;
+}
+
+.v2-travel-route {
+  display: flex;
+  flex-direction: column;
+}
+
+.v2-travel-rates {
+  margin: 0;
+}
+
+.v2-travel-steps ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-v2-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-travel-steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 12rem;
+  padding-left: var(--space-v2-inner);
+  border-left: 3px solid var(--color-v2-control-line);
+}
+
+.v2-travel-steps li[data-signed] {
+  border-left-color: var(--color-v2-gain);
+}
+
+/* 1 Jan polish: the month's state sits on the month's line as its tag and one quiet line, not a card of its own. */
+.v2-travel-state {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.v2-travel-state > .v2-sub {
+  margin: 0;
+}
+
+/* "For": label and picker on one line at the month line's far end. */
+.v2-travel-month .v2-travel-for {
+  flex: 0 1 18rem;
+}
+
+/* Remark (or a signer's note), the month's worth and the button share one line; a phone stacks them. */
+.v2-travel-inline {
+  flex: 1 1 18rem;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.v2-travel-inline > span {
+  flex: none;
+}
+
+.v2-travel-inline > input {
+  flex: 1;
+}
+
+.v2-travel-sign .v2-travel-worth {
+  flex: none;
+}
+
+@media (max-width: 760px) {
+  .v2-travel-inline {
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .v2-travel-sign .v2-travel-worth {
+    flex: 1;
+    text-align: left;
+  }
+}

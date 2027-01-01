@@ -726,5 +726,49 @@
   .v2-app .v2-table.v2-table.v2-table[data-cards] tfoot td {
     border: 0;
     padding: 0;
+    /* the wide table's 1% width on number cells squeezed a card total to nothing: "82" and "₹379.00" overlapped */
+    width: auto;
   }
+  /* The total line: "Total" left, its figures at their full width on the right (1 Jan: a number column's 1% width
+     squeezed "19.5" and "₹73.13" into one another). */
+  .v2-app .v2-table.v2-table.v2-table[data-cards] tfoot td {
+    flex: none;
+    width: auto;
+    white-space: nowrap;
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] tfoot td:first-child {
+    flex: 1 1 auto;
+    font-weight: 600;
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] tfoot td:empty {
+    display: none;
+  }
+}
+
+/* 40. An empty list inside its card (data-table `words.empty`, My requests, Waiting on you): one line with an inbox
+   mark that says what would fill it, and the button that does, instead of a dashed box saying "No rows to show" under
+   column heads and a total of zeros (1 Jan 2027 polish). */
+.v2-app .v2-empty-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 14px var(--space-v2-pad);
+  color: var(--color-v2-ink-2);
+}
+/* An empty table's card runs the full width: nothing in it to hug. */
+.v2-app .v2-table-card.v2-table-card.v2-table-card[data-empty] {
+  width: 100%;
+}
+.v2-app .v2-table-card > .v2-empty-line {
+  border-top: 1px solid var(--color-v2-line-soft);
+}
+.v2-app .v2-empty-line > svg {
+  flex: none;
+  color: var(--color-v2-ink-3);
+}
+.v2-app .v2-empty-line > span {
+  flex: 1 1 16rem;
+  min-width: 0;
 }

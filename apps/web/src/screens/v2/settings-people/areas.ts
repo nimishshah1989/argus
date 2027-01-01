@@ -38,6 +38,8 @@ export const AREAS = {
     actions: ['actions.board'],
     closeAny: ['tickets.close_any', 'emergency.close'],
     correct: ['tickets.restore', 'tickets.correct'],
+    travel: ['travel.log'],
+    travelTeam: ['travel.team'],
   },
   analytics: {
     // backticks: the screens' catalogue-key scan reads any quoted 'analytics.*' as a word to translate
@@ -49,7 +51,7 @@ export const AREAS = {
   },
   settings: {
     people: ['people.manage', 'people.support_access', 'people.access_map'],
-    lists: ['settings.lists', 'settings.sla', 'settings.failed_jobs', 'setup.fill'],
+    lists: ['settings.lists', 'settings.sla', 'settings.failed_jobs', 'setup.fill', 'travel.rates'],
     pm: ['pm.plan', 'planner.setup'],
     spares: ['spares.manage', 'manuals.manage'],
     records: ['audit.read', 'audit.export'],

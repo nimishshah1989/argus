@@ -4,6 +4,7 @@ import {
   hitsOf,
   QUERY_ROW,
   similarCases,
+  stemWord,
   termsOf,
   type FixHit,
 } from './fix-finder.js';
@@ -38,6 +39,43 @@ export interface FixSearch {
 const WHERE_ORDER = { 'this-machine': 0, 'same-type': 1, other: 2 } as const;
 /** The Desk's list: enough to scroll on a phone, never the whole log. */
 const SEARCH_LIMIT = 40;
+
+type Index = ReturnType<typeof buildIndex>;
+
+/**
+ * Every typed word as the Desk scores it. The figure's own search gives a word no past case uses no weight, so
+ * "pallet clamp alarm" on a log without pallet or clamp was scored as "alarm" alone and every alarm showed 100%.
+ * Here such a word weighs as much as the rarest word the log knows: it still cannot match anything, so it only
+ * lowers every score alike, and the order of the cases stays the figure's.
+ */
+function typedTerms(query: string, index: Index): ReturnType<typeof termsOf> {
+  const rarest = Math.min(index.total, ...index.frequency.values());
+  const unknown = Math.log(1 + index.total / Math.max(1, rarest));
+  return termsOf(query, index).map((term) => (term.idf > 0 ? term : { ...term, idf: unknown }));
+}
+
+/** The word's spellings with two neighbouring letters swapped, in order: "spindel" gives "spindle" among them. */
+function swaps(word: string): string[] {
+  const out: string[] = [];
+  for (let at = 0; at + 1 < word.length; at += 1) {
+    if (word[at] === word[at + 1]) continue;
+    out.push(word.slice(0, at) + word[at + 1]! + word[at]! + word.slice(at + 2));
+  }
+  return out;
+}
+
+/**
+ * The query with each swapped-letter slip put right. The figure's typo rule counts a swap as two edits, so
+ * "spindel" missed every spindle case and matched a rare neighbour ("spinder") instead, which then outscored the
+ * real fixes. A word the log already uses, or one no swap turns into a logged word, stays as typed.
+ */
+function spelled(query: string, index: Index): string {
+  return query.replace(/[a-z]{4,}/gi, (typed) => {
+    const word = typed.toLowerCase();
+    if (index.frequency.has(stemWord(word))) return typed;
+    return swaps(word).find((swap) => index.frequency.has(stemWord(swap))) ?? typed;
+  });
+}
 
 /** The spares each breakdown's report names, by ticket: the list when there is one, else the one-line field. */
 function sparesByTicket(data: EngineData): Map<string, string> {
@@ -80,11 +118,13 @@ export function searchFixes(
             .map((entry) => ({ entry, score: 1 }))
             .sort((left, right) => right.entry.date.localeCompare(left.entry.date));
   } else {
-    const row = { ...QUERY_ROW, problem: query } as ReportRow;
+    const words = spelled(query, index);
+    const row = { ...QUERY_ROW, problem: words } as ReportRow;
     const group = problemGroupOf(row, {}, groupsOf(data));
-    hits = similarCases(
-      hitsOf(index, termsOf(query, index), group === OTHER_PROBLEM ? null : group),
-    );
+    const terms = typedTerms(words, index);
+    // The problem-group bonus would lift a case missing a typed word back to 100%, so it needs every word known.
+    const whole = terms.every((term) => term.candidates.size > 0);
+    hits = similarCases(hitsOf(index, terms, whole && group !== OTHER_PROBLEM ? group : null));
   }
   const cases = hits
     .map((hit) => ({

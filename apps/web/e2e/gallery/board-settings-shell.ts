@@ -43,6 +43,7 @@ export const MENU = [
   'a: People and a',
   'a: Shifts and d',
   'a: Approvals',
+  'a: Travel rates',
   'h3: Words and li',
   'a: Lists',
   'a: Translations',

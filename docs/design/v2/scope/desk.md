@@ -213,3 +213,25 @@ ticket page's status pill is the only "Waiting" in a header. Nothing added or re
   task on each raised one). "New task" sits in the Desk head-row action slot for logins that assign work
   (`/desk/tasks/new`: what, who, when with a calendar Repeat box, optional checklist, needs a photo). Mine shows
   "Today's tasks" on top for the person's own tasks, each with Start, the checklist, a typed or spoken note and Done.
+
+## My requests (S95, 1 Jan 2027)
+
+| Item                 | Source                           | v2  | Where in v2                                                                                 |
+| -------------------- | -------------------------------- | --- | ------------------------------------------------------------------------------------------- |
+| My requests page     | Nimish, 1 Jan ("one thing only") | new | /desk/requests and /floor/requests: waiting for you, then asked for; no Desk tab of its own |
+| Way in               | ADR 0460                         | new | Mine's head row button and the profile menu row; none for shared phones or the board        |
+| Leave on Actions     | ADR 0430                         | new | Waiting on you cards open a Waiting on you view; the Actions tab counts requests to sign    |
+| Refuse with a reason | walk, 1 Jan                      | new | Refuse asks why; the person reads "Navya S refused: reason"                                 |
+
+## Polish, 1 Jan 2027 (Nimish approved the new look, card 12:10 UTC)
+
+Layout only: nothing is removed; every item keeps its place.
+
+| Item                                        | Source                    | v2   | Where in v2                                                                                                                                                        |
+| ------------------------------------------- | ------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| My requests rows                            | Nimish, 1 Jan polish      | same | one row per request: kind mark (leave = calendar, travel = rupee), status pill beside the title, one quiet line (reason, trail, waiting for), buttons on the right |
+| Empty My requests                           | Nimish, 1 Jan polish      | same | icon and one line; Asked for adds a New request button                                                                                                             |
+| Plant task with no place in the Work card   | coordinator review, 1 Jan | same | headed "Plant task", kind line not repeated, assigned person shown                                                                                                 |
+| Task raised ahead of its day on Open › Work | coordinator review, 1 Jan | same | Open reads the coming tasks when a task ticket has no match today                                                                                                  |
+| Plant tasks page columns                    | Nimish, 1 Jan polish      | same | Category, Checklist and Done by show once a row fills them; repeat mark in the task cell                                                                           |
+| Empty tables (kit)                          | Nimish, 1 Jan polish      | same | title and one line with an icon instead of column heads and a zero total                                                                                           |

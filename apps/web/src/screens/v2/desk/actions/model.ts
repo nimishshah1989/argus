@@ -32,7 +32,9 @@ export const COLUMN_TONE: Record<ColumnId, Tone> = {
 export type CardWrite =
   | { kind: 'nudge'; key: string }
   | { kind: 'focus'; key: string; period: string; status: string; note: string }
-  | { kind: 'approval'; id: string };
+  | { kind: 'approval'; id: string }
+  /** Something that waits for the reader elsewhere (a leave request, a travel claim): its Open link. */
+  | { kind: 'open'; to: string };
 
 export interface ActionCard {
   id: string;
@@ -162,13 +164,13 @@ export function boardOf(input: BoardInput, approvals: readonly ActionCard[] = []
     tone: COLUMN_TONE[id],
     cards: cards.filter((card) => card.column === id).sort(byWeight),
   })).filter((column) => column.cards.length > 0);
-  const work = cards.filter((card) => card.write.kind !== 'approval');
+  const work = cards.filter((card) => card.column !== 'waiting');
   return {
     columns,
     counts: {
       open: cards.length,
       nobody: work.filter((card) => card.owner === '').length,
-      waiting: approvals.length,
+      waiting: cards.filter((card) => card.column === 'waiting').length,
       given: cards.filter((card) => card.column === 'given').length,
     },
   };

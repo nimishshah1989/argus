@@ -226,3 +226,12 @@ INSERT INTO floor_key (id, tenant_id, version, secret) VALUES
 INSERT INTO task_series (id, tenant_id, title, location, detail, assignee_person_id, starts_on, repeat) VALUES
   ('10000000-0000-0000-0000-000000000090', '10000000-0000-0000-0000-000000000001', 'Clean the coolant sump area', 'Bay 2', '{"category": null, "checklist": [{"id": "1", "label": "Sump drained"}], "needsPhoto": false, "needsCheck": false, "dueTime": null}', '10000000-0000-0000-0000-000000000002', '2027-01-04', '{"every": "week", "interval": 1, "days": [1], "ends": {"never": true}}'),
   ('20000000-0000-0000-0000-000000000090', '20000000-0000-0000-0000-000000000001', 'Clean the coolant sump area', 'Bay 2', '{"category": null, "checklist": [{"id": "1", "label": "Sump drained"}], "needsPhoto": false, "needsCheck": false, "dueTime": null}', '20000000-0000-0000-0000-000000000002', '2027-01-04', '{"every": "week", "interval": 1, "days": [1], "ends": {"never": true}}');
+INSERT INTO leave_request (id, tenant_id, person_id, type_code, from_day, to_day, days, status, filed_by_login_id) VALUES
+  ('10000000-0000-0000-0000-000000000080', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000002', 'leave', '2027-01-04', '2027-01-05', 2, 'waiting', '10000000-0000-0000-0000-000000000003'),
+  ('20000000-0000-0000-0000-000000000080', '20000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000002', 'leave', '2027-01-04', '2027-01-04', 1, 'approved', '20000000-0000-0000-0000-000000000003');
+INSERT INTO travel_claim (id, tenant_id, person_id, month, sent_at, status) VALUES
+  ('10000000-0000-0000-0000-000000000079', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000002', '2026-12-01', '2026-12-31T10:00:00Z', 'waiting'),
+  ('20000000-0000-0000-0000-000000000079', '20000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000002', '2026-12-01', NULL, 'draft');
+INSERT INTO travel_trip (id, tenant_id, claim_id, trip_date, from_place, to_place, times, km_each, vehicle, rate_paise) VALUES
+  ('10000000-0000-0000-0000-00000000007a', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000079', '2026-12-02', 'Plant 1', 'Plant 2', 2, 4, 'two_wheeler', 375),
+  ('20000000-0000-0000-0000-00000000007a', '20000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000079', '2026-12-03', 'Plant 2', 'Vendor', 1, 6, 'two_wheeler', 375);

@@ -18,7 +18,7 @@ import { holds, useCommand } from '../../../data/index.js';
 import { useWide } from '../../../patterns/wide.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { Icon } from '../../../ui/v2/icons.js';
-import { tierClass } from '../../../ui/v2/button.js';
+import { LinkButton, tierClass } from '../../../ui/v2/button.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import type { ChipFilter } from '../../desk/openLists.js';
@@ -30,11 +30,12 @@ import { TicketPage } from '../ticket/Page.js';
 import { openModel } from './adapter.js';
 import { ParkedTickets } from '../dashboard/MovedFromToday.js';
 import { DeskFrame, NotAvailable } from './Frame.js';
+import { REQUESTS_PATH } from './requests/kinds.js';
 import { MineView } from './MineView.js';
 import { MyActions } from './my-actions.js';
 import { fixPageHref } from './fix-model.js';
 import { mayOpen, type DeskView, type Segment, type WorkKind } from './model.js';
-import { useTodayTasks } from '../plant-tasks/today.js';
+import { useOpenTaskItems } from '../plant-tasks/today.js';
 import { NewTaskAction, TodayTasks } from '../plant-tasks/TaskCards.js';
 import { SignoffCard, type FromList } from './parts.js';
 import { mineModel, teamModel } from './team-adapter.js';
@@ -91,7 +92,7 @@ export function DeskOpenPage({ ticketId }: { ticketId?: string }): ReactNode {
   const [filter, setFilter] = useState<ChipFilter>('');
   const [segment, setSegment] = useState<Segment>('breakdowns');
   const [workKind, setWorkKind] = useState<WorkKind>('all');
-  const tasks = useTodayTasks();
+  const tasks = useOpenTaskItems(state.data);
   const drawer = useTicketDrawer(ticketId, LIST_ROUTE.open);
   const user = me.data?.user;
   if (user && !mayOpen('open', user.role))
@@ -164,8 +165,21 @@ function ListPage({
   const user = me.data?.user;
   if (user && !mayOpen(view, user.role))
     return <NotAvailable roleLabel={roleLabel(user.role, t)} />;
+  // Mine's own key action (ADR 0460 head row): the way to My requests, for anyone signed in as themselves.
+  const actions =
+    view === 'mine' && user !== undefined && !user.shared ? (
+      <LinkButton href={REQUESTS_PATH} tier="secondary" icon="inbox" small>
+        {t('requests.title')}
+      </LinkButton>
+    ) : undefined;
   return (
-    <DeskFrame title={title} updated={updatedLine(state, t)} current={view} drawer={drawer}>
+    <DeskFrame
+      title={title}
+      updated={updatedLine(state, t)}
+      current={view}
+      drawer={drawer}
+      actions={actions}
+    >
       {children({ state })}
     </DeskFrame>
   );

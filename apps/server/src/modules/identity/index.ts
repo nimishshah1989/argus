@@ -80,6 +80,7 @@ export {
   loginsOfPerson,
   otherAdminCount,
   peopleWithRole,
+  personsOfLogins,
   personAdminById,
   updateLogin,
   updatePerson,
