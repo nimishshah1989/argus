@@ -1,0 +1,1 @@
+Report a problem: Step 1 no longer has the Speak button for saying the machine; type the machine (for example "vc10" finds VC-10) or tap it. The Speak button for describing the problem on the last step stays. My complaints now shows the date on any complaint not reported today ("Reported 14 Nov, 13:19"), so an old complaint no longer looks like today's.
