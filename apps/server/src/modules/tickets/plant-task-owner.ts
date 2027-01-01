@@ -34,7 +34,12 @@ export async function taskOwnerAuth(client: PoolClient, tx: tm.Tx): Promise<tm.T
   if (!mayOwnTasks(tx.action, tx.auth)) return null;
   if (!(await isTaskOwner(client, tx.tenantId, tx.ticketId, tx.actingPersonId))) return null;
   const held = tx.auth.grants ?? DEFAULT_GRANTS[tx.auth.role as Role] ?? [];
-  return { ...tx.auth, grants: [...new Set([...held, 'tickets.work', 'tickets.close_own'])] };
+  // The owner closes their own task even when someone else started it (the starter leads the ticket).
+  const close = tx.action === 'close' ? ['tickets.close_any'] : [];
+  return {
+    ...tx.auth,
+    grants: [...new Set([...held, 'tickets.work', 'tickets.close_own', ...close])],
+  };
 }
 
 const FORBIDDEN: tm.Outcome = {
@@ -44,12 +49,14 @@ const FORBIDDEN: tm.Outcome = {
 
 /**
  * The person a plant task is assigned to works that one task whatever their role (ADR 0450): swaps in the owner's
- * rights, or refuses when the login could not run this command at all. Null means carry on.
+ * rights (closing included when another person started it), or refuses when the login could not run this command at
+ * all. Null means carry on.
  */
 export async function asTaskOwner(client: PoolClient, tx: tm.Tx): Promise<tm.Outcome | null> {
-  if (tm.mayEverRun(tx.action, tx.auth)) return null;
   const owner = await taskOwnerAuth(client, tx);
-  if (!owner) return FORBIDDEN;
-  tx.auth = owner;
-  return null;
+  if (owner) {
+    tx.auth = owner;
+    return null;
+  }
+  return tm.mayEverRun(tx.action, tx.auth) ? null : FORBIDDEN;
 }

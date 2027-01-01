@@ -40,7 +40,7 @@ export const plantTasksEn = {
   'repeat.none': 'Does not repeat',
   'repeat.daily': 'Every day',
   'repeat.weekly': 'Every week on {{day}}',
-  'repeat.weekdays': 'Every weekday (Monday to Saturday)',
+  'repeat.weekdays': 'Every working day (Monday to Saturday)',
   'repeat.monthlyDay': 'Every month on day {{n}}',
   'repeat.monthlyNth': 'Every month on the {{nth}} {{day}}',
   'repeat.custom': 'Custom',

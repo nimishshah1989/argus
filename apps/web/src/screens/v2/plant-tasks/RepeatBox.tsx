@@ -17,9 +17,9 @@ import {
 
 const QUICK: readonly QuickKey[] = [
   'none',
+  'weekdays',
   'daily',
   'weekly',
-  'weekdays',
   'monthlyDay',
   'monthlyNth',
   'custom',

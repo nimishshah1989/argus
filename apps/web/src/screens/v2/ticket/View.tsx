@@ -33,6 +33,7 @@ import { mayIssueSpares, SparesPicker } from '../spares/Picker.js';
 import './elevate-ticket.css';
 import { WorkChat } from '../chat/WorkChat.js';
 import { PlantTaskCard } from '../plant-tasks/TaskCards.js';
+import { TASK_CHANNEL } from '@uptimo/shared';
 
 const TICKET_CHAT = 'ticket' as const;
 /** Whoever works tickets adds photos to one (row 83). */
@@ -59,14 +60,15 @@ export type TicketViewProps = {
  * the status chips, the machine line and who acknowledged. A `header` element: the e2e specs read the status words
  * inside the last header on the page. The title and ref sit in the Shell's header, not here.
  */
-function Head({ model, lockout }: { model: TicketModel; lockout: boolean }) {
+function Head({ model, lockout, task }: { model: TicketModel; lockout: boolean; task: boolean }) {
   const { t } = useTranslation();
-  const lede = model.takeaways['ticket.minutes'];
+  const lede = task ? undefined : model.takeaways['ticket.minutes'];
+  const label = task ? t('ptask.field.title') : t('bdReview.problemLabel');
   return (
     <header className="v2-stack v2-ticket-gap-sm">
       {/* Bhaven's review row 53 (22 Dec): the problem stands apart from the Note under it, labelled and boxed. */}
-      <section className="elw-problem" aria-label={t('bdReview.problemLabel')}>
-        <p className="elw-problem-label">{t('bdReview.problemLabel')}</p>
+      <section className="elw-problem" aria-label={label}>
+        <p className="elw-problem-label">{label}</p>
         <p className="v2-lede elw-problem-text">{model.problem}</p>
       </section>
       {lede ? <Takeaway data={lede} /> : null}
@@ -149,9 +151,9 @@ function Actions(props: TicketViewProps) {
 }
 
 /** Downtime, hands-on and waiting: each value alone in its `dd`, the hint and yardstick outside it. */
-function Minutes({ model }: { model: TicketModel }) {
+function Minutes({ model, hidden = false }: { model: TicketModel; hidden?: boolean }) {
   const { minutes } = model;
-  if (!minutes) return null;
+  if (!minutes || hidden) return null;
   return (
     <Panel title={minutes.heading}>
       <dl className="v2-facts elw-minutes">
@@ -321,11 +323,12 @@ export function TicketView(props: TicketViewProps): ReactNode {
   const names = peopleNames(config?.people);
   const signoffFirst = signoffWaiting(ticket);
   const [params] = useSearchParams();
+  const task = ticket.raisedChannel === TASK_CHANNEL;
   return (
     <LockoutGate key={ticket.id} ticketId={ticket.id} {...lockoutFor(detail, me)}>
       <div className="v2-stack v2-ticket">
         {signoffFirst ? <SignoffCard ticket={ticket} config={config} /> : null}
-        <Head model={model} lockout={Boolean(ticket.lockout)} />
+        <Head model={model} lockout={Boolean(ticket.lockout)} task={task} />
         <Actions {...props} />
         <PlantTaskCard ticket={ticket} config={config} me={me} />
         <OpenPmRequests detail={detail} config={config} />
@@ -334,7 +337,7 @@ export function TicketView(props: TicketViewProps): ReactNode {
         <Panel title={t('ticket.facts')}>
           <Facts rows={model.facts} />
         </Panel>
-        <Minutes model={model} />
+        <Minutes model={model} hidden={task} />
         <Report model={model} detail={detail} names={names} config={config} />
         <TicketPhotos ticketId={ticket.id} canAdd={addsPhotosTo(ticket, me)} />
         <History model={model} />
