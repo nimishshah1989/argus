@@ -45,13 +45,16 @@ class Checker {
   path(moves: Move[]): void {
     const step = Math.max(0.5, Math.min(2, this.cell * 1.5));
     for (const m of moves) {
-      if (!m.tool || (m.kind !== 'rapid' && m.kind !== 'feed')) continue;
+      if (m.kind !== 'rapid' && m.kind !== 'feed') continue;
       const tool = this.tools.get(m.tool);
       for (const p of samples(m.from, m.to, step)) this.point(m, p, tool);
     }
   }
 
   private point(m: Move, p: Vec3, tool: ToolSpec | undefined): void {
+    this.travel(m, p);
+    // Before the first tool change only travel is checked.
+    if (!m.tool) return;
     const r = toolRadius(tool);
     // One cell of slack so the edge of a hole already cut does not count as material.
     if (m.kind === 'rapid' && this.map?.hits(p, Math.max(0, r - this.cell)))
@@ -64,7 +67,6 @@ class Checker {
     if (m.kind === 'feed') this.map?.cut(p, r);
     for (const k of this.input.keepouts ?? [])
       if (touches(k, p, tool)) this.add('error', 'keepout', m.line, `Tool hits ${k.name}.`);
-    this.travel(m, p);
   }
 
   private travel(m: Move, p: Vec3): void {

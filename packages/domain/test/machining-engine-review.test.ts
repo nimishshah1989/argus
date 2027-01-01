@@ -128,6 +128,11 @@ describe('machining review cases', () => {
     expect(run(`G21 G90\nG91 G28 Z0\nG90\n${HEAD}M30`).times.map((t) => t.tool)).toEqual([1]);
   });
 
+  it('checks travel before the first tool change', () => {
+    const r = run('G21 G90\nG00 X900.\nM30', { machine: machine({ travel: { x: [-400, 400] } }) });
+    expect(codes(r)).toContain('travel');
+  });
+
   it('checks a tool speed even when no move follows it', () => {
     const r = run(`${HEAD}S9000 M03\nM30`, { tools: [T(1, 10, { maxRpm: 8000 })] });
     expect(codes(r)).toContain('rpm-tool');
