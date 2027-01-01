@@ -28,16 +28,9 @@ const phone = (list: string[]) => list.filter((control) => control !== 'button: 
  * Live) sit under the page head; the person's own settings are the header's profile menu, plant settings and
  * Analytics the main menu's.
  */
-const TABS = [
-  'a: Open, 3',
-  'a: Mine, 2',
-  'a: PM',
-  'a: Team',
-  'a: Chat',
-  'a: Actions',
-  'a: Report',
-  'a: Live',
-];
+const TABS = ['a: Open, 3', 'a: Mine, 2', 'a: PM', 'a: Team', 'a: Chat', 'a: Actions'];
+/** Report and Live left the tabs (Nimish, 1 Jan 2027; ADR 0450): Report a problem heads every Desk page, Team adds Live board. */
+const REPORT = ['a: Report a pro'];
 const OPEN_BODY = [
   'button: 2Down',
   'button: 1Waiting',
@@ -60,7 +53,7 @@ const OPEN_BODY = [
   'a: CNC-01T-D1Ne',
   'a: Fill report',
 ];
-const OPEN = [...RAIL, 'h1: Open', ...HEADER, ...TABS, ...OPEN_BODY];
+const OPEN = [...RAIL, 'h1: Open', ...HEADER, ...REPORT, ...TABS, ...OPEN_BODY];
 /**
  * A wide screen's Open (Nimish, 21 Dec): Breakdowns, Tasks and Work side by side, so no segment buttons, and the Tasks
  * and Work lists follow the Breakdowns column (with its Waiting list) in reading order.
@@ -78,6 +71,7 @@ const MINE = [
   ...RAIL,
   'h1: My tickets',
   ...HEADER,
+  ...REPORT,
   ...TABS,
   'a: Download my ',
   'a: Find a fix',
@@ -94,6 +88,8 @@ const TEAM = [
   ...RAIL,
   'h1: Team now',
   ...HEADER,
+  ...REPORT,
+  'a: Live board',
   ...TABS,
   'button: Download tea',
   // ADR 0299: job cards, each job once; the paused job sits under Waiting only.

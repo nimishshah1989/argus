@@ -37,8 +37,8 @@ async function openBoard(page: Page, kiosk: boolean): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Live board' })).toBeAttached();
 }
 
-const liveTab = (page: Page) =>
-  page.getByRole('navigation', { name: 'Desk' }).getByRole('link', { name: 'Live', exact: true });
+/** The Desk's tabs stay on the board as the way back; Live is no longer a tab, so none is current (ADR 0450). */
+const deskTabs = (page: Page) => page.getByRole('navigation', { name: 'Desk' });
 const column = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 
 /**
@@ -112,7 +112,7 @@ test('sits in the Shell outside kiosk mode, and a wide screen opens the TV view'
   // The phone's closed menu keeps the rail out of the accessibility tree, so find it by address.
   // Bhaven's review rows 73 and 78: the rail's Desk link opens Mine, and the Desk's tab bar marks Live.
   await expect(page.locator('.v2-rail a[href="/desk/mine"]')).toBeAttached();
-  await expect(liveTab(page)).toHaveAttribute('aria-current', 'page');
+  await expect(deskTabs(page).locator('[aria-current="page"]')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Report a problem' })).toBeVisible();
   const tvView = page.getByRole('link', { name: 'Open TV view' });
   if (testInfo.project.name !== 'chromium') return expect(tvView).toBeHidden();
@@ -149,7 +149,7 @@ test('a stop row opens its ticket beside the board; the machine chip opens the m
   const pane = page.getByRole('region', { name: 'Ticket' });
   await expect(pane.getByRole('heading', { name: new RegExp(ticket.ref) })).toBeVisible();
   await expect(tile).toHaveAttribute('data-selected', 'true');
-  await expect(liveTab(page)).toHaveAttribute('aria-current', 'page');
+  await expect(deskTabs(page).locator('[aria-current="page"]')).toHaveCount(0);
   await pane.getByRole('link', { name: /Open tickets/ }).click();
   await expect(page).toHaveURL(/\/desk\/board$/);
   await expect(pane).toHaveCount(0);

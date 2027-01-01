@@ -58,6 +58,7 @@ Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backu
 | Photos   | Add machines from photos: plate reading, online lookup    | none       | 0380–0384 (all used)            |
 | Photos2  | Photos on Add machine (replaces Add from photos)          | none       | 0410–0411 (0410 used)           |
 | BhavenV  | Bhaven's video 30 Dec: Back names its page, log types     | none       | 0396–0399 (0396–0399 used)      |
+| DeskTabs | Desk Report and Live tabs become buttons (1 Jan 2027)     | none       | 0450                            |
 
 The next free numbers after these blocks are migration `0090` and ADR `0151`. A thread that is not in the table
 takes its numbers from there and adds its row here in the same pull request.
