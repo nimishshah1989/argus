@@ -17,7 +17,7 @@ const FILES = readdirSync(MIGRATIONS)
 
 // deploy.sh takes a database snapshot only when this says something is waiting, then reads the number.
 it('says how many migrations are waiting, before and after they are applied', async () => {
-  const container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  const container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
   const pool = new Pool({ connectionString: container.getConnectionUri(), max: 1 });
   const pending = async () =>
     (

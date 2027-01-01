@@ -69,7 +69,7 @@ const runMigration = () =>
   });
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
   const admin = new Client({ connectionString: container.getConnectionUri() });
   await admin.connect();
   await admin.query(

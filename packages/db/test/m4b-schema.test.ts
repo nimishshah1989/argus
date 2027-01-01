@@ -103,7 +103,7 @@ function databaseUrl(base: string, name: string): string {
 }
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
   const admin = new Client({ connectionString: container.getConnectionUri() });
   await admin.connect();
   await admin.query(`CREATE ROLE m4b_owner LOGIN CREATEDB CREATEROLE PASSWORD '${OWNER_PASSWORD}'`);

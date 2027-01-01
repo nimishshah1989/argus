@@ -193,6 +193,9 @@ INSERT INTO document (id, tenant_id, file_id, title, make, model, status, pages,
 INSERT INTO document_chunk (id, tenant_id, document_id, page, seq, section, body) VALUES
   ('10000000-0000-0000-0000-000000000051', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000050', 1, 0, 'Lubrication', 'Check the oil level every shift.'),
   ('20000000-0000-0000-0000-000000000051', '20000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000050', 1, 0, 'Lubrication', 'Check the oil level every shift.');
+INSERT INTO document_page (id, tenant_id, document_id, page, kind, body, status) VALUES
+  ('10000000-0000-0000-0000-000000000053', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000050', 1, 'text', 'Check the oil level every shift.', 'ok'),
+  ('20000000-0000-0000-0000-000000000053', '20000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000050', 1, 'text', 'Check the oil level every shift.', 'ok');
 INSERT INTO document_question (id, tenant_id, machine_id, question, asked_by_login_id) VALUES
   ('10000000-0000-0000-0000-000000000052', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000008', 'How often is the oil checked?', '10000000-0000-0000-0000-000000000003'),
   ('20000000-0000-0000-0000-000000000052', '20000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000008', 'How often is the oil checked?', '20000000-0000-0000-0000-000000000003');

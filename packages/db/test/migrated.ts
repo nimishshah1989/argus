@@ -5,11 +5,11 @@ import { installJobSchema } from '../src/install-jobs.js';
 
 const MIGRATIONS = new URL('../migrations/', import.meta.url);
 
-/** A postgres:16-alpine container with the migrations applied raw as the superuser, then the job schema and seed. */
+/** A pgvector/pgvector:pg16 container with the migrations applied raw as the superuser, then the job schema and seed. */
 export async function startMigratedDb(
   options: { through?: string; seed?: boolean } = {},
 ): Promise<{ container: StartedPostgreSqlContainer; client: Client; url: string }> {
-  const container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  const container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
   const url = container.getConnectionUri();
   const client = new Client({ connectionString: url });
   await client.connect();

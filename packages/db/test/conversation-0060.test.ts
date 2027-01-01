@@ -48,7 +48,7 @@ const insertFile = (kind: string, bytes: number, name: string | null = null) =>
 const directKey = (a: string, b: string) => [a, b].sort().join(':');
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
   const admin = new Client({ connectionString: container.getConnectionUri() });
   await admin.connect();
   await admin.query(

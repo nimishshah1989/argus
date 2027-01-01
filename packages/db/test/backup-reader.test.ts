@@ -58,7 +58,7 @@ async function counts(url: string): Promise<Record<string, number>> {
 const ready = () => withClient(ownerUrl, async (c) => (await c.query(READY_SQL)).rows[0].ready);
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
   await withClient(container.getConnectionUri(), async (admin) => {
     await admin.query(
       `CREATE ROLE backup_owner LOGIN CREATEDB CREATEROLE PASSWORD '${OWNER_PASSWORD}'`,

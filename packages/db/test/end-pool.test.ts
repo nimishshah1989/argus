@@ -6,7 +6,7 @@ import { endPool } from './end-pool.js';
 let container: StartedPostgreSqlContainer;
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
 }, 120_000);
 
 afterAll(async () => {

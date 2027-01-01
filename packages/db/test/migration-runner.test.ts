@@ -141,6 +141,11 @@ const ARTIFACTS: Record<string, string> = {
        WHERE table_schema = 'public' AND table_name = 'ticket' AND column_name = 'pm_draft') AS installed`,
   '0095_emergency.sql': `SELECT to_regclass('public.emergency') IS NOT NULL
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_emergency') AS installed`,
+  '0086_manual_library.sql': `SELECT to_regclass('public.document_page') IS NOT NULL
+    AND EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector')
+    AND EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'document_chunk' AND column_name = 'embedding') AS installed`,
   // 0060 already made file_content_kinds; 0080's version is the one that names 'voice'.
   '0085_manuals.sql': `SELECT to_regclass('public.document') IS NOT NULL
     AND to_regclass('public.document_chunk') IS NOT NULL
@@ -205,7 +210,7 @@ interface TestDatabase {
 async function withRunnerDatabases(
   run: (createDatabase: () => Promise<TestDatabase>) => Promise<void>,
 ): Promise<void> {
-  const container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  const container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
   const admin = new Pool({ connectionString: container.getConnectionUri(), max: 1 });
   const pools: Pool[] = [];
   let sequence = 0;
@@ -747,7 +752,7 @@ it('stops the cutover with the list of duplicate breakdowns', async () => {
 }, 120_000);
 
 it('runs every migration as a non-superuser database owner', async () => {
-  const container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  const container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
   const admin = new Pool({ connectionString: container.getConnectionUri(), max: 1 });
   try {
     await admin.query(

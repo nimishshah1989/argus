@@ -9,7 +9,7 @@ let container: StartedPostgreSqlContainer;
 let pool: Pool;
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
   pool = new Pool({ connectionString: container.getConnectionUri() });
   await pool.query(
     readFileSync(new URL('../migrations/0001_schema_v1.sql', import.meta.url), 'utf8'),

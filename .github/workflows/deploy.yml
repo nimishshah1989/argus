@@ -65,6 +65,15 @@ jobs:
           done
           echo "repos=$tags" >> "$GITHUB_OUTPUT"
           echo "reg=$REG" >> "$GITHUB_OUTPUT"
+          # The manual reader (ADR 0166) has its own tag: services/reader's git tree hash, so it is rebuilt only when
+          # that folder changes and most releases reuse the image already in both registries.
+          RTAG="$(git rev-parse HEAD:services/reader)"
+          echo "reader_tag=$RTAG" >> "$GITHUB_OUTPUT"
+          if aws ecr describe-images --repository-name "$APP-reader" --image-ids imageTag="$RTAG" >/dev/null 2>&1; then
+            echo "reader=" >> "$GITHUB_OUTPUT"
+          else
+            echo "reader=-t $REG/$APP-reader:$RTAG" >> "$GITHUB_OUTPUT"
+          fi
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ env.AWS_STAGING_ROLE_ARN }}
@@ -76,6 +85,8 @@ jobs:
         env:
           PROD_REG: ${{ steps.prod_missing.outputs.reg }}
           PROD_REPOS: ${{ steps.prod_missing.outputs.repos }}
+          PROD_READER: ${{ steps.prod_missing.outputs.reader }}
+          READER_TAG: ${{ steps.prod_missing.outputs.reader_tag }}
           REG: ${{ steps.staging_ecr.outputs.registry }}
         run: |
           staging=""
@@ -91,6 +102,10 @@ jobs:
           done
           if [ -n "$PROD_REPOS$staging" ] && [ "$TAG" != "$GITHUB_SHA" ]; then echo "image $TAG not in ECR"; exit 1; fi
           if [ -n "$PROD_REPOS$staging" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
+          r="$PROD_READER"
+          aws ecr describe-images --repository-name "$APP-reader" --image-ids imageTag="$READER_TAG" >/dev/null 2>&1 ||
+            r="$r -t $REG/$APP-reader:$READER_TAG"
+          echo "reader=$r" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v4
         if: steps.missing.outputs.build == 'true'
         with:
@@ -106,15 +121,18 @@ jobs:
       - run: pnpm build:web
         if: steps.missing.outputs.build == 'true'
       - uses: docker/setup-qemu-action@v3
-        if: steps.missing.outputs.build == 'true'
+        if: steps.missing.outputs.build == 'true' || steps.missing.outputs.reader != ''
       - uses: docker/setup-buildx-action@v3
-        if: steps.missing.outputs.build == 'true'
+        if: steps.missing.outputs.build == 'true' || steps.missing.outputs.reader != ''
       - name: Build and push the server image
         if: steps.missing.outputs.server != ''
         run: docker buildx build --platform linux/arm64 -f infra/server.Dockerfile ${{ steps.missing.outputs.server }} --push .
       - name: Build and push the web image
         if: steps.missing.outputs.web != ''
         run: docker buildx build --platform linux/arm64 -f infra/web.Dockerfile --build-context dist=apps/web/dist ${{ steps.missing.outputs.web }} --push infra
+      - name: Build and push the reader image
+        if: steps.missing.outputs.reader != ''
+        run: docker buildx build --platform linux/arm64 ${{ steps.missing.outputs.reader }} --push services/reader
 
   # The demo and prospect trials (Argus Staging) take the release first. The demo keeps its own machine and database:
   # only the image tag and the demo's own scripts move (reset.sh release: migrate and restart, no rebuild).
@@ -141,7 +159,8 @@ jobs:
           if [ -z "$INSTANCE_ID" ] || [ "$INSTANCE_ID" = "None" ]; then
             echo "::error::no running argus-demo instance: the demo is NOT on $TAG"; exit 1
           fi
-          PAYLOAD=$(tar czf - -C infra/demo/instance docker-compose.yml reset.sh update.sh | base64 -w0)
+          git rev-parse HEAD:services/reader > infra/demo/instance/reader.tag
+          PAYLOAD=$(tar czf - -C infra/demo/instance docker-compose.yml reset.sh update.sh reader.tag | base64 -w0)
           CMD="cd /opt/demo && echo $PAYLOAD | base64 -d | tar xz -C /opt/demo && chmod 755 reset.sh update.sh"
           CMD="$CMD && for i in 1 2 3 4 5 6; do /opt/demo/update.sh $TAG && exit 0; echo 'retrying in 60 s'; sleep 60; done; exit 1"
           jq -n --arg cmd "$CMD" '{commands: [$cmd], executionTimeout: ["1500"]}' > params.json
@@ -199,6 +218,7 @@ jobs:
             echo "no running $APP-server instance"; exit 1
           fi
           if [ "$ACTION" = rollback ]; then RUN="rollback"; else RUN="deploy $TAG"; fi
+          git rev-parse HEAD:services/reader > infra/instance/reader.tag
           PAYLOAD=$(tar czf - -C infra docker-compose.yml instance | base64 -w0)
           jq -n --arg cmd "mkdir -p /opt/uptimo && echo $PAYLOAD | base64 -d | tar xz -C /opt/uptimo && chmod +x /opt/uptimo/instance/*.sh && /opt/uptimo/instance/deploy.sh $RUN" \
             '{commands: [$cmd], executionTimeout: ["1800"]}' > params.json

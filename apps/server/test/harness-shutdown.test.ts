@@ -34,7 +34,7 @@ describe('tolerate shutdown', () => {
   });
 
   it('T16 a stopped container emits 57P01 and the guarded pool still ends', async () => {
-    const container = await new PostgreSqlContainer('postgres:16-alpine').start();
+    const container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
     const url = container.getConnectionUri();
     const observed = new Pool({ connectionString: url, max: 1 });
     const guarded = new Pool({ connectionString: url, max: 1 });

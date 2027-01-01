@@ -16,7 +16,7 @@ let app: Pool;
 let boss: PgBoss;
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
   admin = new Pool({ connectionString: container.getConnectionUri(), max: 2 });
   for (const file of readdirSync(MIGRATIONS)
     .filter((name) => name.endsWith('.sql'))
