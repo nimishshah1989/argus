@@ -22,7 +22,7 @@ CREATE TABLE leave_request (
   to_day date NOT NULL,
   half_day boolean NOT NULL DEFAULT false,
   -- Calendar days, or 0.5: fixed when asked, so a later change of rules does not move a signed balance.
-  days numeric(5, 1) NOT NULL CHECK (days > 0 AND days <= 120),
+  days numeric(5, 1) NOT NULL CHECK (days > 0 AND days <= 120 AND days * 2 = trunc(days * 2)),
   reason text CHECK (reason IS NULL OR char_length(reason) <= 500),
   status text NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'approved', 'refused', 'cancelled')),
   -- [{ step, decision, by_login, at, note }] in the order signed (ADR 0430).
@@ -59,16 +59,19 @@ GRANT SELECT, INSERT, UPDATE ON leave_request TO app_user;
 GRANT SELECT ON leave_request TO app_backup;
 CREATE POLICY backup_read ON leave_request FOR SELECT TO app_backup USING (true);
 
--- An erased person's reasons go: they are the person's own words about their life. Only the router role runs this, as
--- 0150 does for floor log notes.
-GRANT SELECT (tenant_id, person_id, reason), UPDATE (reason) ON leave_request TO app_router;
+-- An erased person's reasons go: they are the person's own words about their life. The signers' notes on the person's
+-- requests go too, as they may name the person. Only the router role runs this, as 0150 does for floor log notes.
+GRANT SELECT (tenant_id, person_id, reason, signoffs), UPDATE (reason, signoffs) ON leave_request TO app_router;
 CREATE POLICY router_definer ON leave_request TO app_router USING (true) WITH CHECK (true);
 CREATE FUNCTION person_erased_scrub_leave() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
   IF NOT pg_has_role(session_user, 'app_router', 'member') THEN RETURN NEW; END IF;
-  UPDATE leave_request SET reason = NULL
-   WHERE tenant_id = OLD.tenant_id AND person_id = OLD.id AND reason IS NOT NULL;
+  UPDATE leave_request
+     SET reason = NULL,
+         signoffs = COALESCE(
+           (SELECT jsonb_agg(s || '{"note": null}'::jsonb) FROM jsonb_array_elements(signoffs) AS s), '[]'::jsonb)
+   WHERE tenant_id = OLD.tenant_id AND person_id = OLD.id;
   RETURN NEW;
 END $$;
 ALTER FUNCTION person_erased_scrub_leave() OWNER TO app_router;
