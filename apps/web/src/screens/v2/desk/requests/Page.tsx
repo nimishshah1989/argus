@@ -2,8 +2,9 @@
 import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getMe } from '../../../../api.js';
+import { mayOpenDesk } from '../../../../roles.js';
 import { useFloorData } from '../../../../faces/floor/use-floor.js';
 import { BottomSheet } from '../../../../ui/v2/bottom-sheet.js';
 import { Button, LinkButton, PageActions } from '../../../../ui/v2/button.js';
@@ -20,6 +21,7 @@ import {
   merged,
   REQUESTS_PATH,
   WAITING_VIEW,
+  FLOOR_REQUESTS_PATH,
   type RequestRow,
   type RequestSheet,
   type RequestSource,
@@ -170,6 +172,10 @@ export function DeskRequestsPage(): ReactNode {
   const drawer = useDrawer(sources);
   // From the Actions board the signer lands on what waits for them, under Actions, not on their own list.
   const waitingOnly = useSearchParams()[0].get('show') === WAITING_VIEW;
+  const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
+  // A Floor login (an operator) typing the Desk address gets the same page in its own frame.
+  if (role !== undefined && !mayOpenDesk(role))
+    return <Navigate to={FLOOR_REQUESTS_PATH} replace />;
   return (
     <DeskFrame
       title={t(waitingOnly ? 'requests.waitingTitle' : 'requests.title')}

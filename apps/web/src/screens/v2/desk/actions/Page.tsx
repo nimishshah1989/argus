@@ -6,6 +6,7 @@ import { Navigate } from 'react-router-dom';
 import type { ApprovalsReply } from '@uptimo/shared';
 import { getMe } from '../../../../api.js';
 import { describeFailure, holdsAny } from '../../../../data/index.js';
+import { Notice } from '../../../../ui/v2/notice.js';
 import { ScreenStates, type Loaded } from '../../../../ui/v2/screen-states.js';
 import { useApprovals, useDecide } from '../../approvals/data.js';
 import { DeskFrame } from '../Frame.js';
@@ -118,6 +119,8 @@ export function DeskActionsPage(): ReactNode {
       : { state: 'loading', retry };
   return (
     <DeskFrame title={t('deskActions.title')} current="actions">
+      {/* Leave that could not be read must not look like nothing waiting. */}
+      {requests.some((s) => s.failed) ? <Notice tone="loss" title={t('requests.failed')} /> : null}
       <ScreenStates loaded={loaded}>
         {(board) => <ActionsBoardView board={board} acts={acts} />}
       </ScreenStates>

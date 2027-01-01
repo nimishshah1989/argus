@@ -31,6 +31,7 @@ import {
   leaveFiledBy,
   leaveOfPerson,
   liveLeaveBetween,
+  lockPersonLeave,
   saveSignoffs,
   waitingLeave,
   type LeaveRecord,
@@ -169,6 +170,7 @@ export async function fileLeave(call: LeaveCall, body: LeaveFile): Promise<Outco
     to: body.to,
     halfDay: body.halfDay ?? false,
   };
+  await lockPersonLeave(tx, actor.tenantId, personId);
   const existing = await liveLeaveBetween(tx, actor.tenantId, {
     from: n.from,
     to: n.to,

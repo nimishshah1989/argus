@@ -45,7 +45,8 @@ export function useLeaveSource(): RequestSource {
     toSign: home ? home.toSign.map((r) => leaveRow(t, r, home.steps)) : [],
     ready: home !== undefined,
     failed: read.isError,
-    canStart: home !== undefined && (home.me !== null || home.canFileForOthers),
+    canStart:
+      home !== undefined && (home.me !== null || (home.canFileForOthers && home.people.length > 0)),
     sign: async (id, decision, reason) =>
       signedNote(
         t,

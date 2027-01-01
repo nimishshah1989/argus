@@ -7,6 +7,7 @@ import { describeFailure } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
 import { Field } from '../../../ui/v2/form-sheet.js';
 import { Panel } from '../../../ui/v2/panel.js';
+import { Skeleton } from '../../../ui/v2/screen-states.js';
 import { useSaveSetting, useSettingsRows } from './request-data.js';
 import './request-settings.css';
 import {
@@ -237,7 +238,19 @@ export function RequestSettings({ allowed }: { allowed: boolean }): ReactNode {
   const { t } = useTranslation();
   const rows = useSettingsRows(allowed);
   const save = useSaveSetting();
-  if (!allowed || !rows.data) return null;
+  if (!allowed) return null;
+  if (rows.isError)
+    return (
+      <Panel title={t('steps.title')}>
+        <p role="alert" className="v2-seg v2-seg-loss">
+          {t('steps.readFailed', { message: describeFailure(rows.error) })}
+        </p>
+        <Button tier="secondary" small onClick={() => void rows.refetch()}>
+          {t('steps.retry')}
+        </Button>
+      </Panel>
+    );
+  if (!rows.data) return <Skeleton />;
   const settings = readRequestSettings(rows.data);
   // Keyed by what is stored, so a save or a reset draws the drafts again from the new setting.
   const stamp = JSON.stringify(settings.stored);

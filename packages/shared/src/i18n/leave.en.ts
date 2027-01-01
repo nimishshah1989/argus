@@ -39,6 +39,8 @@ export const leaveEn = {
   'requests.status.approved': 'Approved',
   'requests.status.refused': 'Refused',
   'requests.status.cancelled': 'Taken back',
+  'steps.retry': 'Try again',
+  'steps.readFailed': 'Could not read these settings: {{message}}',
   'leave.signed': '{{name}} {{decision}}',
   'leave.signedWhy': '{{name}} {{decision}}: {{note}}',
   'requests.refuseWhy': 'Why not? The person reads this',
@@ -67,7 +69,8 @@ export const leaveEn = {
   'leave.form.length': 'Length',
   'leave.form.full': 'Full days',
   'leave.form.half': 'Half day',
-  'leave.form.reason': 'Reason (only you and the people who sign see it)',
+  'leave.form.reason':
+    'Reason (only the person, whoever asked for them and the people who sign see it)',
   'leave.form.send': 'Send for approval',
   'leave.form.back': 'Go back',
   'leave.form.days': '{{days}} · signed by {{who}}',
