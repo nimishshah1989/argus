@@ -66,3 +66,105 @@
 .v2-app .requests-refuse input {
   width: 100%;
 }
+
+/* 1 Jan polish: a request is one row, not a card in a card. The kind's mark (colour by kind: leave blue as a day off
+   the plan, travel teal as money owed) left, the words in the middle, the buttons right; rows split by a thin line. */
+.v2-app .requests-list {
+  display: flex;
+  flex-direction: column;
+}
+.v2-app .requests-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-v2-line-soft);
+}
+.v2-app .requests-row:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.v2-app .requests-kind {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--color-v2-neutral-tint);
+  color: var(--color-v2-ink-2);
+}
+.v2-app .requests-kind:is([data-kind='leave'] *, [data-kind='leave']) {
+  background: var(--color-v2-plan-tint);
+  color: var(--color-v2-plan);
+}
+.v2-app .requests-kind:is([data-kind='travel'] *, [data-kind='travel']) {
+  background: color-mix(in oklab, var(--color-v2-cat-2) 14%, var(--color-v2-panel));
+  color: var(--color-v2-cat-2);
+}
+.v2-app .requests-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.v2-app .requests-main > p {
+  margin: 0;
+}
+.v2-app .requests-row .requests-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.v2-app .requests-facts {
+  color: var(--color-v2-ink);
+}
+.v2-app .requests-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+.v2-app .requests-side .requests-actions {
+  flex-wrap: nowrap;
+}
+/* A request with nothing to do (signed, or someone else's turn) draws no empty row under it on a phone. */
+.v2-app .requests-side:empty {
+  display: none;
+}
+/* Refuse asks why across the whole row. */
+.v2-app .requests-side:has(.requests-refuse) {
+  grid-column: 2 / -1;
+  align-items: stretch;
+}
+.v2-app .requests-list + *,
+.v2-app .v2-card.v2-pad > .v2-empty-line,
+.v2-app .v2-card.v2-pad .v2-empty-line {
+  padding-left: 0;
+  padding-right: 0;
+}
+/* The picker: the kind's mark beside its name and hint. */
+.v2-app .requests-pick {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.v2-app .requests-pick-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+@media (max-width: 760px) {
+  .v2-app .requests-side {
+    grid-column: 2 / -1;
+    align-items: flex-start;
+  }
+  .v2-app .requests-side .requests-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}

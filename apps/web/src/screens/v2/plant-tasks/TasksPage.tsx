@@ -15,7 +15,7 @@ import { listTasks, TASKS_KEY } from './api.js';
 import { categoryLabel, rangeFor, statusWords, tasksSheet, type RangeKey } from './model.js';
 import { NEW_TASK_PATH } from './paths.js';
 import { plantToday } from '../desk/model.js';
-import { TaskStatus } from './parts.js';
+import { RepeatMark, TaskStatus } from './parts.js';
 import { formatShortDate } from './words.js';
 import './plant-tasks.css';
 
@@ -37,7 +37,10 @@ function columns(config: Config | undefined, t: T, lang: string): Column<PlantTa
       cell: (r) => (
         <span className="v2-ptask-name">
           <span>{r.title}</span>
-          <span className="v2-sub">{[r.ref, r.location].filter(Boolean).join(' · ')}</span>
+          <span className="v2-sub v2-ptask-where">
+            {[r.ref, r.location].filter(Boolean).join(' · ')}
+            {r.repeats ? <RepeatMark /> : null}
+          </span>
         </span>
       ),
     },
@@ -75,6 +78,21 @@ function columns(config: Config | undefined, t: T, lang: string): Column<PlantTa
   ];
 }
 
+/**
+ * A column no row fills says nothing (1 Jan polish: a plant with no categories saw an empty Category column, and a
+ * week with nothing done an empty Done by): it is left out until a row has a value for it.
+ */
+const FILLED: Partial<Record<string, (r: PlantTaskItem) => boolean>> = {
+  category: (r) => Boolean(r.category),
+  checks: (r) => r.checksTotal > 0,
+  doneBy: (r) => Boolean(r.closedByName),
+};
+const shown = (cols: Column<PlantTaskItem>[], items: PlantTaskItem[]) =>
+  cols.filter((c) => {
+    const filled = FILLED[c.key];
+    return !filled || items.some(filled);
+  });
+
 function Table({ items, config }: { items: PlantTaskItem[]; config: Config | undefined }) {
   const { t, i18n } = useTranslation();
   return (
@@ -82,15 +100,19 @@ function Table({ items, config }: { items: PlantTaskItem[]; config: Config | und
       rows={items}
       rowKey={(r) => r.ticketId ?? `${r.seriesId}:${r.day}`}
       rowLabel={(r) => r.title}
-      columns={columns(config, t, i18n.language)}
+      columns={shown(columns(config, t, i18n.language), items)}
       filters={[]}
       selects={[
-        {
-          key: 'category',
-          label: t('ptask.col.category'),
-          all: t('ptask.chip.all'),
-          value: (r) => categoryLabel(config, r.category),
-        },
+        ...(items.some((r) => r.category)
+          ? [
+              {
+                key: 'category',
+                label: t('ptask.col.category'),
+                all: t('ptask.chip.all'),
+                value: (r: PlantTaskItem) => categoryLabel(config, r.category),
+              },
+            ]
+          : []),
         {
           key: 'assignee',
           label: t('ptask.col.assignee'),
@@ -110,6 +132,7 @@ function Table({ items, config }: { items: PlantTaskItem[]; config: Config | und
         search: t('ptask.page.title'),
         showing: t('v2p.showing'),
         noResults: t('ptask.empty'),
+        empty: t('ptask.empty'),
         open: t('ptask.today.open'),
       }}
       headed

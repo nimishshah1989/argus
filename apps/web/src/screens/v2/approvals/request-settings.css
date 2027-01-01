@@ -51,3 +51,14 @@
     align-items: stretch;
   }
 }
+/* 1 Jan polish: on a laptop each field is as wide as what it holds ("Approved by", a role, a number of days), not a
+   third of a 1,200 px card, and the buttons close the row. */
+@media (min-width: 1280px) {
+  .v2-app .approvals-step {
+    grid-template-columns: 4em minmax(12rem, 18rem) minmax(14rem, 22rem) minmax(8rem, 11rem) auto;
+    justify-content: start;
+  }
+  .v2-app .approvals-steps .approvals-step:not(:has(.approvals-step-n)) {
+    grid-template-columns: minmax(12rem, 22rem) minmax(8rem, 11rem) auto;
+  }
+}

@@ -204,3 +204,53 @@
 .v2-travel-steps li[data-signed] {
   border-left-color: var(--color-v2-gain);
 }
+
+/* 1 Jan polish: the month's state sits on the month's line as its tag and one quiet line, not a card of its own. */
+.v2-travel-state {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.v2-travel-state > .v2-sub {
+  margin: 0;
+}
+
+/* "For": label and picker on one line at the month line's far end. */
+.v2-travel-month .v2-travel-for {
+  flex: 0 1 18rem;
+}
+
+/* Remark (or a signer's note), the month's worth and the button share one line; a phone stacks them. */
+.v2-travel-inline {
+  flex: 1 1 18rem;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.v2-travel-inline > span {
+  flex: none;
+}
+
+.v2-travel-inline > input {
+  flex: 1;
+}
+
+.v2-travel-sign .v2-travel-worth {
+  flex: none;
+}
+
+@media (max-width: 760px) {
+  .v2-travel-inline {
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .v2-travel-sign .v2-travel-worth {
+    flex: 1;
+    text-align: left;
+  }
+}

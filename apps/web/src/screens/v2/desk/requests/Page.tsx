@@ -27,7 +27,8 @@ import {
   type RequestSource,
 } from './kinds.js';
 import { useRequestSources as useSources } from './sources.js';
-import { RequestList } from './RequestList.js';
+import { Icon } from '../../../../ui/v2/icons.js';
+import { KIND_ICON, RequestList } from './RequestList.js';
 import './requests.css';
 
 type Opened = null | 'pick' | RequestSource['kind'];
@@ -45,8 +46,13 @@ function Picker(p: { sources: RequestSource[]; onPick: (s: RequestSource) => voi
           className="v2-btn v2-btn-secondary requests-pick"
           onClick={() => p.onPick(s)}
         >
-          <span className="requests-pick-label">{s.label}</span>
-          {s.hint ? <span className="v2-sub">{s.hint}</span> : null}
+          <span className="requests-kind" data-kind={s.kind} aria-hidden="true">
+            <Icon name={KIND_ICON[s.kind]} size={18} />
+          </span>
+          <span className="requests-pick-words">
+            <span className="requests-pick-label">{s.label}</span>
+            {s.hint ? <span className="v2-sub">{s.hint}</span> : null}
+          </span>
         </button>
       ))}
     </div>
@@ -105,7 +111,10 @@ function ToSignPanel(p: { sources: RequestSource[]; always: boolean }) {
         {toSign.length ? (
           <RequestList rows={toSign} sources={p.sources} showName={() => true} onDone={setDone} />
         ) : (
-          <p className="v2-sub">{t('requests.toSign.none')}</p>
+          <p className="v2-empty-line">
+            <Icon name="check" size={18} />
+            <span>{t('requests.toSign.none')}</span>
+          </p>
         )}
       </Panel>
     </>
@@ -113,7 +122,13 @@ function ToSignPanel(p: { sources: RequestSource[]; always: boolean }) {
 }
 
 /** Everything the reader asked for, for themselves or someone else, newest first, with the leave left. */
-function MinePanel(p: { sources: RequestSource[]; canStart: boolean; myName: string | undefined }) {
+function MinePanel(p: {
+  sources: RequestSource[];
+  canStart: boolean;
+  myName: string | undefined;
+  onNew?: () => void;
+  onStart?: () => void;
+}) {
   const { t } = useTranslation();
   const mine = merged(p.sources.map((s) => s.mine));
   const hints = p.sources.map((s) => s.summary).filter((h): h is string => Boolean(h));
@@ -123,7 +138,15 @@ function MinePanel(p: { sources: RequestSource[]; canStart: boolean; myName: str
       {mine.length ? (
         <RequestList rows={mine} sources={p.sources} showName={forSomeoneElse} />
       ) : (
-        <p className="v2-sub">{p.canStart ? t('requests.mine.none') : t('leave.noPerson')}</p>
+        <p className="v2-empty-line">
+          <Icon name="inbox" size={18} />
+          <span>{p.canStart ? t('requests.mine.none') : t('leave.noPerson')}</span>
+          {p.canStart && (p.onStart ?? p.onNew) ? (
+            <Button tier="secondary" small onClick={p.onStart ?? p.onNew}>
+              {t('requests.new')}
+            </Button>
+          ) : null}
+        </p>
       )}
     </Panel>
   );
@@ -137,6 +160,8 @@ function RequestsBody(p: {
   sources: RequestSource[];
   /** The Floor's own New request button; the Desk puts it in its head row instead. */
   onNew?: () => void;
+  /** Opens New request from the empty list's own line (both frames). */
+  onStart?: () => void;
   canStart: boolean;
   /** Reached from the Actions board: only what waits for the reader's signature. */
   waitingOnly?: boolean;
@@ -160,7 +185,13 @@ function RequestsBody(p: {
       {sources.some((s) => s.failed) ? <Notice tone="loss" title={t('requests.failed')} /> : null}
       <ToSignPanel sources={sources} always={p.waitingOnly === true} />
       {p.waitingOnly ? null : (
-        <MinePanel sources={sources} canStart={p.canStart} myName={user?.name} />
+        <MinePanel
+          sources={sources}
+          canStart={p.canStart}
+          myName={user?.name}
+          onNew={p.onNew}
+          onStart={p.onStart}
+        />
       )}
     </div>
   );
@@ -194,7 +225,12 @@ export function DeskRequestsPage(): ReactNode {
         ) : undefined
       }
     >
-      <RequestsBody sources={sources} canStart={drawer.canStart} waitingOnly={waitingOnly} />
+      <RequestsBody
+        sources={sources}
+        canStart={drawer.canStart}
+        waitingOnly={waitingOnly}
+        onStart={drawer.open}
+      />
     </DeskFrame>
   );
 }

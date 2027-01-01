@@ -28,11 +28,15 @@ export function MonthBar({
   month,
   thisMonth,
   onMonth,
+  state,
   aside,
 }: {
   month: string;
   thisMonth: string;
   onMonth: (month: string) => void;
+  /** Where the month stands, right after its arrows. */
+  state?: ReactNode;
+  /** Far right: whose month it is ("For"). */
   aside?: ReactNode;
 }) {
   const { t, i18n } = useTranslation();
@@ -56,6 +60,7 @@ export function MonthBar({
       >
         ›
       </button>
+      {state}
       <span className="v2-travel-spacer" />
       {aside}
     </div>
@@ -110,11 +115,15 @@ function useTripColumns(): Column<TravelTrip>[] {
 export function TripsTable({
   claim,
   actions,
+  remark = false,
 }: {
   claim: TravelClaim;
   actions?: (trip: TravelTrip) => ReactNode;
+  /** The person's remark as part of the table's sub line (a signer's page), never loose between two cards. */
+  remark?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const month = monthLabel(claim.month, i18n.language === 'gu' ? 'gu-IN' : 'en-IN');
   const columns = useTripColumns();
   const { totals } = claim;
   const amount = inr(totals.amountPaise);
@@ -133,10 +142,18 @@ export function TripsTable({
           })}
       words={{
         title: t('travel.trips'),
-        sub: t('travel.summary', { count: totals.trips, km: kmText(totals.km), amount }),
+        sub: [
+          totals.trips > 0
+            ? t('travel.summary', { count: totals.trips, km: kmText(totals.km), amount })
+            : null,
+          remark && claim.remark ? t('travel.remarkLine', { remark: claim.remark }) : null,
+        ]
+          .filter(Boolean)
+          .join(' · '),
         search: t('travel.trips'),
         showing: t('v2p.showing'),
         noResults: t('travel.none'),
+        empty: t(claim.canEdit ? 'travel.emptyLog' : 'travel.emptyRead', { month }),
       }}
     />
   );
@@ -145,36 +162,40 @@ export function TripsTable({
 const when = (iso: string, locale: string) =>
   new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 
-/** Where the month stands, in one line: not sent, waiting for whom, approved, or sent back and why. */
-export function StateNotice({ claim, action }: { claim: TravelClaim; action?: ReactNode }) {
+/**
+ * Where the month stands, as its status tag and one quiet line beside the month (1 Jan polish: "Not sent" took a whole
+ * card for one line). Sent back is a problem to act on, so it alone stays a red notice with the signer's reason.
+ */
+export function StateLine({ claim }: { claim: TravelClaim }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'gu' ? 'gu-IN' : 'en-IN';
-  if (claim.status === 'refused' && claim.refusal)
-    return (
-      <Notice tone="loss" title={t('travel.status.refused')} action={action}>
-        {claim.refusal.note
-          ? t('travel.state.refused', { name: claim.refusal.byName, note: claim.refusal.note })
-          : t('travel.state.refusedNoNote', { name: claim.refusal.byName })}
-      </Notice>
-    );
-  if (claim.status === 'waiting')
-    return (
-      <Notice tone="plan" title={t('travel.status.waiting')} action={action}>
-        {t('travel.state.waiting', {
+  if (claim.status === 'refused') return <StatusTag status="refused" />;
+  const line =
+    claim.status === 'waiting'
+      ? t('travel.state.waiting', {
           when: claim.sentAt ? when(claim.sentAt, locale) : '',
           who: waitsFor(t, claim.waitingRoles) ?? '',
-        })}
-      </Notice>
-    );
-  if (claim.status === 'approved')
-    return (
-      <Notice tone="neutral" icon="check" title={t('travel.status.approved')} action={action}>
-        {t('travel.state.approved')}
-      </Notice>
-    );
+        })
+      : claim.status === 'approved'
+        ? t('travel.state.approved')
+        : t('travel.state.draft');
   return (
-    <Notice tone="neutral" title={t('travel.status.draft')} action={action}>
-      {t('travel.state.draft')}
+    <span className="v2-travel-state">
+      <StatusTag status={claim.status} />
+      <span className="v2-sub">{line}</span>
+    </span>
+  );
+}
+
+/** A month sent back: who sent it back and why, as a red notice above the trips (it is the one thing to act on). */
+export function RefusedNotice({ claim }: { claim: TravelClaim }) {
+  const { t } = useTranslation();
+  if (claim.status !== 'refused' || !claim.refusal) return null;
+  return (
+    <Notice tone="loss" title={t('travel.status.refused')}>
+      {claim.refusal.note
+        ? t('travel.state.refused', { name: claim.refusal.byName, note: claim.refusal.note })
+        : t('travel.state.refusedNoNote', { name: claim.refusal.byName })}
     </Notice>
   );
 }
@@ -220,18 +241,17 @@ export function SignBar({
   const [note, setNote] = useState('');
   return (
     <section className="v2-card v2-pad v2-travel-sign" aria-label={t('travel.approve')}>
-      <label className="v2-travel-field" data-wide>
-        <span>{t('travel.signNote')}</span>
-        <input
-          value={note}
-          maxLength={200}
-          placeholder={t('travel.refuseNote')}
-          onChange={(e) => setNote(e.target.value)}
-        />
-      </label>
       {error ? <ErrorNotice error={describeFailure(error)} /> : null}
       <div className="v2-travel-foot">
-        <span className="v2-travel-spacer" />
+        <label className="v2-travel-field v2-travel-inline">
+          <span>{t('travel.signNote')}</span>
+          <input
+            value={note}
+            maxLength={200}
+            placeholder={t('travel.refuseNote')}
+            onChange={(e) => setNote(e.target.value)}
+          />
+        </label>
         <Button
           tier="ghost"
           disabled={pending || !note.trim()}
