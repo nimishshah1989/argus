@@ -5,6 +5,7 @@ import type { LeaveHomeReply, LeaveRequest } from '@uptimo/shared/leave';
 import type { PillTone } from '../../../../ui/v2/key-pill.js';
 import type { IconName } from '../../../../ui/v2/icons.js';
 import { plantDay } from '../../../../ui/v2/format.js';
+import { whoOf } from '../../approvals/requests-model.js';
 
 /** The pure words and rules of the Desk's leave section (ADR 0431): what each row says, and the form's checks. */
 
@@ -15,7 +16,12 @@ export const STATUS_LOOK: Record<LeaveRequest['status'], { tone: PillTone; icon:
   cancelled: { tone: 'neutral', icon: 'close' },
 };
 
+/** "Tue 02-Feb-2027 to Fri 05-Feb-2027"; a day never breaks at its dashes (non-breaking hyphens). */
 export function datesText(t: TFunction, r: Pick<LeaveRequest, 'from' | 'to'>): string {
+  return rawDates(t, r).replace(/-/g, '\u2011');
+}
+
+function rawDates(t: TFunction, r: Pick<LeaveRequest, 'from' | 'to'>): string {
   return r.from === r.to
     ? t('leave.dates.one', { day: plantDay(r.from, true) })
     : t('leave.dates.range', { from: plantDay(r.from, true), to: plantDay(r.to, true) });
@@ -86,7 +92,22 @@ export function formNote(t: TFunction, home: LeaveHomeReply, v: LeaveFormValues)
 }
 
 /** A leave request as a row of "My requests". */
-export function leaveRow(t: TFunction, r: LeaveRequest): import('./kinds.js').RequestRow {
+/** "a supervisor", "a head, the plant head or an admin": who the step with this label waits for. */
+export function waitsFor(
+  t: TFunction,
+  steps: readonly ApprovalStep[],
+  label: string | null,
+): string | null {
+  if (label === null) return null;
+  const step = steps.find((s) => s.label === label);
+  return step ? t(`requests.who.${whoOf(step.roles)}`) : label;
+}
+
+export function leaveRow(
+  t: TFunction,
+  r: LeaveRequest,
+  steps: readonly ApprovalStep[],
+): import('./kinds.js').RequestRow {
   const signed = r.signoffs.map((s) =>
     t('leave.signed', {
       step: s.stepLabel,
@@ -99,10 +120,11 @@ export function leaveRow(t: TFunction, r: LeaveRequest): import('./kinds.js').Re
     kind: 'leave',
     id: r.id,
     personName: r.personName,
-    title: r.typeLabel,
-    detail: `${datesText(t, r)} · ${daysText(t, r)}`,
+    // "Earned leave · 4 days" on the title line, the dates alone below: nothing to break on a phone.
+    title: `${r.typeLabel} · ${daysText(t, r)}`,
+    detail: datesText(t, r),
     status: r.status,
-    waitingOn: r.waitingOn,
+    waitingOn: r.status === 'waiting' ? waitsFor(t, steps, r.waitingOn) : null,
     trail: signed.length ? signed.join(' · ') : null,
     note: r.reason,
     sortAt: r.createdAt,

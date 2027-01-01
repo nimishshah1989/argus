@@ -1,11 +1,7 @@
 /* eslint-disable i18next/no-literal-string -- field names, kinds and setting keys only; every visible word goes through t() */
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  APPROVAL_STEPS_SETTING,
-  REQUEST_KINDS,
-  type RequestKind,
-} from '@uptimo/shared/approval-steps';
+import { APPROVAL_STEPS_SETTING, type RequestKind } from '@uptimo/shared/approval-steps';
 import { LEAVE_SETTINGS_KEY } from '@uptimo/shared/leave';
 import { describeFailure } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
@@ -29,6 +25,9 @@ import {
 } from './requests-model.js';
 
 type Save = ReturnType<typeof useSaveSetting>;
+
+/** The kinds a person can ask for today; travel joins when its screens ship (a way in to nothing is never shown). */
+const LIVE_KINDS: readonly RequestKind[] = ['leave'];
 
 function SaveLine(p: { save: Save; saving: string; okKey: 'steps.saved' | 'leaveTypes.saved' }) {
   const { t } = useTranslation();
@@ -245,7 +244,7 @@ export function RequestSettings({ allowed }: { allowed: boolean }): ReactNode {
   return (
     <>
       <Panel title={t('steps.title')} sub={t('steps.sub')}>
-        {REQUEST_KINDS.map((kind) => (
+        {LIVE_KINDS.map((kind) => (
           <KindSteps key={`${kind}:${stamp}`} kind={kind} settings={settings} save={save} />
         ))}
         <p className="v2-sub">{t('steps.rule')}</p>

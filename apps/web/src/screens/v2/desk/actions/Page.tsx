@@ -107,7 +107,7 @@ export function DeskActionsPage(): ReactNode {
   const model: ActionsBoard | undefined = read.data
     ? boardOf({ reply: read.data, codeOf, me: me?.name ?? '' }, [
         ...approvalCards(approvals, (name) => t('deskActions.sentBy', { name })),
-        ...requestCards(requests, (step) => t('requests.waitingOn', { step })),
+        ...requestCards(requests, (who) => t('requests.waitingFor', { who })),
       ])
     : undefined;
   const retry = () => void read.refetch();

@@ -22,7 +22,7 @@ export interface RequestRow {
   /** The facts on one line: "Mon 04-May-2031 to Wed 06-May-2031 · 3 days". */
   detail: string;
   status: RequestStatus;
-  /** The label of the step it waits on, when waiting. */
+  /** Who it waits for, in words ("a supervisor"), while waiting; the page says "Waiting for …". */
   waitingOn: string | null;
   /** Who signed so far, one line. */
   trail: string | null;
