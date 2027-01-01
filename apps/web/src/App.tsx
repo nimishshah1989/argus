@@ -84,6 +84,8 @@ const DeskFixPage = page(() => import('./screens/v2/desk/FixFinder.js'), 'DeskFi
 const TravelMinePage = page(() => import('./screens/v2/travel/pages.js'), 'TravelMinePage');
 const TravelTeamPage = page(() => import('./screens/v2/travel/team-pages.js'), 'TravelTeamPage');
 const TravelClaimPage = page(() => import('./screens/v2/travel/team-pages.js'), 'TravelClaimPage');
+const NewTaskPage = page(() => import('./screens/v2/plant-tasks/NewTaskPage.js'), 'NewTaskPage');
+const TasksPage = page(() => import('./screens/v2/plant-tasks/TasksPage.js'), 'TasksPage');
 const AddBreakdownPage = page(
   () => import('./screens/v2/breakdown-add/Page.js'),
   'AddBreakdownPage',
@@ -160,7 +162,7 @@ const FLOOR_PHONE_ROUTES = (
   </>
 );
 
-/** The chats: their own page, and inside the Desk's frame (ADR 0347); the Desk's Actions board and travel claims (ADR 0420). */
+/** The chats: their own page, and inside the Desk's frame (ADR 0347); the Desk's Actions, Plant tasks and travel claims (ADR 0420) pages. */
 const CHAT_ROUTES = (
   <>
     <Route path="/chat" element={<ChatRoute />} />
@@ -171,6 +173,9 @@ const CHAT_ROUTES = (
     <Route path="/desk/travel" element={<TravelMinePage />} />
     <Route path="/desk/travel/team" element={<TravelTeamPage />} />
     <Route path="/desk/travel/claims/:id" element={<TravelClaimPage />} />
+    {/* Plant tasks (ADR 0450): the full list and New task, inside the Desk's frame. */}
+    <Route path="/desk/tasks" element={<TasksPage />} />
+    <Route path="/desk/tasks/new" element={<NewTaskPage />} />
   </>
 );
 

@@ -20,7 +20,7 @@ import type {
   LeaveTeamReply,
 } from '@uptimo/shared/leave';
 import { refuse, type Refusal } from '../../kernel/index.js';
-import { activePeople, activePerson, peopleInRoles } from '../identity/index.js';
+import { activePeople, activePerson, peopleInRoles, personsOfLogins } from '../identity/index.js';
 import { notify } from '../notifications/index.js';
 import { audit } from '../ops/index.js';
 import { approvalStepsOf, leaveSettingsOf, plantToday } from '../plant/index.js';
@@ -324,9 +324,13 @@ export async function cancelLeaveRequest(
 async function tellNext(call: LeaveCall, row: LeaveRecord, steps: ApprovalStep[]): Promise<void> {
   const next = row.status === 'waiting' ? waitingStep(steps, row.signoffs, row.days) : null;
   if (!next) return;
-  // Never the person it is for, nor whoever just signed: they may not sign a second step.
+  // Never the person it is for, nor whoever filed or signed it: they may not sign this step.
+  const done = await personsOfLogins(call.tx, [
+    ...(row.filedByLoginId ? [row.filedByLoginId] : []),
+    ...row.signoffs.map((s) => s.by_login),
+  ]);
   const to = (await peopleInRoles(call.tx, call.actor.tenantId, next.roles)).filter(
-    (p) => p !== row.personId && p !== call.actor.personId,
+    (p) => p !== row.personId && p !== call.actor.personId && !done.has(p),
   );
   await notify(call.tx, call.boss, {
     tenantId: call.actor.tenantId,

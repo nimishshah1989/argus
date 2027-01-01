@@ -16,6 +16,8 @@ export const LIST_NAMES = [
   // Bhaven's review row 36 (22 Dec): the factory setup Add machine picks from. A category's tag is its register's code.
   'machine_category',
   'machine_capacity',
+  // The kinds of plant task a company keeps: kaizen, tooling, cleaning ... (ADR 0450).
+  'task_category',
 ] as const;
 export type ListName = (typeof LIST_NAMES)[number];
 

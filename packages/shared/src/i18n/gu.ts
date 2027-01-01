@@ -111,6 +111,7 @@ import { pmBoardGu } from './pm-board.gu.js';
 import { pmTypesGu } from './pm-types.gu.js';
 import { teamReviewGu } from './team-review.gu.js';
 import { breakdownReviewGu } from './breakdown-review.gu.js';
+import { plantTasksGu } from './plant-tasks.gu.js';
 
 /** Gujarati placeholder (SPEC 1.11): the same keys, empty values, until real strings arrive (ticket 24). */
 export const gu = {
@@ -210,6 +211,7 @@ export const gu = {
   ...pmTypesGu,
   ...teamReviewGu,
   ...breakdownReviewGu,
+  ...plantTasksGu,
   ...logPulseGu,
   ...analyticsV2TeamMachinesGu,
   ...dashboardsGu,

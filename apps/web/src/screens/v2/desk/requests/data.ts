@@ -26,7 +26,8 @@ export function useLeave(enabled = true) {
 export function signCount(
   ...kinds: ({ toSign: readonly unknown[] } | undefined)[]
 ): number | undefined {
-  const read = kinds.filter((k) => k !== undefined);
+  // a reply without the list (an older server mid-release) leaves that kind out, never the page
+  const read = kinds.filter((k) => Array.isArray(k?.toSign)) as { toSign: readonly unknown[] }[];
   return read.length ? read.reduce((sum, k) => sum + k.toSign.length, 0) : undefined;
 }
 

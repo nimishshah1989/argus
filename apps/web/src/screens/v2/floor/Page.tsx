@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { readNote } from '@uptimo/domain/glossary';
 import { useTranslation } from 'react-i18next';
+import { TodayTasks } from '../plant-tasks/TaskCards.js';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { raiseTicket, tickets, type Ticket } from '../../../api.js';
 import { signoffRefusal, type Refusal } from '../../../components/signoff.js';
@@ -314,7 +315,10 @@ export function FloorMinePage(): ReactNode {
   return (
     <FloorFrame tabs={tabsModel(data?.maintenance, pathname, t)}>
       {data ? (
-        <MineList data={data} />
+        <>
+          <TodayTasks me={data.me} config={data.config} />
+          <MineList data={data} />
+        </>
       ) : (
         <FloorWaitingView
           title={t('floor.complaints')}
