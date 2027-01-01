@@ -18,7 +18,7 @@ const page = (n: number): PageReading => ({
   kind: 'scan',
   rotation: 0,
   confidence: 0.95,
-  markdown: `WIRING ${n}\nTerminal block X${n} feeds relay K${n}.`,
+  markdown: `WIRING ${n}\nThe coolant pump motor M${n} is fed from terminal block X${n} through overload relay K${n}, which trips when the pump draws too much current for longer than two seconds.`,
   second: `WIRING ${n} X${n} K${n}`,
   image: null,
   image_type: null,
