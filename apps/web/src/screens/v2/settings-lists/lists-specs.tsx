@@ -18,7 +18,8 @@ export type ListsPage =
   | 'location'
   | 'cell'
   | 'machine_category'
-  | 'machine_capacity';
+  | 'machine_capacity'
+  | 'task_category';
 type Flag = 'isVendor' | 'pausesSla' | 'needsLockout';
 
 const FLAG: Record<Flag, { labelKey: LabelKey; wordKey: LabelKey; only: string }> = {
@@ -181,7 +182,8 @@ type Stem =
   | 'location'
   | 'cell'
   | 'machineCategory'
-  | 'machineCapacity';
+  | 'machineCapacity'
+  | 'taskCategory';
 
 /** A list's page: its catalogue keys all follow `lists.<stem>.*`, so each list is named once. */
 const listPage = (
@@ -219,6 +221,8 @@ export const LIST_PAGES: readonly ListsPageSpec[] = [
   listPage('cell', 'cell', []),
   listPage('machine_category', 'machineCategory', [], { register: true }),
   listPage('machine_capacity', 'machineCapacity', []),
+  // Plant tasks (ADR 0450): the kinds New task offers (Kaizen, Tooling, Cleaning, 5S, Safety).
+  listPage('task_category', 'taskCategory', []),
 ];
 
 /** The hub's rows, from the one page config: a list added there appears with no screen code. */

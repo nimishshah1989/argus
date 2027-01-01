@@ -1,4 +1,3 @@
-/* eslint-disable i18next/no-literal-string -- class names, routes and data attributes only; every visible word goes through t() */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';

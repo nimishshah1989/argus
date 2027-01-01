@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
-import { canWork } from '@uptimo/domain';
+import { canWork, has, type Role } from '@uptimo/domain';
+import { isTaskOwner } from './repo/task-series.js';
 import { apiError, TICKET_PHOTOS_MAX, UPLOAD_MAX_BYTES } from '@uptimo/shared';
 import { contract, idOrNotFound, withTenant } from '../../kernel/index.js';
 import {
@@ -69,8 +70,15 @@ function guarded(
   };
 }
 
+/** Whoever works tickets, or the person a plant task is assigned to on that task (ADR 0450 point 9). */
+const mayAddAny = (auth: Auth): boolean => canWork(actorOf(auth));
+const mayAddSome = (auth: Auth): boolean =>
+  mayAddAny(auth) || has({ role: auth.role as Role, grants: auth.grants }, 'tickets.raise');
+
 async function addPhoto(tx: PoolClient, auth: Auth, request: FastifyRequest): Promise<Sent> {
   const ticketId = (request.params as Params).id;
+  if (!mayAddAny(auth) && !(await isTaskOwner(tx, auth.tenantId, ticketId, auth.personId ?? null)))
+    return FORBIDDEN;
   const bytes = Buffer.isBuffer(request.body) ? request.body : Buffer.alloc(0);
   const kind = sniff(bytes);
   if (!kind.ok) return { status: 422, body: apiError('validation', kind.problem, 'file') };
@@ -143,7 +151,7 @@ export function registerPhotoRoutes(app: FastifyInstance, pool: Pool): void {
     scope.post(
       T,
       { bodyLimit: UPLOAD_MAX_BYTES, ...contract({ upload: [UPLOAD_MIME] }) },
-      guarded(pool, addPhoto, (auth) => canWork(actorOf(auth))),
+      guarded(pool, addPhoto, mayAddSome),
     );
     done();
   });

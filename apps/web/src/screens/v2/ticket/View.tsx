@@ -32,10 +32,14 @@ import { SlaTimers } from './SlaTimers.js';
 import { mayIssueSpares, SparesPicker } from '../spares/Picker.js';
 import './elevate-ticket.css';
 import { WorkChat } from '../chat/WorkChat.js';
+import { PlantTaskCard } from '../plant-tasks/TaskCards.js';
 
 const TICKET_CHAT = 'ticket' as const;
 /** Whoever works tickets adds photos to one (row 83). */
 const addsPhotos = (me: Me | undefined | null): boolean => holds(me?.role, 'tickets.work');
+/** A plant task's own person adds its photo too; the server checks the task is theirs (ADR 0450). */
+const addsPhotosTo = (ticket: TicketDetail['ticket'], me: Me | undefined | null): boolean =>
+  addsPhotos(me) || ticket.raisedChannel === 'task';
 
 export type TicketViewProps = {
   model: TicketModel;
@@ -323,6 +327,7 @@ export function TicketView(props: TicketViewProps): ReactNode {
         {signoffFirst ? <SignoffCard ticket={ticket} config={config} /> : null}
         <Head model={model} lockout={Boolean(ticket.lockout)} />
         <Actions {...props} />
+        <PlantTaskCard ticket={ticket} config={config} me={me} />
         <OpenPmRequests detail={detail} config={config} />
         {wantsLastTime(ticket) ? <LastTimeCard ticket={ticket} config={config} /> : null}
         {params.get('sla') === '1' ? <SlaTimers ticket={ticket} detailed config={config} /> : null}
@@ -331,7 +336,7 @@ export function TicketView(props: TicketViewProps): ReactNode {
         </Panel>
         <Minutes model={model} />
         <Report model={model} detail={detail} names={names} config={config} />
-        <TicketPhotos ticketId={ticket.id} canAdd={addsPhotos(me)} />
+        <TicketPhotos ticketId={ticket.id} canAdd={addsPhotosTo(ticket, me)} />
         <History model={model} />
         {detail.report && !detail.report.pmReport && mayIssueSpares(me) ? (
           <SparesPicker ticketId={ticket.id} />

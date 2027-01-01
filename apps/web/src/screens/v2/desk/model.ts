@@ -1,3 +1,4 @@
+import type { PlantTaskItem } from '@uptimo/shared';
 import type { TaskState } from '@uptimo/shared/tasks';
 import type { Config, Me, State, Ticket } from '../../../api.js';
 import type { ActionSpec } from '../../../components/actionSpecs.js';
@@ -12,6 +13,8 @@ export type DeskView = 'open' | 'mine' | 'pm' | 'team';
 
 /** The Open screen's segments, Breakdowns first. */
 export type Segment = 'breakdowns' | 'tasks' | 'work';
+/** The Work card's chip row (ADR 0450): every row, plant tasks only, or work requests only. */
+export type WorkKind = 'all' | 'tasks' | 'requests';
 
 /** Section ids of the Open screen's takeaways (`model.takeaways` keys). */
 export type OpenSection = 'desk.breakdowns' | 'desk.tasks';
@@ -42,6 +45,9 @@ export type OpenInput = {
   me: Me | undefined;
   filter: ChipFilter;
   segment: Segment;
+  /** Today's plant tasks (`/api/v1/plant-tasks`), for the Work card's category pills and repeat marks. */
+  tasks?: readonly PlantTaskItem[];
+  workKind?: WorkKind;
 };
 
 /** One tile of the "Machine status" strip. `pressed` is the tile the lists are filtered by. */
@@ -59,6 +65,8 @@ export type OpenCard = {
   machine: string;
   quick: ActionSpec | null;
   longest: boolean;
+  /** A plant task (ADR 0450): its category words and whether it comes from a repeat; null for any other ticket. */
+  task?: { category: string; repeats: boolean; kind: string; who: string } | null;
 };
 
 /** A follow-up task card: state pill, "reason · expected date" line, "Left by …" or "Follow-up task". */
@@ -92,13 +100,19 @@ export type OpenModel = {
   segments: { id: Segment; label: string; pressed: boolean }[];
   breakdowns: CardBlock<OpenCard> & { paused: { heading: string; cards: OpenCard[] } | null };
   tasks: CardBlock<TaskCard>;
-  work: CardBlock<OpenCard>;
+  work: CardBlock<OpenCard> & {
+    /** All / Plant tasks / Requests, with counts; null while the plant has no open plant task. */
+    chips: { id: WorkKind; label: string; pressed: boolean }[] | null;
+    /** "See all plant tasks" to `/desk/tasks`, shown with the chips. */
+    seeAll: string | null;
+  };
   /** "Closed without a report (n)"; null when there are none. */
   needsReport: { heading: string; hint: string; cards: ReportCard[] } | null;
   /** UX rule 60: one computed line per section; null when there is nothing worth saying. */
   takeaways: Takeaways;
   /** The words the View prints that are not list data. */
   words: {
+    workKinds: string;
     longest: string;
     pickTicket: string;
     ticketPane: string;

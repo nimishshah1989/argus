@@ -17,6 +17,15 @@ import * as repo from './repo/task-series.js';
 
 const OPEN = new Set(['open', 'working', 'waiting']);
 
+/** The task's checklist, photo rule and due time, or none when it carries no detail. */
+function detailParts(detail: repo.TaskTicketRow['detail']) {
+  return {
+    checklist: detail?.checklist ?? [],
+    needsPhoto: detail?.needsPhoto ?? false,
+    dueTime: detail?.dueTime ?? null,
+  };
+}
+
 function fromTicket(
   row: repo.TaskTicketRow,
   names: ReadonlyMap<string, string>,
@@ -40,6 +49,7 @@ function fromTicket(
     closedAt: row.closedAt,
     closedByName: row.closedById ? (names.get(row.closedById) ?? null) : null,
     repeats: row.seriesId != null,
+    ...detailParts(row.detail),
   };
 }
 
@@ -75,6 +85,9 @@ function upcoming(
         closedAt: null,
         closedByName: null,
         repeats: true,
+        checklist: s.detail.checklist.map(({ id, label }) => ({ id, label, ok: null })),
+        needsPhoto: s.detail.needsPhoto,
+        dueTime: s.detail.dueTime,
       });
     }
   }

@@ -60,7 +60,13 @@ export const repeatSchema = z.discriminatedUnion('every', [
     })
     .strict(),
   z
-    .object({ every: z.literal('month'), interval, on: monthOnSchema, ends: repeatEndSchema, except })
+    .object({
+      every: z.literal('month'),
+      interval,
+      on: monthOnSchema,
+      ends: repeatEndSchema,
+      except,
+    })
     .strict(),
 ]);
 export type Repeat = z.infer<typeof repeatSchema>;
@@ -137,7 +143,11 @@ export const answerChecklistSchema = z
     checks: z
       .array(
         z
-          .object({ id: z.string().min(1).max(40), ok: z.boolean().nullable(), note: z.string().max(500).optional() })
+          .object({
+            id: z.string().min(1).max(40),
+            ok: z.boolean().nullable(),
+            note: z.string().max(500).optional(),
+          })
           .strict(),
       )
       .max(60),
@@ -166,11 +176,17 @@ export const plantTaskItemSchema = z
     closedAt: z.string().nullable(),
     closedByName: z.string().nullable(),
     repeats: z.boolean(),
+    /** The checklist with its answers once raised; the plan's points, unanswered, for a day to come. */
+    checklist: z.array(taskCheckSchema),
+    needsPhoto: z.boolean(),
+    dueTime: z.string().nullable(),
   })
   .strict();
 export type PlantTaskItem = z.infer<typeof plantTaskItemSchema>;
 
-export const plantTasksReplySchema = z.object({ from: day, to: day, items: z.array(plantTaskItemSchema) }).strict();
+export const plantTasksReplySchema = z
+  .object({ from: day, to: day, items: z.array(plantTaskItemSchema) })
+  .strict();
 export type PlantTasksReply = z.infer<typeof plantTasksReplySchema>;
 
 export const plantTaskSeriesReplySchema = z

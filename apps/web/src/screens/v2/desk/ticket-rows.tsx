@@ -99,6 +99,33 @@ export function momentText(iso: string, now: string): string {
   return formatDateTime(iso, undefined, then.getFullYear() !== today.getFullYear());
 }
 
+/** The job's kind, its problem, and who reported it (or, for a plant task, who it is assigned to). */
+function WhatCell({ kind, problem, who }: { kind: string; problem: string; who: string }) {
+  return (
+    <span className="v2-desk-what">
+      <span className="v2-sub">{kind}</span>
+      <span>{problem}</span>
+      <span className="v2-sub">{who}</span>
+    </span>
+  );
+}
+
+/** A ticket's kind line and "Reported … by …" line. */
+function reportLines(
+  ticket: Ticket,
+  names: Record<string, string>,
+  now: string,
+  t: ReturnType<typeof useTranslation>['t'],
+): { kind: string; who: string } {
+  const kind = typeLine(ticket);
+  const who = ticket.reportedByPersonId ? names[ticket.reportedByPersonId] : undefined;
+  const at = momentText(ticket.reportedAt, now);
+  return {
+    kind: t(kind.key, { date: kind.date }),
+    who: who ? t('deskLists.reportedBy', { at, who }) : t('deskLists.reported', { at }),
+  };
+}
+
 /** The cells of a ticket row, inside its link. */
 function TicketCells({
   ticket,
@@ -107,6 +134,8 @@ function TicketCells({
   names,
   longest,
   clockMax,
+  tags,
+  lines,
 }: {
   ticket: Ticket;
   now: string;
@@ -114,12 +143,11 @@ function TicketCells({
   names: Record<string, string>;
   longest?: string;
   clockMax?: number;
+  tags?: ReactNode;
+  lines?: { kind: string; who: string };
 }) {
   const { t } = useTranslation();
-  const kind = typeLine(ticket);
   const chip = chipFor(ticket);
-  const who = ticket.reportedByPersonId ? names[ticket.reportedByPersonId] : undefined;
-  const at = momentText(ticket.reportedAt, now);
   const escalation = escalationLine(ticket, t);
   return (
     <>
@@ -130,14 +158,9 @@ function TicketCells({
       <span className="v2-desk-tags">
         <SeverityPill severity={ticket.severity} />
         {chip ? <StatusPill group="ticket" id={chip} /> : null}
+        {tags}
       </span>
-      <span className="v2-desk-what">
-        <span className="v2-sub">{t(kind.key, { date: kind.date })}</span>
-        <span>{ticket.problem}</span>
-        <span className="v2-sub">
-          {who ? t('deskLists.reportedBy', { at, who }) : t('deskLists.reported', { at })}
-        </span>
-      </span>
+      <WhatCell {...(lines ?? reportLines(ticket, names, now, t))} problem={ticket.problem} />
       <TimeCell
         ticket={ticket}
         now={now}
@@ -145,7 +168,7 @@ function TicketCells({
         {...(clockMax ? { clockMax } : {})}
       />
       <span className="v2-desk-clocks">
-        <SlaTimers ticket={ticket} />
+        {lines ? null : <SlaTimers ticket={ticket} />}
         {escalation ? (
           <span className="v2-sub" data-late={escalation.late || undefined}>
             {escalation.text}
@@ -171,11 +194,17 @@ export function TicketRow({
   onQuick,
   longest,
   clockMax,
+  tags,
+  lines,
 }: {
   ticket: Ticket;
   now: string;
   machine: string;
   names?: Record<string, string>;
+  /** Extra pills after the status (a plant task's category and repeat mark, ADR 0450). */
+  tags?: ReactNode;
+  /** A plant task's own kind and "Assigned to" lines in place of the report lines; no SLA clocks (ADR 0450). */
+  lines?: { kind: string; who: string };
   quick: ActionSpec | null;
   pending: boolean;
   onQuick: (ticket: Ticket, action: CommandAction) => void;
@@ -195,6 +224,8 @@ export function TicketRow({
           machine={machine}
           names={names}
           longest={longest}
+          tags={tags}
+          {...(lines ? { lines } : {})}
           {...(clockMax ? { clockMax } : {})}
         />
       </NavLink>
