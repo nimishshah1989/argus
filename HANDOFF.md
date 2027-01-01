@@ -2,25 +2,22 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-30 · **By:** project thread "Check every button and link" · **Branch:** claude/project-thread-c09ow4
+**Updated:** 2027-01-01 · **By:** project thread "Keep the Desk menu simple" · **Branch:** claude/project-thread-f7hvmr
 
-## This PR: page titles match the tab or menu words that open them
+## This PR: the Desk has six tabs (Report and Live become buttons)
 
-- Nimish 30 Dec 16:33Z said yes to renaming titles (not buttons) where the words differ.
-- Analytics: `screens/analytics/shell/tab-title.ts` gives EntityShell the drawn tab's words when the page's own
-  title does not already hold them. So "Monthly report" stays, and one machine's page keeps its code. Today and
-  Spares draw no tab row, so Dashboard and Spares keep their titles.
-- Changed: Category analysis, Cell analysis, Age analysis, OEM analytics, Shift KPIs, Problems, Cell moves,
-  Planned work (was Category and cell x2, Age, OEM, Shift-calendar KPIs, Problem Analysis, Cell change log, PM calendar).
-- Settings headings now match their tab: Name, logo and time zone; Figures and targets; Areas and groups; PMs per
-  machine type; The plant's own words; Learned words to approve. App feedback is now App problem or idea.
-- Kept on purpose: the Breakdown explorer opens on MTTR and MTBF, the item its second row marks, so that title stays.
-- Seed: plan/page-titles-seed (e2e/gallery pins + tab-title.test.ts).
+- Nimish chose "Make both buttons (6 tabs)" on a card, 1 Jan 08:53Z (ADR 0450).
+- `desk/tab-bar.tsx`: Report and Live left TABS. `desk/Frame.tsx` DeskHead: "Report a problem" (→ /floor) at the right
+  of the head row on every Desk page; "Live board" (→ /desk/board) beside it on Team. CSS `.v2-desk-head-actions`.
+- Seed plan/desk-six-tabs-seed f482a53: e2e desk-lists, landing, board; gallery desk-order + board-settings-order
+  lists; scope row in docs/design/v2/scope/desk.md; ADR 0450; RESERVED row DeskTabs.
+- Checked locally: typecheck, desk/board/nav unit tests, gallery desk-order + board-settings-order (11 pass).
+- Not run locally: e2e (needs Postgres), full gallery.
 
 ## Blocked
 
-- None.
+- Nothing merges on 1 Jan (Cosmos training day; a merge to main deploys there).
 
 ## Next
 
-- Nightly link check (tools/readiness/stack.sh step 3b) keeps watching for wrong destinations.
+- This thread walks leave (PR 1350), travel, plant tasks (PR 1351) and this change together in one local copy.

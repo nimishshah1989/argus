@@ -1,8 +1,10 @@
+/* eslint-disable i18next/no-literal-string -- routes and icon names only; every visible word goes through t() */
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getBrand, getMe } from '../../../api.js';
+import { LinkButton } from '../../../ui/v2/button.js';
 import { DraftsList } from '../../../ui/v2/drafts-list.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { EntityShell, WhoContext } from '../entity/EntityShell.js';
@@ -17,11 +19,12 @@ export function useDeskNav(role: string | undefined) {
 }
 
 /**
- * The desk's head row (Bhaven's review rows 73, 74): "Updated · sync", then the phone app's five tabs. The person's
- * own settings (password, language, sign out) are the header's profile menu (row 21); plant settings live in the
- * main app.
+ * The desk's head row (Bhaven's review rows 73, 74): "Updated · sync" with Report a problem at its right (Live board
+ * beside it on Team; ADR 0450), then the phone app's tabs. The person's own settings (password, language, sign out) are
+ * the header's profile menu (row 21); plant settings live in the main app.
  */
 function DeskHead({ current, updated }: { current: DeskTab; updated?: string }) {
+  const { t } = useTranslation();
   return (
     <>
       <div className="v2-desk-head">
@@ -29,6 +32,16 @@ function DeskHead({ current, updated }: { current: DeskTab; updated?: string }) 
           {updated ? <span>{updated}</span> : null}
           <SyncStatus />
         </p>
+        <div className="v2-desk-head-actions">
+          <LinkButton href="/floor" tier="secondary" icon="alert" small>
+            {t('deskLists.reportProblem')}
+          </LinkButton>
+          {current === 'team' ? (
+            <LinkButton href="/desk/board" tier="secondary" icon="cell" small>
+              {t('board.title')}
+            </LinkButton>
+          ) : null}
+        </div>
       </div>
       <DeskTabBar current={current} />
     </>
