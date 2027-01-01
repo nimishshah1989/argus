@@ -10,7 +10,8 @@ test('Step 1 has no Speak button and a code typed loosely finds the machine', as
   page,
 }, testInfo) => {
   const machine = floorMachine(10, testInfo.project.name);
-  const loose = machine.code.replace(/-/g, '').toLowerCase();
+  // "FL-1100" typed as " fl 01100 ": no dash, lower case, a leading zero and spaces
+  const loose = ` ${machine.code.replace(/^([A-Z]+)-/, '$1 0').toLowerCase()} `;
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page, 'op');
   await page.goto('/floor');
