@@ -261,6 +261,11 @@
       "date": "2026-12-30",
       "hash": "99494b4fcf595b77"
     },
+    "S92-plant-tasks": {
+      "by": "Nimish, decision card in thread \"Plan tasks not linked to machines\", 1 Jan 2027 10:10 UTC: chose 'Approve, go live' on 'Approve the plant task screens so they can go live?' (New task, Repeat box, tasks in the Desk Work card, Plant tasks page, Today's tasks on Floor and Desk Mine, checklist card on the ticket, Task categories list; shown as pictures of the running app)",
+      "date": "2027-01-01",
+      "hash": "14573e8c2e5a8b25"
+    },
     "S95-my-requests": {
       "by": "Nimish, decision card in thread \"Add leave requests with approvals\", 1 Jan 2027 10:32 UTC: chose 'Approve, go live' on 'Approve these leave screens so they can go live?' (My requests, Waiting on you, refuse with reason, Settings who signs and leave types)",
       "date": "2027-01-01",

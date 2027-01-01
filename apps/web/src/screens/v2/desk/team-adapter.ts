@@ -1,3 +1,4 @@
+import { TASK_CHANNEL } from '@uptimo/shared';
 import type { TFunction } from 'i18next';
 import type { Config, Ticket } from '../../../api.js';
 import { actorFrom, quickSpec } from '../../../components/actionSpecs.js';
@@ -77,7 +78,8 @@ function row(
 /** A closed job's second line: what was wrong and how long the repair took ("Spindle noise · Repair 1 h 20 min"). */
 function closedLine(ticket: Ticket, t: TFunction): string {
   const repair = ticket.figures?.repairMin;
-  const time = repair ? t('deskLists.repair', { time: formatMinutes(repair) }) : null;
+  const key = ticket.raisedChannel === TASK_CHANNEL ? 'deskLists.took' : 'deskLists.repair';
+  const time = repair ? t(key, { time: formatMinutes(repair) }) : null;
   return [ticket.problem, time].filter(Boolean).join(' · ');
 }
 

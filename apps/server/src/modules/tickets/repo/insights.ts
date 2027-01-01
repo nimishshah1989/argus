@@ -1,5 +1,7 @@
 import type { PoolClient } from 'pg';
 
+import { NOT_A_TASK, REPORT_NOT_OF_A_TASK } from './analytics.js';
+
 type Db = Pick<PoolClient, 'query'>;
 type Row = Record<string, unknown>;
 
@@ -13,7 +15,7 @@ export async function ticketsForInsights(tx: Db): Promise<Row[]> {
       `SELECT id, ref, kind, status, machine_id, reported_at, closed_at, raised_channel, response_min,
               active_min, wait_min, vendor_min, handover_wait_min, downtime_min, repair_min, transfers,
               task_expected_on::text AS task_expected_on
-         FROM ticket WHERE parent_id IS NULL ORDER BY reported_at, id`,
+         FROM ticket WHERE parent_id IS NULL AND ${NOT_A_TASK} ORDER BY reported_at, id`,
     )
   ).rows;
 }
@@ -26,6 +28,8 @@ export async function eventsForInsights(tx: Db): Promise<Row[]> {
               (payload->>'isVendor')::boolean AS is_vendor
          FROM ticket_event
         WHERE type IN ('pause', 'resume', 'close', 'cancel', 'restore', 'handback_dispute')
+          AND NOT EXISTS (SELECT 1 FROM ticket task_t
+                           WHERE task_t.id = ticket_event.ticket_id AND task_t.raised_channel = 'task')
         ORDER BY ticket_id, seq`,
     )
   ).rows;
@@ -42,6 +46,7 @@ export async function reportsForInsights(tx: Db): Promise<Row[]> {
               COALESCE(array_agg(p.person_id ORDER BY p.person_id) FILTER (WHERE p.role = 'done'), '{}') AS done_by
          FROM breakdown_report r
          LEFT JOIN breakdown_report_person p ON p.report_id = r.id AND p.removed_at IS NULL
+        WHERE ${REPORT_NOT_OF_A_TASK}
         GROUP BY r.id ORDER BY r.date, r.id`,
     )
   ).rows;

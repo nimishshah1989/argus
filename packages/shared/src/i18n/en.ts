@@ -110,6 +110,7 @@ import { pmBoardEn } from './pm-board.en.js';
 import { pmTypesEn } from './pm-types.en.js';
 import { teamReviewEn } from './team-review.en.js';
 import { breakdownReviewEn } from './breakdown-review.en.js';
+import { plantTasksEn } from './plant-tasks.en.js';
 /** The English catalogues by namespace; each key lives in exactly one. */
 export const NAMESPACES: Record<string, Record<string, string>> = {
   common: commonEn,
@@ -207,6 +208,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   'pm-types': pmTypesEn,
   'team-review': teamReviewEn,
   'breakdown-review': breakdownReviewEn,
+  'plant-tasks': plantTasksEn,
   'log-pulse': logPulseEn,
   'analytics-v2-team-machines': analyticsV2TeamMachinesEn,
   dashboards: dashboardsEn,
@@ -323,6 +325,7 @@ export const en = {
   ...pmTypesEn,
   ...teamReviewEn,
   ...breakdownReviewEn,
+  ...plantTasksEn,
   ...logPulseEn,
   ...analyticsV2TeamMachinesEn,
   ...dashboardsEn,

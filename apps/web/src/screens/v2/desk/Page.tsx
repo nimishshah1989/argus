@@ -34,7 +34,9 @@ import { REQUESTS_PATH } from './requests/kinds.js';
 import { MineView } from './MineView.js';
 import { MyActions } from './my-actions.js';
 import { fixPageHref } from './fix-model.js';
-import { mayOpen, type DeskView, type Segment } from './model.js';
+import { mayOpen, type DeskView, type Segment, type WorkKind } from './model.js';
+import { useTodayTasks } from '../plant-tasks/today.js';
+import { NewTaskAction, TodayTasks } from '../plant-tasks/TaskCards.js';
 import { SignoffCard, type FromList } from './parts.js';
 import { mineModel, teamModel } from './team-adapter.js';
 import { mineQuery, type WindowRead } from './team-model.js';
@@ -89,12 +91,17 @@ export function DeskOpenPage({ ticketId }: { ticketId?: string }): ReactNode {
   const { run, error, pending } = useCommand();
   const [filter, setFilter] = useState<ChipFilter>('');
   const [segment, setSegment] = useState<Segment>('breakdowns');
+  const [workKind, setWorkKind] = useState<WorkKind>('all');
+  const tasks = useTodayTasks();
   const drawer = useTicketDrawer(ticketId, LIST_ROUTE.open);
   const user = me.data?.user;
   if (user && !mayOpen('open', user.role))
     return <NotAvailable roleLabel={roleLabel(user.role, t)} />;
   const model = state.data
-    ? openModel({ state: state.data, config: config.data, me: user, filter, segment }, t)
+    ? openModel(
+        { state: state.data, config: config.data, me: user, filter, segment, tasks, workKind },
+        t,
+      )
     : undefined;
   const onQuick = (ticket: Ticket, action: CommandAction) => {
     if (user?.actingPersonId) void run(ticket.id, action, {});
@@ -107,6 +114,7 @@ export function DeskOpenPage({ ticketId }: { ticketId?: string }): ReactNode {
         pending={pending}
         onFilter={setFilter}
         onSegment={setSegment}
+        onWorkKind={setWorkKind}
         onQuick={onQuick}
         signoff={
           <>
@@ -125,6 +133,7 @@ export function DeskOpenPage({ ticketId }: { ticketId?: string }): ReactNode {
       updated={updatedLine(state, t)}
       current="open"
       drawer={drawer}
+      actions={<NewTaskAction role={user?.role} />}
     >
       {error ? <Notice tone="loss" title={error} /> : null}
       {body}
@@ -207,6 +216,7 @@ function MineBody({ now }: { now: string }): ReactNode {
     <>
       {error ? <Notice tone="loss" title={error} /> : null}
       <MyActions />
+      {user ? <TodayTasks me={user} config={config.data} /> : null}
       <MineView
         model={model}
         pending={pending}
