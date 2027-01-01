@@ -26,13 +26,17 @@ export function readerConfigFromEnv(env: Env): ReaderConfig {
     url: url?.replace(/\/$/, '') ?? null,
     token: present(env.READER_TOKEN),
     embedTimeoutMs: 8_000,
-    readTimeoutMs: 20 * 60_000,
+    readTimeoutMs: 290_000,
   };
 }
 
 export const EMBED_DIM = 1024;
-/** Pages read in one call to the reader, and so in one job. */
-export const READ_BATCH = 20;
+/**
+ * Pages read in one call to the reader, and so in one job. Node's fetch gives up on a reply that takes over 300 s
+ * to start; with the reader held to one CPU a scanned page takes about 15 s, so 20 pages ran past it and the read
+ * stopped for good. Six pages take about 90 s, with room for hard pages.
+ */
+export const READ_BATCH = 6;
 
 const pageReadingSchema = z.object({
   page: z.number().int().min(1),

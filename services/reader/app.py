@@ -25,7 +25,8 @@ from embedding import DIM, MODEL_NAME, Embedder
 
 MAX_PDF_BYTES = 52_428_800
 MAX_PAGES_PER_CALL = 40
-READ_TIMEOUT_S = int(os.environ.get("READER_READ_TIMEOUT_S", "1800"))
+# Under the 300 s a Node fetch waits for a reply, so the server hears "too long" and the lock is free again.
+READ_TIMEOUT_S = int(os.environ.get("READER_READ_TIMEOUT_S", "280"))
 
 app = FastAPI(title="Uptimo reader", docs_url=None, redoc_url=None, openapi_url=None)
 _embedder: Embedder | None = None

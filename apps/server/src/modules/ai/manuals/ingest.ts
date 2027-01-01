@@ -17,7 +17,7 @@ import {
 
 /**
  * Reads one uploaded manual (ADR 0165, ADR 0166). The PDF never leaves our servers. A manual whose every page has a
- * text layer is read here at once. One with scanned pages goes to the reader service, twenty pages a job, each job
+ * text layer is read here at once. One with scanned pages goes to the reader service, six pages a job, each job
  * queueing the next, so a 300-page scan is read in the background and shows its progress. Vectors follow.
  */
 export const DOCUMENT_INGEST_QUEUE = 'document.ingest';
