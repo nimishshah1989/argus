@@ -156,7 +156,7 @@ function TicketCells({
         <span className="v2-sub">{shownRef(ticket.ref)}</span>
       </span>
       <span className="v2-desk-tags">
-        <SeverityPill severity={ticket.severity} />
+        {lines ? null : <SeverityPill severity={ticket.severity} />}
         {chip ? <StatusPill group="ticket" id={chip} /> : null}
         {tags}
       </span>

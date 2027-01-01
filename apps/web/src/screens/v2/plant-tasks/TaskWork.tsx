@@ -226,6 +226,18 @@ function Failures({ failed, error }: { failed: string | null; error: string | nu
   return text ? <Notice tone="loss" title={text} /> : null;
 }
 
+/** A closed task's checklist in one line on the worker's list: how many points, and how many were Not OK. */
+function ClosedChecks({ item }: { item: PlantTaskItem }) {
+  const { t } = useTranslation();
+  const bad = item.checklist.filter((c) => c.ok === false).length;
+  return (
+    <p className="v2-sub">
+      {t('ptask.checks.closed', { count: item.checklist.length })}
+      {bad > 0 ? ` · ${t('ptask.checks.notOk', { count: bad })}` : ''}
+    </p>
+  );
+}
+
 function Checklist({
   item,
   names,
@@ -238,6 +250,7 @@ function Checklist({
   work: ReturnType<typeof useTaskWork>;
 }) {
   if (item.checklist.length === 0) return null;
+  if (locked && !OPEN.has(item.status)) return <ClosedChecks item={item} />;
   return (
     <ul className="v2-ptask-checks">
       {item.checklist.map((c) => (
@@ -289,7 +302,7 @@ export function TaskWork(props: Props) {
           onRun={(a) => void work.run(a)}
         />
       ) : null}
-      {props.photos && item.needsPhoto ? (
+      {props.photos && item.needsPhoto && open ? (
         <TicketPhotos ticketId={item.ticketId ?? ''} canAdd={canWork && open} />
       ) : null}
     </div>

@@ -132,6 +132,8 @@ export const plantTasksEn = {
   'ptask.check.notOk': 'Not OK',
   'ptask.check.by': '{{name}}, {{time}}',
   'ptask.checklist.title': 'Checklist',
+  'ptask.checks.closed': '{{count}} points checked',
+  'ptask.checks.notOk': '{{count}} Not OK',
   'ptask.checklist.sub': 'Each answer is kept with who gave it and when.',
   'ptask.checklist.locked': 'The task is closed; the answers are kept as they were.',
   'ptask.stop': 'Stop repeating',

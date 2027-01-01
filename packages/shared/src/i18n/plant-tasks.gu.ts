@@ -134,6 +134,8 @@ export const plantTasksGu = gujarati(plantTasksEn, {
   'ptask.check.notOk': 'બરાબર નથી',
   'ptask.check.by': '{{name}}, {{time}}',
   'ptask.checklist.title': 'ચેકલિસ્ટ',
+  'ptask.checks.closed': '{{count}} મુદ્દા તપાસ્યા',
+  'ptask.checks.notOk': '{{count}} બરાબર નથી',
   'ptask.checklist.sub': 'દરેક જવાબ કોણે અને ક્યારે આપ્યો તે સાથે રખાય છે.',
   'ptask.checklist.locked': 'કામ બંધ છે; જવાબો જેમ હતા તેમ રખાયા છે.',
   'ptask.stop': 'ફરી કરવાનું બંધ કરો',
