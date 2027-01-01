@@ -35,7 +35,18 @@ export function compareReaders(
   const a = codesIn(main);
   if (second === null) return { codes: a, unsure: [] };
   const b = new Set(codesIn(second));
-  return { codes: a.filter((c) => b.has(c)), unsure: a.filter((c) => !b.has(c)) };
+  const upper = second.toUpperCase();
+  const seen = (c: string) => b.has(c) || seenAnywhere(upper, c);
+  return { codes: a.filter(seen), unsure: a.filter((c) => !seen(c)) };
+}
+
+/**
+ * The second reader lays a table out as plain lines, so an alarm number the main reader found at the start of a cell
+ * may sit mid-line there. A code counts as seen when it stands alone anywhere in the second reading.
+ */
+function seenAnywhere(upper: string, code: string): boolean {
+  const body = code.replace(/[.:]/g, (m) => `\\s?\\${m}\\s?`);
+  return new RegExp(`(?<![A-Z0-9.])${body}(?![0-9])`).test(upper);
 }
 
 export interface CodeRow {
