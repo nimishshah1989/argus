@@ -54,7 +54,8 @@ function upcoming(
   for (const s of series) {
     const lastRaised = s.raisedThrough ?? addDays(s.startsOn, -1);
     const from = range.from > lastRaised ? range.from : addDays(lastRaised, 1);
-    const to = s.stoppedOn && addDays(s.stoppedOn, -1) < range.to ? addDays(s.stoppedOn, -1) : range.to;
+    const to =
+      s.stoppedOn && addDays(s.stoppedOn, -1) < range.to ? addDays(s.stoppedOn, -1) : range.to;
     for (const day of occurrences(s.repeat, s.startsOn, { from, to })) {
       if (raised.has(`${s.id}:${day}`)) continue;
       items.push({
@@ -93,7 +94,9 @@ export async function listPlantTasks(
     ...tickets.flatMap((t) => [t.assigneeId, t.closedById]),
     ...series.map((s) => s.assigneeId),
   ].filter((x): x is string => x != null);
-  const names = new Map((await peopleByIds(client, tenantId, [...new Set(ids)])).map((p) => [p.id, p.name]));
+  const names = new Map(
+    (await peopleByIds(client, tenantId, [...new Set(ids)])).map((p) => [p.id, p.name]),
+  );
   const raised = new Set(tickets.map((t) => `${t.seriesId}:${t.day}`));
   const items = [
     ...tickets.map((t) => fromTicket(t, names, today)),
@@ -123,12 +126,14 @@ export async function answerChecklist(
 ): Promise<TaskDetail | Refusal> {
   const row = await repo.loadTaskTicket(client, q.tenantId, q.ticketId);
   if (!row?.detail) return { status: 404, body: apiError('not_found', 'Unknown task') };
-  if (!OPEN.has(row.status)) return { status: 409, body: apiError('conflict', 'This task has ended') };
+  if (!OPEN.has(row.status))
+    return { status: 409, body: apiError('conflict', 'This task has ended') };
   const answers = new Map(body.checks.map((c) => [c.id, c]));
   const at = q.now.toISOString();
   const checklist = row.detail.checklist.map((point) => {
     const answer = answers.get(point.id);
-    if (!answer || (answer.ok === (point.ok ?? null) && (answer.note ?? '') === (point.note ?? ''))) return point;
+    if (!answer || (answer.ok === (point.ok ?? null) && (answer.note ?? '') === (point.note ?? '')))
+      return point;
     return { ...point, ok: answer.ok, note: answer.note?.trim() || undefined, by: q.personId, at };
   });
   const detail = { ...row.detail, checklist };
@@ -150,8 +155,14 @@ export async function taskCloseRefusal(
   const detail = loaded?.detail;
   if (!detail) return null;
   if (!checklistProgress(detail.checklist).complete)
-    return { status: 422, body: apiError('validation', 'Answer every checklist point before closing', 'checklist') };
+    return {
+      status: 422,
+      body: apiError('validation', 'Answer every checklist point before closing', 'checklist'),
+    };
   if (detail.needsPhoto && (await ticketPhotoCount(client, row.id as string)) === 0)
-    return { status: 422, body: apiError('validation', 'This task needs a photo before it is closed', 'photo') };
+    return {
+      status: 422,
+      body: apiError('validation', 'This task needs a photo before it is closed', 'photo'),
+    };
   return null;
 }

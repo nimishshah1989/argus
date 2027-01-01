@@ -89,7 +89,11 @@ export async function loadSeries(
 }
 
 /** Every series not stopped before a day: the nightly job and the list of days to come read these. */
-export async function runningSeries(tx: Db, tenantId: string, onOrAfter: string): Promise<SeriesRow[]> {
+export async function runningSeries(
+  tx: Db,
+  tenantId: string,
+  onOrAfter: string,
+): Promise<SeriesRow[]> {
   const rows = (
     await tx.query(
       `SELECT ${COLUMNS} FROM task_series
@@ -101,7 +105,12 @@ export async function runningSeries(tx: Db, tenantId: string, onOrAfter: string)
 }
 
 /** The rule after "this one only" took a day out. */
-export async function saveRepeat(tx: Db, tenantId: string, id: string, repeat: Repeat): Promise<void> {
+export async function saveRepeat(
+  tx: Db,
+  tenantId: string,
+  id: string,
+  repeat: Repeat,
+): Promise<void> {
   await tx.query(
     'UPDATE task_series SET repeat = $3::jsonb, updated_at = now() WHERE tenant_id = $1 AND id = $2',
     [tenantId, id, JSON.stringify(repeat)],
@@ -122,7 +131,12 @@ export async function stopSeriesOn(
   );
 }
 
-export async function markRaisedThrough(tx: Db, tenantId: string, id: string, day: string): Promise<void> {
+export async function markRaisedThrough(
+  tx: Db,
+  tenantId: string,
+  id: string,
+  day: string,
+): Promise<void> {
   await tx.query(
     `UPDATE task_series SET raised_through = GREATEST(COALESCE(raised_through, $3::date), $3::date)
       WHERE tenant_id = $1 AND id = $2`,
@@ -277,6 +291,33 @@ export async function updateSeries(
     `UPDATE task_series SET title = $3, location = $4, detail = $5::jsonb, assignee_person_id = $6,
             backup_person_id = $7, repeat = $8::jsonb, updated_at = now()
       WHERE tenant_id = $1 AND id = $2`,
-    [tenantId, id, s.title, s.location, JSON.stringify(s.detail), s.assigneeId, s.backupId, JSON.stringify(s.repeat)],
+    [
+      tenantId,
+      id,
+      s.title,
+      s.location,
+      JSON.stringify(s.detail),
+      s.assigneeId,
+      s.backupId,
+      JSON.stringify(s.repeat),
+    ],
   );
+}
+
+/** Whether a person is the one a plant task is assigned to: they may start, record and close that task (ADR 0450). */
+export async function isTaskOwner(
+  tx: Db,
+  tenantId: string,
+  ticketId: string,
+  personId: string | null,
+): Promise<boolean> {
+  if (!personId) return false;
+  const row = (
+    await tx.query(
+      `SELECT 1 FROM ticket WHERE tenant_id = $1 AND id = $2 AND raised_channel = 'task'
+          AND assigned_to_person_id = $3`,
+      [tenantId, ticketId, personId],
+    )
+  ).rows[0];
+  return row !== undefined;
 }

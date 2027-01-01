@@ -15,6 +15,7 @@ import { contract, fieldProblem, withTenant } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { actorOf } from '../plant/index.js';
 import * as idem from './repo/idempotency.js';
+import { isTaskOwner } from './repo/task-series.js';
 import { runOutcome } from './outcome.js';
 import { createPlantTask, editSeries, stopSeries, type Who } from './plant-tasks.js';
 import { answerChecklist, listPlantTasks, seriesReply } from './plant-task-reads.js';
@@ -34,9 +35,17 @@ const FORBIDDEN: Sent = {
 };
 const NOT_FOUND: Sent = { status: 404, body: apiError('not_found', 'Unknown task', 'id') };
 
-const mayPlan = (ctx: Auth): boolean => has({ role: ctx.role as Role, grants: ctx.grants }, 'tickets.assign');
+const mayPlan = (ctx: Auth): boolean =>
+  has({ role: ctx.role as Role, grants: ctx.grants }, 'tickets.assign');
 const mayWork = (ctx: Auth): boolean => canWork(actorOf(ctx));
-const whoOf = (ctx: Auth): Who => ({ tenantId: ctx.tenantId, loginId: ctx.loginId, personId: ctx.personId });
+/** Reading the list or ticking a checklist: every login that works on the floor, operators included (ADR 0450). */
+const mayRead = (ctx: Auth): boolean =>
+  mayPlan(ctx) || mayWork(ctx) || has(actorOf(ctx), 'tickets.raise');
+const whoOf = (ctx: Auth): Who => ({
+  tenantId: ctx.tenantId,
+  loginId: ctx.loginId,
+  personId: ctx.personId,
+});
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export const listPlantTasksQuerySchema = zod
@@ -91,7 +100,8 @@ async function create(pool: Pool, request: FastifyRequest, reply: FastifyReply):
     if (stored) return stored;
     const made = await createPlantTask(client, whoOf(g.ctx), g.data, { key, now: new Date() });
     const result: Sent = isSent(made) ? made : { status: 201, body: made };
-    if (result.status === 201) await idem.storeIdempotent(client, { ...binding, command: 'plant-task', result });
+    if (result.status === 201)
+      await idem.storeIdempotent(client, { ...binding, command: 'plant-task', result });
     return result;
   });
   send(reply, outcome);
@@ -99,7 +109,7 @@ async function create(pool: Pool, request: FastifyRequest, reply: FastifyReply):
 
 async function list(pool: Pool, request: FastifyRequest, reply: FastifyReply): Promise<void> {
   const g = await gate(pool, request, reply, {
-    may: (ctx) => mayPlan(ctx) || mayWork(ctx),
+    may: mayRead,
     schema: listPlantTasksQuerySchema,
     source: 'query',
   });
@@ -118,10 +128,12 @@ const idOf = (request: FastifyRequest): string | null => {
 async function readSeries(pool: Pool, request: FastifyRequest, reply: FastifyReply): Promise<void> {
   const ctx = await requireAuth(pool, request, reply);
   if (!ctx) return;
-  if (!mayPlan(ctx) && !mayWork(ctx)) return send(reply, FORBIDDEN);
+  if (!mayRead(ctx)) return send(reply, FORBIDDEN);
   const id = idOf(request);
   if (!id) return send(reply, NOT_FOUND);
-  const out = await withTenant(pool, ctx.tenantId, (client) => seriesReply(client, ctx.tenantId, id));
+  const out = await withTenant(pool, ctx.tenantId, (client) =>
+    seriesReply(client, ctx.tenantId, id),
+  );
   send(reply, out ?? NOT_FOUND);
 }
 
@@ -141,26 +153,43 @@ async function stop(pool: Pool, request: FastifyRequest, reply: FastifyReply): P
   const g = await gate(pool, request, reply, { may: mayPlan, schema: stopSeriesSchema });
   if (!g) return;
   if (!id) return send(reply, NOT_FOUND);
-  const out = await withTenant(pool, g.ctx.tenantId, (client) => stopSeries(client, g.ctx.tenantId, id, g.data));
+  const out = await withTenant(pool, g.ctx.tenantId, (client) =>
+    stopSeries(client, g.ctx.tenantId, id, g.data),
+  );
   send(reply, out);
 }
 
 async function checklist(pool: Pool, request: FastifyRequest, reply: FastifyReply): Promise<void> {
   const id = idOf(request);
-  const g = await gate(pool, request, reply, { may: mayWork, schema: answerChecklistSchema });
+  // Maintenance, or the person the task is assigned to, whatever their role (ADR 0450).
+  const g = await gate(pool, request, reply, { may: mayRead, schema: answerChecklistSchema });
   if (!g) return;
   if (!id) return send(reply, NOT_FOUND);
-  const out = await withTenant(pool, g.ctx.tenantId, (client) =>
-    answerChecklist(client, { tenantId: g.ctx.tenantId, ticketId: id, personId: g.ctx.personId, now: new Date() }, g.data),
-  );
+  // On a shared floor phone the session's person is the one chosen on the phone (Change person), never the login.
+  const person = g.ctx.personId;
+  const out = await withTenant(pool, g.ctx.tenantId, async (client) => {
+    if (!mayWork(g.ctx) && !(await isTaskOwner(client, g.ctx.tenantId, id, person)))
+      return FORBIDDEN;
+    return answerChecklist(
+      client,
+      { tenantId: g.ctx.tenantId, ticketId: id, personId: person, now: new Date() },
+      g.data,
+    );
+  });
   send(reply, out);
 }
 
 export function registerPlantTaskRoutes(app: FastifyInstance, pool: Pool): void {
-  app.post(P, contract({ body: createPlantTaskSchema, idempotent: true }), (q, r) => create(pool, q, r));
+  app.post(P, contract({ body: createPlantTaskSchema, idempotent: true }), (q, r) =>
+    create(pool, q, r),
+  );
   app.get(P, contract({ query: listPlantTasksQuerySchema }), (q, r) => list(pool, q, r));
   app.get(`${P}/series/:id`, (q, r) => readSeries(pool, q, r));
   app.put(`${P}/series/:id`, contract({ body: editSeriesSchema }), (q, r) => edit(pool, q, r));
-  app.post(`${P}/series/:id/stop`, contract({ body: stopSeriesSchema }), (q, r) => stop(pool, q, r));
-  app.put(`${P}/:id/checklist`, contract({ body: answerChecklistSchema }), (q, r) => checklist(pool, q, r));
+  app.post(`${P}/series/:id/stop`, contract({ body: stopSeriesSchema }), (q, r) =>
+    stop(pool, q, r),
+  );
+  app.put(`${P}/:id/checklist`, contract({ body: answerChecklistSchema }), (q, r) =>
+    checklist(pool, q, r),
+  );
 }

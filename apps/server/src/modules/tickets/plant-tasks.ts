@@ -1,11 +1,5 @@
 import type { PoolClient } from 'pg';
-import {
-  addDays,
-  assignFor,
-  occurrences,
-  splitAt,
-  withoutDay,
-} from '@uptimo/domain/plant-tasks';
+import { addDays, assignFor, occurrences, splitAt, withoutDay } from '@uptimo/domain/plant-tasks';
 import {
   apiError,
   type CreatePlantTaskBody,
@@ -45,7 +39,8 @@ async function peopleRefusal(
   const active = new Set((await activePeople(client, tenantId)).map((p) => p.id));
   if (ids.assigneeId && !active.has(ids.assigneeId))
     return refuse(422, 'validation', 'Unknown person', 'assigneeId');
-  if (ids.backupId && !active.has(ids.backupId)) return refuse(422, 'validation', 'Unknown person', 'backupId');
+  if (ids.backupId && !active.has(ids.backupId))
+    return refuse(422, 'validation', 'Unknown person', 'backupId');
   return null;
 }
 
@@ -62,7 +57,12 @@ export async function raiseSeriesDay(
   const named = [series.assigneeId, series.backupId].filter((x): x is string => x != null);
   const active = new Set((await activePeople(client, tenantId)).map((p) => p.id));
   const away = await awayOn(client, tenantId, named, day);
-  const pick = assignFor({ assigneeId: series.assigneeId, backupId: series.backupId, away, active });
+  const pick = assignFor({
+    assigneeId: series.assigneeId,
+    backupId: series.backupId,
+    away,
+    active,
+  });
   const raised = await raisePlantTask(client, {
     tenantId,
     title: series.title,
@@ -104,12 +104,22 @@ export async function createPlantTask(
     });
     return { seriesId: null, ticketId: raised.id, ref: raised.ref };
   }
-  const seriesId = await repo.insertSeries(client, who.tenantId, { ...body, splitFromId: null, loginId: who.loginId });
+  const seriesId = await repo.insertSeries(client, who.tenantId, {
+    ...body,
+    splitFromId: null,
+    loginId: who.loginId,
+  });
   const today = await plantToday(client, who.tenantId, q.now);
   const series = await repo.loadSeries(client, who.tenantId, seriesId);
   const raised =
     series && occurrences(body.repeat, body.startsOn, { from: today, to: today }).length === 1
-      ? await raiseSeriesDay(client, { tenantId: who.tenantId, series, day: today, who, now: q.now })
+      ? await raiseSeriesDay(client, {
+          tenantId: who.tenantId,
+          series,
+          day: today,
+          who,
+          now: q.now,
+        })
       : null;
   return { seriesId, ticketId: raised?.id ?? null, ref: raised?.ref ?? null };
 }
@@ -135,7 +145,12 @@ async function editOneDay(
 ): Promise<Outcome<{ seriesId: string; ticketId: string | null }>> {
   const { body, now } = change;
   if (await repo.seriesDayRaised(client, who.tenantId, series.id, body.day))
-    return refuse(409, 'conflict', "This day's task is already out; change it on the task itself", 'day');
+    return refuse(
+      409,
+      'conflict',
+      "This day's task is already out; change it on the task itself",
+      'day',
+    );
   if (occurrences(series.repeat, series.startsOn, { from: body.day, to: body.day }).length !== 1)
     return refuse(422, 'validation', 'That day is not one of this task’s days', 'day');
   await repo.saveRepeat(client, who.tenantId, series.id, withoutDay(series.repeat, body.day));
@@ -155,8 +170,12 @@ async function editOneDay(
 }
 
 /** The rule the new half of a split series starts with: the body's own, or the old one with its end shared out. */
-function futureRepeat(series: repo.SeriesRow, body: EditSeriesBody): { before: Repeat; after: Repeat } {
-  if (series.repeat.every === 'none') return { before: series.repeat, after: body.repeat ?? series.repeat };
+function futureRepeat(
+  series: repo.SeriesRow,
+  body: EditSeriesBody,
+): { before: Repeat; after: Repeat } {
+  if (series.repeat.every === 'none')
+    return { before: series.repeat, after: body.repeat ?? series.repeat };
   const { before, afterEnds } = splitAt(series.repeat, series.startsOn, body.day);
   const except = (series.repeat.except ?? []).filter((d) => d >= body.day);
   return { before, after: body.repeat ?? { ...series.repeat, ends: afterEnds, except } };
@@ -223,7 +242,9 @@ export async function stopSeries(
   }
   const day = body.day < series.startsOn ? series.startsOn : body.day;
   const repeat: Repeat =
-    series.repeat.every === 'none' ? series.repeat : { ...series.repeat, ends: { until: addDays(day, -1) } };
+    series.repeat.every === 'none'
+      ? series.repeat
+      : { ...series.repeat, ends: { until: addDays(day, -1) } };
   await repo.stopSeriesOn(client, tenantId, series.id, { day, repeat });
   return { seriesId };
 }
@@ -240,7 +261,10 @@ export async function raiseDueTasks(
   for (const series of await repo.runningSeries(client, tenantId, weekAgo)) {
     const after = series.raisedThrough ? addDays(series.raisedThrough, 1) : series.startsOn;
     const from = after > weekAgo ? after : weekAgo;
-    const to = series.stoppedOn && addDays(series.stoppedOn, -1) < today ? addDays(series.stoppedOn, -1) : today;
+    const to =
+      series.stoppedOn && addDays(series.stoppedOn, -1) < today
+        ? addDays(series.stoppedOn, -1)
+        : today;
     for (const day of occurrences(series.repeat, series.startsOn, { from, to })) {
       if (await raiseSeriesDay(client, { tenantId, series, day, now })) raised += 1;
     }

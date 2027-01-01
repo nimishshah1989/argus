@@ -24,7 +24,9 @@ export interface TaskRaiseDeps {
   allowFakeClock?: boolean;
 }
 
-export async function runTasksRaise(deps: TaskRaiseDeps): Promise<{ tenants: number; raised: number }> {
+export async function runTasksRaise(
+  deps: TaskRaiseDeps,
+): Promise<{ tenants: number; raised: number }> {
   if (!deps.allowFakeClock) await assertClockNearDatabase(deps.pool, TASKS_RAISE_QUEUE, deps.now);
   const tenantIds = deps.tenantId ? [deps.tenantId] : await jobTenantIds(deps.pool);
   const result = { tenants: 0, raised: 0 };

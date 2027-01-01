@@ -36,7 +36,12 @@ export async function raisePlantTask(
 ): Promise<{ id: string; ref: string }> {
   const at = input.at ?? new Date();
   const matrix = await loadSeverityMatrix(client, input.tenantId);
-  const body = { kind: 'general', channel: TASK_CHANNEL, problem: input.title, location: input.location ?? undefined };
+  const body = {
+    kind: 'general',
+    channel: TASK_CHANNEL,
+    problem: input.title,
+    location: input.location ?? undefined,
+  };
   const raised = raiseTicket({
     id: randomUUID(),
     ref: await sql.allocateRef(client, input.tenantId, 'general'),
@@ -56,7 +61,32 @@ export async function raisePlantTask(
     overrides: {},
     now: at,
   });
-  await sql.insertTicket(client, input.tenantId, raised.ticket, buildRaiseExtras({}, body, null, matrix));
+  await sql.insertTicket(
+    client,
+    input.tenantId,
+    raised.ticket,
+    buildRaiseExtras({}, body, null, matrix),
+  );
+  await persistRaise(client, input, raised);
+  const detail: TaskDetail = {
+    ...input.detail,
+    checklist: input.detail.checklist.map(({ id, label }) => ({ id, label, ok: null })),
+  };
+  await setTaskColumns(client, input.tenantId, raised.ticket.id, {
+    seriesId: input.seriesId,
+    detail,
+    day: input.day,
+    assigneeId: input.assigneeId,
+  });
+  return { id: raised.ticket.id, ref: raised.ticket.ref };
+}
+
+/** The raise's events, with who the task went to and why on the audit record. */
+async function persistRaise(
+  client: PoolClient,
+  input: TaskRaise,
+  raised: ReturnType<typeof raiseTicket>,
+): Promise<void> {
   await sql.persistEvents(client, input.tenantId, raised.ticket.id, {
     events: raised.events,
     startSeq: 0,
@@ -73,15 +103,4 @@ export async function raisePlantTask(
       },
     }),
   });
-  const detail: TaskDetail = {
-    ...input.detail,
-    checklist: input.detail.checklist.map(({ id, label }) => ({ id, label, ok: null })),
-  };
-  await setTaskColumns(client, input.tenantId, raised.ticket.id, {
-    seriesId: input.seriesId,
-    detail,
-    day: input.day,
-    assigneeId: input.assigneeId,
-  });
-  return { id: raised.ticket.id, ref: raised.ticket.ref };
 }
