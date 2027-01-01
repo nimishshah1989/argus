@@ -4,23 +4,20 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2027-01-01 · **By:** project thread "Get the demo back up" · **Branch:** claude/project-thread-vx47zd
 
-## This PR: stand-in demo in Argus Prod (ADR 0462, accepted; LIVE since 1 Jan 13:52 UTC)
+## This PR: demo reset survives the Alpine to pgvector Postgres move
 
-- Why: AWS identity hold on Argus Staging (241690290339) since 30 Dec; demo machine i-0200581b2bb4b8ca6 can't start.
-  Only Nimish can clear it (deadline 4 Jan).
-- `infra/demo/main.tf`: variable `manage_dns` (default true: Staging's plan unchanged), output `public_ip`.
-  `infra/demo/tests/fallback.tftest.hcl`: offline `terraform test` (mocked providers), 2 runs pass.
-- `deploy.yml`: repository variable `DEMO_ACCOUNT=prod` skips Staging's registry and moves the demo with the prod
-  deploy role. Unset = unchanged. Not set yet.
-- Runbook `infra/DEMO-FALLBACK.md`: plan must print ONLY-CREATES (20 resources, no DNS), apply, check on sslip name,
-  one Route 53 batch (NS out, 2 A in), Caddy restart, then the reverse to move back. Local files in
-  `infra/demo/.fallback/` (git-ignored).
-- APPLIED on Nimish's card yes: i-045228535c6097eed, 13.232.14.207, release 8ec0c2a9; plan was 20 creates only.
-  demo.uptimo.parallaxindia.com now A records in Prod's zone (NS to Staging saved in infra/DEMO-FALLBACK.md).
+- Failure: deploy run 53186810200 (46e3cbf) failed in the demo job, so the prod job was skipped. `reset.sh` ran
+  `ALTER DATABASE ... REFRESH COLLATION VERSION` on databases made on postgres:16-alpine. Alpine records NO collation
+  version (NULL), and Postgres refuses NULL -> 2.41 with "invalid collation version change".
+- Fixed by hand on the stand-in demo (i-045228535c6097eed, Argus Prod) at 19:45Z: REINDEX postgres, demo, template1,
+  then `UPDATE pg_database SET datcollversion = pg_database_collation_actual_version(oid)`. Re-ran failed jobs: demo
+  health 46e3cbf, sign-in with the demo password works. Cosmos untouched.
+- `infra/demo/instance/reset.sh` now writes the version after REINDEX instead of REFRESH, so the old Staging demo
+  (also Alpine data) won't hit this when it comes back.
+- Stand-in state and the move-back steps: `infra/DEMO-FALLBACK.md`. Repo variables now DEMO_ACCOUNT=prod,
+  DEMO_DOWN=false.
 
-## Not done / next
+## Unverified
 
-- After this merges: repo variables DEMO_ACCOUNT=prod then DEMO_DOWN=false, so releases move the stand-in.
-  Until then DEMO_DOWN stays true and the stand-in stays on 8ec0c2a9.
-- New demo password must reach Bhaven from Nimish; no voice/AI/report keys on the stand-in unless Nimish says copy.
-- Never stop, resize or replace the Cosmos server (i-069ee4610a0ba4961).
+- The reset.sh change ran only as the equivalent hand commands, not as the script itself. The next nightly rebuild
+  (21:00 UTC) on the stand-in finds no mismatch, so the new branch first really runs on the old Staging demo.
