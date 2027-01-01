@@ -8,7 +8,10 @@ import { listsOneAtATime } from './desk-queue.js';
 /** Ticket 16 goal 1: Open, Mine, Team and needs-report from the desk's section tabs (S28), by role (v3.views.01–05). */
 test.describe.configure({ mode: 'serial' });
 
-/** The Desk's phone-app tabs (Bhaven's review row 73): Open, Mine, PM (ADR 0313), Team, Chat (ADR 0347), Report, Live. */
+/**
+ * The Desk's phone-app tabs (Bhaven's review row 73): Open, Mine, PM (ADR 0313), Team, Chat (ADR 0347), Actions for a
+ * login with its right. Report and Live are buttons, not tabs, since 1 Jan 2027 (Nimish; ADR 0460).
+ */
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Desk' });
 
 /** Mine and Team from the tabs, then the way to the floor and the Live board. */
@@ -26,8 +29,12 @@ async function mineAndTeam(page: Page): Promise<void> {
     'aria-current',
     'page',
   );
-  await expect(tabs(page).getByRole('link', { name: 'Report' })).toHaveAttribute('href', '/floor');
-  await tabs(page).getByRole('link', { name: 'Live' }).click();
+  // Report a problem sits at the top right of every Desk page; Team adds the Live board button (ADR 0460).
+  await expect(page.getByRole('link', { name: 'Report a problem', exact: true })).toHaveAttribute(
+    'href',
+    '/floor',
+  );
+  await page.getByRole('link', { name: 'Live board', exact: true }).click();
   await expect(page).toHaveURL(/\/desk\/board$/);
 }
 
@@ -41,21 +48,23 @@ test('Open: counts strip, Team now, Breakdowns / Tasks / Work, a tap on a count 
 
   await signIn(page, 'asha');
   await page.goto('/desk');
-  await expect(tabs(page).getByRole('link')).toHaveCount(7);
+  await expect(tabs(page).getByRole('link')).toHaveCount(5);
   const names = await tabs(page)
     .getByRole('link')
     .evaluateAll((links) => links.map((link) => link.getAttribute('aria-label')));
-  expect(names).toHaveLength(7);
+  expect(names).toHaveLength(5);
   expect(names[0]).toMatch(/^Open(, \d+)?$/);
   expect(names[1]).toMatch(/^Mine(, \d+)?$/);
   expect(names.slice(2, 4)).toEqual(['PM', 'Team']);
   expect(names[4]).toMatch(/^Chat(, \d+)?$/);
-  expect(names.slice(5)).toEqual(['Report', 'Live']);
   await expect(tabs(page).getByRole('link', { name: /^Open/ })).toHaveAttribute(
     'aria-current',
     'page',
   );
-  await expect(tabs(page).getByRole('link', { name: 'Report' })).toHaveAttribute('href', '/floor');
+  await expect(page.getByRole('link', { name: 'Report a problem', exact: true })).toHaveAttribute(
+    'href',
+    '/floor',
+  );
   await expect(page.getByRole('heading', { name: 'Open', level: 1 })).toBeVisible();
   await expect(page.getByTestId('sync-status')).toHaveText(/Online/);
 
