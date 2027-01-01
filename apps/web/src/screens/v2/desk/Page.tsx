@@ -205,10 +205,18 @@ function MineBody({ now }: { now: string }): ReactNode {
         }}
         dayReportFailed={failed}
         tools={
-          <Link className={tierClass('secondary')} to={fixPageHref()}>
-            <Icon name="search" size={16} />
-            {t('fixFind.open')}
-          </Link>
+          <>
+            <Link className={tierClass('secondary')} to={fixPageHref()}>
+              <Icon name="search" size={16} />
+              {t('fixFind.open')}
+            </Link>
+            {user && !user.shared ? (
+              <Link className={tierClass('secondary')} to="/desk/requests">
+                <Icon name="list" size={16} />
+                {t('requests.title')}
+              </Link>
+            ) : null}
+          </>
         }
       />
     </>

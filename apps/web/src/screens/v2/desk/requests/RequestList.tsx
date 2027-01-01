@@ -1,0 +1,126 @@
+/* eslint-disable i18next/no-literal-string -- decision values sent to the server; every visible word goes through t() */
+import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { describeFailure } from '../../../../data/index.js';
+import { Button, tierClass } from '../../../../ui/v2/button.js';
+import { KeyPill, type PillTone } from '../../../../ui/v2/key-pill.js';
+import type { IconName } from '../../../../ui/v2/icons.js';
+import { AppLink } from '../../../../ui/v2/ref-link.js';
+import type { RequestRow, RequestSource, RequestStatus } from './kinds.js';
+
+const LOOK: Record<RequestStatus, { tone: PillTone; icon: IconName }> = {
+  draft: { tone: 'neutral', icon: 'more' },
+  waiting: { tone: 'decide', icon: 'more' },
+  approved: { tone: 'gain', icon: 'check' },
+  refused: { tone: 'neutral', icon: 'close' },
+  cancelled: { tone: 'neutral', icon: 'close' },
+};
+
+/** Approve and Refuse for a signer, Take back for the person or whoever asked for them, Open for a kind's own page. */
+function RowActions({ row, source }: { row: RequestRow; source: RequestSource | undefined }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const run = (work: (() => Promise<unknown>) | null) => {
+    if (!work) return;
+    setBusy(true);
+    setFailed(null);
+    work()
+      .catch((error: unknown) => setFailed(describeFailure(error)))
+      .finally(() => setBusy(false));
+  };
+  const sign = source?.sign;
+  const cancel = source?.cancel;
+  const buttons: ReactNode[] = [];
+  if (row.canSign && sign) {
+    buttons.push(
+      <Button key="a" primary disabled={busy} onClick={() => run(() => sign(row.id, 'approved'))}>
+        <span aria-label={t('requests.approveOne', { title: row.title, name: row.personName })}>
+          {t('leave.approve')}
+        </span>
+      </Button>,
+      <Button
+        key="r"
+        tier="ghost"
+        disabled={busy}
+        onClick={() => run(() => sign(row.id, 'refused'))}
+      >
+        <span aria-label={t('requests.refuseOne', { title: row.title, name: row.personName })}>
+          {t('leave.refuse')}
+        </span>
+      </Button>,
+    );
+  }
+  if (row.canCancel && cancel)
+    buttons.push(
+      <Button key="c" tier="ghost" disabled={busy} onClick={() => run(() => cancel(row.id))}>
+        <span aria-label={t('requests.cancelOne', { title: row.title })}>{t('leave.cancel')}</span>
+      </Button>,
+    );
+  if (row.openTo)
+    buttons.push(
+      <AppLink key="o" className={tierClass('secondary')} href={row.openTo}>
+        <span aria-label={t('requests.openOne', { title: row.title })}>
+          {t('requests.openButton')}
+        </span>
+      </AppLink>,
+    );
+  if (buttons.length === 0) return null;
+  return (
+    <>
+      {failed ? (
+        <p role="alert" className="v2-seg v2-seg-loss">
+          {t('leave.saveFailed', { message: failed })}
+        </p>
+      ) : null}
+      <div className="v2-row v2-gap-6 requests-actions">{buttons}</div>
+    </>
+  );
+}
+
+/** One request, whatever its kind: what, whose (when not the reader's own), the facts, its state and trail. */
+function Row(p: { row: RequestRow; source: RequestSource | undefined; showName: boolean }) {
+  const { t } = useTranslation();
+  const { row } = p;
+  const look = LOOK[row.status];
+  return (
+    <li className="v2-card v2-stack v2-gap-6 requests-row" data-kind={row.kind}>
+      <div className="v2-row v2-gap-6 requests-row-head">
+        <span className="requests-row-title">
+          {p.showName ? `${row.personName} · ${row.title}` : row.title}
+        </span>
+        <KeyPill text={t(`requests.status.${row.status}`)} tone={look.tone} icon={look.icon} />
+      </div>
+      <p>{row.detail}</p>
+      {row.note ? <p className="v2-sub">{t('requests.note', { note: row.note })}</p> : null}
+      {row.trail || row.waitingOn ? (
+        <p className="v2-sub">
+          {[row.trail, row.waitingOn ? t('requests.waitingOn', { step: row.waitingOn }) : null]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      ) : null}
+      <RowActions row={row} source={p.source} />
+    </li>
+  );
+}
+
+/** A list of request rows of any kinds; `showName` marks rows that are not the reader's own. */
+export function RequestList(p: {
+  rows: RequestRow[];
+  sources: readonly RequestSource[];
+  showName: (row: RequestRow) => boolean;
+}): ReactNode {
+  return (
+    <ul className="v2-stack v2-gap-8 requests-list">
+      {p.rows.map((row) => (
+        <Row
+          key={`${row.kind}:${row.id}`}
+          row={row}
+          source={p.sources.find((s) => s.kind === row.kind)}
+          showName={p.showName(row)}
+        />
+      ))}
+    </ul>
+  );
+}

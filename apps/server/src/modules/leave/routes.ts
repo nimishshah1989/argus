@@ -32,6 +32,12 @@ export const leaveTeamQuerySchema = z
   .object({ from: z.string().regex(DAY), to: z.string().regex(DAY) })
   .strict();
 
+const SHARED_REFUSAL = refuse(
+  403,
+  'forbidden',
+  'Sign in as yourself to ask for leave, or ask your supervisor',
+);
+
 /** One signed-in call inside the plant's own transaction. */
 async function within<T>(
   config: AppConfig,
@@ -41,6 +47,12 @@ async function within<T>(
 ): Promise<T | undefined> {
   const ctx = await requireAuth(config.pool, request, reply);
   if (!ctx) return undefined;
+  if (ctx.shared || ctx.role === 'board') {
+    // A shared floor phone changes person with no PIN, so it could read or file a colleague's leave; the wall board
+    // is nobody (ADR 0431).
+    reply.code(403).send(SHARED_REFUSAL.body);
+    return undefined;
+  }
   return withTenant(config.pool, ctx.tenantId, (tx) =>
     work({
       tx,

@@ -44,6 +44,7 @@ import { auditPackGu } from './audit-pack.gu.js';
 import { accessGu } from './access.gu.js';
 import { approvalsGu } from './approvals.gu.js';
 import { deskActionsGu } from './desk-actions.gu.js';
+import { leaveGu } from './leave.gu.js';
 import { sparesGu } from './spares.gu.js';
 import { workFlowGu } from './work-flow.gu.js';
 import { floorPhonesGu } from './floor-phones.gu.js';
@@ -155,6 +156,7 @@ export const gu = {
   ...accessGu,
   ...approvalsGu,
   ...deskActionsGu,
+  ...leaveGu,
   ...sparesGu,
   ...workFlowGu,
   ...floorPhonesGu,
