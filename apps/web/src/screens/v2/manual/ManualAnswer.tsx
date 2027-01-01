@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -10,6 +10,7 @@ import { MoreToggle } from '../../../ui/v2/more-toggle.js';
 import { Icon, type IconName } from '../../../ui/v2/icons.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { askManual, manualQuestion, markHelped, searchMachineManuals } from './api.js';
+import { LockoutNote } from './LockoutNote.js';
 import { ManualRows } from './ManualRows.js';
 import { PagePreview } from './PagePreview.js';
 import { ANSWER_WAIT_MS, blockState, pageHref, type BlockState } from './model.js';
@@ -44,7 +45,9 @@ function Block(p: { machineId: string; question: string; ticketId?: string }) {
       </p>
     );
   if (search.isError) return <Notice tone="loss" title={t('manual.failed')} />;
-  const state = blockState(search.data, asked.question?.reply ?? null);
+  const state = blockState(search.data, asked.question?.reply ?? null, asked.timedOut);
+  const showsSteps =
+    state.kind === 'answer' || state.kind === 'passages' || state.kind === 'writing';
   if (state.kind === 'no-manual') return <p className="v2-sub">{t('manual.noManual')}</p>;
   return (
     <section
@@ -59,7 +62,8 @@ function Block(p: { machineId: string; question: string; ticketId?: string }) {
         {t('manual.heading')}
       </h2>
       <div className="v2-manual-body">
-        <div className="v2-stack">
+        <div className="v2-stack v2-gap-12">
+          {showsSteps ? <LockoutNote /> : null}
           <Body state={state} />
           {state.kind === 'answer' && asked.question ? <Helped id={asked.question.id} /> : null}
           <p className="v2-sub">{t('manual.sentNote')}</p>
@@ -72,14 +76,29 @@ function Block(p: { machineId: string; question: string; ticketId?: string }) {
 
 /** The written answer: asked once per question, then read again every 2 s while it is being written. */
 function useAsked(machineId: string, q: string, found: boolean, ticketId?: string) {
-  const [since] = useState(() => Date.now());
+  const [since, setSince] = useState(() => Date.now());
+  const [timedOut, setTimedOut] = useState(false);
+  // The question last sent: a second run of the effect (React's strict mode, a re-render) never asks it twice.
+  const sent = useRef<string | null>(null);
   const ask = useMutation({ mutationFn: () => askManual(machineId, q, ticketId) });
   const { mutate, reset } = ask;
   useEffect(() => {
+    const key = `${machineId}\n${q}`;
+    // The server answers questions of three letters or more; a shorter search still shows its passages.
+    if (!found || q.length < 3 || sent.current === key) return;
+    sent.current = key;
     reset();
-    if (found) mutate();
+    mutate();
   }, [machineId, q, found, mutate, reset]);
   const id = ask.data?.id;
+  // Each answer is waited for ANSWER_WAIT_MS; after that its passages show instead of "writing".
+  useEffect(() => {
+    setSince(Date.now());
+    setTimedOut(false);
+    if (id === undefined) return;
+    const timer = setTimeout(() => setTimedOut(true), ANSWER_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [id]);
   const poll = useQuery({
     queryKey: ['manual-question', id],
     queryFn: () => manualQuestion(id!),
@@ -90,7 +109,7 @@ function useAsked(machineId: string, q: string, found: boolean, ticketId?: strin
         : false,
   });
   const question: ManualQuestion | undefined = poll.data ?? ask.data;
-  return { question };
+  return { question, timedOut };
 }
 
 function Body({ state }: { state: BlockState }): ReactNode {

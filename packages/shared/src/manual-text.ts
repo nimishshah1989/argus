@@ -5,7 +5,7 @@
  */
 
 // Chinese (and Japanese/Korean) letters and their full-width punctuation: the plant reads the English half.
-const CJK = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]+/gu;
+const CJK = /[\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+/gu;
 
 /** True when the text holds Chinese, Japanese or Korean letters. */
 export const hasCjk = (text: string): boolean => new RegExp(CJK.source, 'u').test(text);

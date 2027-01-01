@@ -12,15 +12,8 @@ import { Panel } from '../../../ui/v2/panel.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useNav } from '../nav.js';
 import { DeskWho } from '../desk/Frame.js';
-import {
-  checkPage,
-  hiddenRows,
-  manualPages,
-  oneManual,
-  pagePicture,
-  pageText,
-  setRowHidden,
-} from './api.js';
+import { checkPage, hiddenRows, manualPages, oneManual, pageText, setRowHidden } from './api.js';
+import { usePagePicture } from './use-page-picture.js';
 import { CheckLines } from './CheckLines.js';
 import { checkOrder, shortDate } from './check-model.js';
 import { WordPairs } from './WordPairs.js';
@@ -111,12 +104,7 @@ function CheckOne(p: { id: string; info: ManualPageInfo; left: number; next: () 
     queryKey: ['manual-text', p.id, p.info.page],
     queryFn: () => pageText(p.id, p.info.page),
   });
-  const picture = useQuery({
-    queryKey: ['manual-picture', p.id, p.info.page],
-    queryFn: () => pagePicture(p.id, p.info.page),
-    staleTime: Infinity,
-    retry: false,
-  });
+  const picture = usePagePicture(p.id, p.info.page);
   const [draft, setDraft] = useState<string | null>(null);
   useEffect(() => setDraft(null), [p.info.page]);
   const save = useMutation({
@@ -130,12 +118,14 @@ function CheckOne(p: { id: string; info: ManualPageInfo; left: number; next: () 
     <div className="v2-stack">
       <h3 className="v2-h3">{t('manual.admin.checkPage', { page: p.info.page, left: p.left })}</h3>
       <div className="v2-manual-check">
-        {picture.data ? (
+        {picture.url ? (
           <img
             className="v2-manual-picture"
-            src={picture.data}
+            src={picture.url}
             alt={t('manual.viewer.of', { page: p.info.page, pages: '' })}
           />
+        ) : picture.isError ? (
+          <Notice tone="loss" title={t('manual.viewer.noPicture')} />
         ) : (
           <p className="v2-sub">{t('manual.viewer.loading')}</p>
         )}
@@ -147,12 +137,18 @@ function CheckOne(p: { id: string; info: ManualPageInfo; left: number; next: () 
         />
       </div>
       {save.isSuccess ? <p className="v2-sub">{t('manual.admin.saved')}</p> : null}
+      {save.isError ? <Notice tone="loss" title={t('manual.admin.saveFailed')} /> : null}
       <div className="v2-row v2-gap-6">
-        <Button tier="secondary" disabled={save.isPending} onClick={() => save.mutate(undefined)}>
+        {/* A page is checked against its picture: no picture, no check. */}
+        <Button
+          tier="secondary"
+          disabled={save.isPending || !picture.url}
+          onClick={() => save.mutate(undefined)}
+        >
           {t('manual.admin.looksRight')}
         </Button>
         <Button
-          disabled={draft === null || save.isPending}
+          disabled={draft === null || save.isPending || !picture.url}
           onClick={() => save.mutate(draft ?? undefined)}
         >
           {t('manual.admin.saveFix')}

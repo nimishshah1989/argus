@@ -82,9 +82,9 @@ export async function pageText(id: string, page: number): Promise<string> {
     .text;
 }
 
-/** The page picture as a local address the page can show (the API takes only a Bearer token). */
-export async function pagePicture(id: string, page: number): Promise<string> {
-  return URL.createObjectURL(await blobOf(`/api/v1/manuals/${id}/pages/${page}/picture`));
+/** The page picture's bytes (the API takes only a Bearer token); usePagePicture turns them into an address. */
+export async function pagePicture(id: string, page: number): Promise<Blob> {
+  return blobOf(`/api/v1/manuals/${id}/pages/${page}/picture`);
 }
 
 export async function checkPage(id: string, page: number, text?: string): Promise<void> {

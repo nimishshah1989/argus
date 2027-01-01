@@ -15,3 +15,8 @@
 - Not checked here: the reader Docker image build (no Docker in the sandbox; models.py's BGE step was run), the
   packages/db Testcontainers suites with the pgvector image, the deploy workflow.
 - Blocked: nothing. Screens wait for wireframe approval.
+- Review round (1 Jan, evening): written answers now name the fault asked (`asked`) and the passages about that same
+  fault (`matches`); steps from any other passage, or from a second alarm the question does not name, are dropped, and
+  a "no match" answer shows "Not in the manuals" (prompt `manual.5`). A 34-question test (made-up questions, 14 the
+  manuals do not cover) went from 6 wrong-fault answers to none. "Lockout first" now sits beside the manual's steps.
+  Page pictures are one cached blob per page with an address per view; feedback taps (204) no longer fail.

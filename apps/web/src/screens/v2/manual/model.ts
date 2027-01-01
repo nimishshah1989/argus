@@ -31,14 +31,23 @@ export function nearPages(hits: readonly ManualHit[]): ManualHit[] {
 export function blockState(
   search: ManualSearchReply,
   answer: ManualAnswerReply | null,
+  /** The answer took longer than ANSWER_WAIT_MS: the passages show instead of "writing". */
+  timedOut = false,
 ): BlockState {
   if (search.manuals === 0) return { kind: 'no-manual' };
   if (!search.found) return { kind: 'not-found', near: nearPages(search.hits) };
   const hits = search.hits;
   if (answer === null || answer.state === 'none' || answer.state === 'failed')
     return { kind: 'passages', hits };
-  if (answer.state === 'pending') return { kind: 'writing', hits };
-  const a = answer.answer!;
+  if (answer.state === 'pending')
+    return timedOut ? { kind: 'passages', hits } : { kind: 'writing', hits };
+  return answered(answer.answer!, hits);
+}
+
+function answered(a: NonNullable<ManualAnswerReply['answer']>, hits: ManualHit[]): BlockState {
+  // The written answer read the passages and found none about this fault: they only share words with the question,
+  // so none is offered (a sample answer from the test provider read nothing, so its passages still show).
+  if (!a.found && !a.sample) return { kind: 'not-found', near: [] };
   if (!a.found || a.steps.length + a.safety.length === 0) return { kind: 'passages', hits };
   return { kind: 'answer', safety: a.safety, steps: a.steps, sample: a.sample, hits };
 }
@@ -88,6 +97,12 @@ const STOP = new Set(
     ' ',
   ),
 );
+/** Words that say what went wrong, not which part: two of them shared do not make the same fault. Stems, as cut below. */
+const FAULT_WORDS = new Set(
+  'overload over load motor time out timeout sensor signal low high level pressure ready trip tripp stop detect switch'.split(
+    ' ',
+  ),
+);
 /** The content words of a text, cut to a common stem: "delivering" and "deliver" are one word. */
 function contentWords(text: string): Set<string> {
   return new Set(
@@ -101,9 +116,10 @@ function contentWords(text: string): Set<string> {
 
 /**
  * The one row a breakdown's "Manual says" shows (ADR 0166), or null when none matches well: an alarm the ticket names
- * by its number, else a row whose alarm title shares at least two words with the problem ("Pallet clamp alarm" and
- * "Pallet clamp time out"). Meaning alone is not enough: "Coolant pump not delivering" is close in meaning to "Coolant
- * tank high level", which would send a mechanic the wrong way.
+ * by its number, else a row whose alarm title shares at least two words with the problem, one of them naming a part
+ * ("Pallet clamp alarm" and "Pallet clamp time out"). Meaning alone is not enough: "Coolant pump not delivering" is
+ * close in meaning to "Coolant tank high level", and "Spindle motor overload" shares only fault words with "Coolant
+ * motor overload"; either would send a mechanic the wrong way.
  */
 export function strongMatch(
   problem: string,
@@ -113,10 +129,10 @@ export function strongMatch(
   const first = shownRows(named, 1)[0];
   if (first) return first;
   const asked = contentWords(problem);
-  for (const row of shownRows(hits, 5)) {
+  for (const row of shownRows(hits, hits.length)) {
     if (row.kind !== 'alarm') continue;
     const shared = [...contentWords(row.alarm.title)].filter((w) => asked.has(w));
-    if (shared.length >= 2) return row;
+    if (shared.length >= 2 && shared.some((w) => !FAULT_WORDS.has(w))) return row;
   }
   return null;
 }

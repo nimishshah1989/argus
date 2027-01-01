@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- ids, keys and classes only; every visible word goes through t() */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -9,7 +9,8 @@ import { Button, tierClass } from '../../../ui/v2/button.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { DeskWho, useDeskNav } from '../desk/Frame.js';
-import { oneManual, pagePicture, pageText } from './api.js';
+import { oneManual, pageText } from './api.js';
+import { usePagePicture } from './use-page-picture.js';
 import { pageHref } from './model.js';
 import './manual.css';
 
@@ -79,18 +80,7 @@ function PageNav(p: { id: string; page: number; pages: number; label?: string })
 
 function Picture({ id, page }: { id: string; page: number }) {
   const { t } = useTranslation();
-  const picture = useQuery({
-    queryKey: ['manual-picture', id, page],
-    queryFn: () => pagePicture(id, page),
-    staleTime: Infinity,
-    retry: false,
-  });
-  useEffect(() => {
-    const url = picture.data;
-    return () => {
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [picture.data]);
+  const picture = usePagePicture(id, page);
   if (picture.isPending) return <p className="v2-sub">{t('manual.viewer.loading')}</p>;
   if (picture.isError) {
     const status = picture.error instanceof ApiError ? picture.error.status : undefined;
@@ -104,7 +94,7 @@ function Picture({ id, page }: { id: string; page: number }) {
   return (
     <img
       className="v2-manual-picture"
-      src={picture.data}
+      src={picture.url ?? undefined}
       alt={t('manual.viewer.title', { title: '', page }).replace(/^ · /, '')}
     />
   );

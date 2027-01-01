@@ -140,7 +140,7 @@
   border: 1px solid var(--color-v2-line);
   border-radius: var(--radius-lg);
   background: var(--color-v2-subtle);
-  touch-action: pinch-zoom;
+  touch-action: pan-y pinch-zoom;
 }
 .v2-manual-pages {
   display: flex;

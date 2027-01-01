@@ -94,7 +94,7 @@ export async function searchLibrary(
       ],
       similarity: similarity.get(id) ?? null,
     })),
-    best: meaning.length > 0 ? meaning[0]!.similarity : null,
+    best: byMeaning.length > 0 ? byMeaning[0]!.similarity : null,
     codeFound: byCode.length > 0,
   };
 }

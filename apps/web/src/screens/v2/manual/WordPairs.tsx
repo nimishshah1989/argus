@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Notice } from '../../../ui/v2/notice.js';
 import { Button } from '../../../ui/v2/button.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { saveWords } from './api.js';
@@ -58,6 +59,7 @@ export function WordPairs({ id, words }: { id: string; words: Record<string, str
             {t('manual.admin.saveWords')}
           </Button>
           {save.isSuccess ? <span className="v2-sub">{t('manual.admin.saved')}</span> : null}
+          {save.isError ? <Notice tone="loss" title={t('manual.admin.saveFailed')} /> : null}
         </div>
       </div>
     </Panel>

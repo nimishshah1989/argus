@@ -320,7 +320,8 @@ function registerCheck(app: FastifyInstance, config: AppConfig): void {
   );
 }
 
-function registerWithheld(app: FastifyInstance, pool: Pool): void {
+function registerWithheld(app: FastifyInstance, config: AppConfig): void {
+  const { pool } = config;
   app.get('/api/v1/manuals/:id/withheld', async (request, reply) => {
     const ctx = await who(pool, request, reply, 'manage');
     if (!ctx) return;
@@ -354,9 +355,17 @@ function registerWithheld(app: FastifyInstance, pool: Pool): void {
       if (!idOrNotFound(reply, id, 'row')) return;
       const body = manualRowBodySchema.safeParse(request.body);
       if (!body.success) return problemReply(reply, body.error);
-      const ok = await withTenant(pool, ctx.tenantId, (tx) =>
-        setWithheld(tx, ctx.tenantId, id, body.data.withheld),
-      );
+      const ok = await withTenant(pool, ctx.tenantId, async (tx) => {
+        const documentId = await setWithheld(tx, ctx.tenantId, id, body.data.withheld);
+        // A released row is searchable by meaning once it has a vector: queued in the same transaction.
+        if (documentId && !body.data.withheld && config.jobBoss)
+          await config.jobBoss.send(
+            EMBED_QUEUE,
+            { tenantId: ctx.tenantId, documentId },
+            { ...BATCH_JOB, db: jobDb(tx as PoolClient) },
+          );
+        return documentId !== null;
+      });
       if (!ok) return reply.code(404).send(apiError('not_found', 'Unknown row', 'id'));
       return reply.code(204).send();
     },
@@ -372,5 +381,5 @@ export function registerLibraryRoutes(
   registerSearch(app, config.pool, reader);
   registerPages(app, config.pool);
   registerCheck(app, config);
-  registerWithheld(app, config.pool);
+  registerWithheld(app, config);
 }

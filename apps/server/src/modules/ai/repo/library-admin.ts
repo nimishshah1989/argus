@@ -196,10 +196,15 @@ export async function setWithheld(
   tenantId: string,
   rowId: string,
   withheld: boolean,
-): Promise<boolean> {
+): Promise<string | null> {
+  // A withheld row keeps no vector (it is never sent to the reader); a released one gets its vector from the next
+  // embed job. Returns the row's manual, or null when there is no such row.
   const result = await tx.query(
-    `UPDATE document_chunk SET restricted = $3, updated_at = now() WHERE tenant_id = $1 AND id = $2`,
+    `UPDATE document_chunk
+        SET restricted = $3, embedding = CASE WHEN $3 THEN NULL ELSE embedding END, updated_at = now()
+      WHERE tenant_id = $1 AND id = $2
+      RETURNING document_id`,
     [tenantId, rowId, withheld],
   );
-  return (result.rowCount ?? 0) > 0;
+  return (result.rows[0]?.document_id as string | undefined) ?? null;
 }

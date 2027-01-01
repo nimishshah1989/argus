@@ -6,6 +6,7 @@ import { tierClass } from '../../../ui/v2/button.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { fixPageHref } from '../desk/fix-model.js';
 import { ticketManuals } from './api.js';
+import { LockoutNote } from './LockoutNote.js';
 import { ManualRows } from './ManualRows.js';
 import { PagePreview } from './PagePreview.js';
 import { strongMatch } from './model.js';
@@ -54,7 +55,8 @@ function Card(p: { ticketId: string; machineId: string; problem: string }) {
   return (
     <Panel title={t('manual.ticketHeading')}>
       <div className="v2-manual-body">
-        <div className="v2-stack">
+        <div className="v2-stack v2-gap-12">
+          <LockoutNote />
           <ManualRows hits={[best.hit]} most={1} />
           <Link
             className={tierClass('secondary', true)}
@@ -63,7 +65,9 @@ function Card(p: { ticketId: string; machineId: string; problem: string }) {
             {t('manual.askAbout')}
           </Link>
         </div>
-        <PagePreview documentId={best.hit.documentId} page={best.hit.page} />
+        {best.hit.picture ? (
+          <PagePreview documentId={best.hit.documentId} page={best.hit.page} />
+        ) : null}
       </div>
     </Panel>
   );

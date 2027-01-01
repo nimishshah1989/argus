@@ -18,7 +18,7 @@ const BIT_MEANING = /\b0\s*[:：]\s*[\s\S]{3,}?\b1\s*[:：]/;
 // A keep-relay bit set to bypass a check ("K3.1=1 Pallet clamp bypass on"), or a row the maker keeps for itself
 // ("Reserved for manufacturer", 此位元為機械製造廠專用): settings for the maker's engineer, never a floor fix.
 const KEEP_BIT = /\bK\s*\d{1,3}\s*\.\s*[0-7]\s*=\s*1/i;
-const BYPASS = /\bbypass(?:ed|ing)?\b/i;
+const BYPASS = /\bbypass(?:ed|es|ing)?\b/i;
 const MAKER_ONLY = /\breserved for (?:the )?manufacturer\b|機械製造廠專用|机械制造厂专用/i;
 
 /**

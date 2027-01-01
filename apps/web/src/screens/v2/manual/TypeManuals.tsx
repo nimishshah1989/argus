@@ -144,7 +144,13 @@ function Upload({ models, done }: { models: string; done: () => void }) {
       <p className="v2-sub">{t('manual.set.uploadNote')}</p>
       {problem ? <Notice tone="loss" title={problem} /> : null}
       <div className="v2-row v2-gap-6">
-        <Button primary disabled={!file || send.isPending} onClick={() => send.mutate()}>
+        <Button
+          primary
+          disabled={!file || title.trim() === '' || send.isPending}
+          onClick={() => {
+            if (file && title.trim() !== '') send.mutate();
+          }}
+        >
           {t(send.isPending ? 'manual.up.sending' : 'manual.up.send')}
         </Button>
       </div>
