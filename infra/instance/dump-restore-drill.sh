@@ -15,7 +15,7 @@ key="$(aws s3api list-objects-v2 --bucket "$BACKUP_BUCKET" --prefix dumps/ \
 if [ -z "$key" ] || [ "$key" = "None" ]; then echo "STOP: no dump in s3://$BACKUP_BUCKET/dumps/"; exit 1; fi
 aws s3 cp "s3://$BACKUP_BUCKET/$key" "$work/restore.dump" --only-show-errors
 
-docker run -d --name "$scratch" -e POSTGRES_PASSWORD=scratch -v "$work:/in:ro" postgres:16-alpine >/dev/null
+docker run -d --name "$scratch" -e POSTGRES_PASSWORD=scratch -v "$work:/in:ro" pgvector/pgvector:pg16 >/dev/null
 for _ in $(seq 1 30); do docker exec "$scratch" pg_isready -U postgres -q && break; sleep 2; done
 # The dump's policies are written TO the application roles, so they must exist in the scratch database first.
 docker exec "$scratch" psql -U postgres -q -c 'CREATE ROLE app_user NOLOGIN; CREATE ROLE app_router NOLOGIN; CREATE ROLE app_api NOLOGIN; CREATE ROLE app_backup NOLOGIN'

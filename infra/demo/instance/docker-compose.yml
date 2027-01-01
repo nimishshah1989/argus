@@ -1,11 +1,13 @@
-# The demo's four containers. The database is a container on this machine (no RDS: this is a demo, rebuilt every night).
+# The demo's five containers. The database is a container on this machine (no RDS: this is a demo, rebuilt every night).
 x-logging: &logging
   driver: json-file
   options: { max-size: '10m', max-file: '3' }
 
 services:
   db:
-    image: postgres:16-alpine
+    # Postgres 16 with pgvector (Ask the manual's meaning search, ADR 0166). reset.sh rebuilds text indexes once when
+    # the collation library changed (the image moved from Alpine to Debian on 1 Jan 2027).
+    image: pgvector/pgvector:pg16
     restart: unless-stopped
     logging: *logging
     env_file: db.env
@@ -27,6 +29,7 @@ services:
       NODE_ENV: production
       GIT_COMMIT: ${IMAGE_TAG}
       ROLE: api
+      READER_URL: ${READER_URL:-}
     depends_on:
       db: { condition: service_healthy }
     expose: ['3001']
@@ -42,8 +45,20 @@ services:
       NODE_ENV: production
       GIT_COMMIT: ${IMAGE_TAG}
       ROLE: worker
+      READER_URL: ${READER_URL:-}
     depends_on:
       db: { condition: service_healthy }
+    networks: [demo]
+
+  # The manual reader (ADR 0166), as on Cosmos (infra/docker-compose.yml). Needs the 8 GB demo machine.
+  reader:
+    image: ${REGISTRY}/uptimo-reader:${READER_TAG:-none}
+    profiles: [reader]
+    restart: unless-stopped
+    logging: *logging
+    cpus: 1.0
+    mem_limit: 5g
+    expose: ['8090']
     networks: [demo]
 
   caddy:

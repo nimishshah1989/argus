@@ -23,6 +23,7 @@ import {
   machinePlateFeature,
   modelLookupFeature,
   startManualJobs,
+  envReader,
   diagnosisFeature,
   startAiJobs,
   type AiFeatures,
@@ -78,7 +79,7 @@ await startAiJobs(
   },
   role,
 );
-await startManualJobs(jobs.boss, { pool }, role);
+await startManualJobs(jobs.boss, { pool, reader: envReader() }, role);
 await startNotifyJobs(jobs.boss, { pool }, role);
 await startRegisterJobs(jobs.boss, { pool }, role);
 // A machine with an open planned PM date is raised from that date by `pm.advance`, so `pm.generate` skips it (ADR 0095).

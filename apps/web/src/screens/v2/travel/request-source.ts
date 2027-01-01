@@ -15,9 +15,9 @@ export const NEW_TRIP_PATH = `${TRAVEL_PATH}?new=1`;
 
 /** A month's claim as a row of "My requests": the person's own opens their month, one to sign opens the claim. */
 export function travelRow(t: TFunction, r: TravelRequestRow, own: boolean): RequestRow {
+  // "Navya S approved · Tarak P approved", as leave's trail: the step label only repeated the verb.
   const signed = r.signoffs.map((s) =>
     t('travel.req.signed', {
-      step: s.step,
       name: s.byName,
       decision: t(`travel.req.decision.${s.decision}`),
     }),

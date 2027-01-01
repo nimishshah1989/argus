@@ -1,0 +1,20 @@
+# Pinned to the versions benched on 1 Jan 2027 (ADR 0166). torch/torchvision come from the PyTorch CPU index.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0
+torchvision==0.29.2
+docling==2.159.2
+docling-core==2.110.0
+docling-ibm-models==4.0.6
+docling-parse==7.29.1
+rapidocr==3.10.1
+onnxruntime==1.32.0
+onnx==1.24.0
+fastapi==0.170.9
+uvicorn==0.58.0
+pypdfium2==5.16.1
+pytesseract==0.3.13
+transformers==5.27.1
+tokenizers==0.23.3
+numpy==2.6.0
+pillow==13.0.0
+huggingface_hub==2.9.0

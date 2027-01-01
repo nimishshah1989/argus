@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { aiConfigFromEnv, pickProvider, type AiOutputSchema } from '../src/modules/ai/index.js';
 import { bedrockInvokeUrl, createBedrockProvider } from '../src/modules/ai/bedrock.js';
-import { groundManualAnswer } from '../src/modules/ai/manuals/features.js';
+import { groundManualAnswer, replyLanguage } from '../src/modules/ai/manuals/features.js';
 import { isHeading, passagesOf, quoteIn, searchWords } from '../src/modules/ai/manuals/passages.js';
 
 /** The pure rules of machine manuals (ADR 0165): passages, search words, the quote check, and Bedrock in India. */
@@ -124,6 +124,35 @@ describe('grounding an answer', () => {
       facts,
     );
     expect(g.output).toMatchObject({ found: false, steps: [], closest: facts.closest });
+  });
+
+  it('cuts a quote the model repeated inside the text of a step', () => {
+    const g = groundManualAnswer(
+      {
+        found: true,
+        safety: [],
+        steps: [
+          {
+            key: 'P1',
+            text: 'Shift ke shuru mein oil level check karein, quote: Check the spindle oil level',
+            quote: 'Check the spindle oil level',
+          },
+        ],
+      },
+      facts,
+    );
+    const out = g.output as unknown as { steps: { text: string }[] };
+    expect(out.steps.map((s) => s.text)).toEqual(['Shift ke shuru mein oil level check karein']);
+  });
+});
+
+describe('the language of the answer', () => {
+  it('answers in the script and language of the question', () => {
+    expect(replyLanguage('spindle makes noise, what to check?')).toBe('English');
+    expect(replyLanguage('स्पिंडल से आवाज़ आ रही है')).toMatch(/^Hindi, in Devanagari/);
+    expect(replyLanguage('સ્પિન્ડલ અવાજ કરે છે')).toMatch(/^Gujarati, in Gujarati/);
+    expect(replyLanguage('spindle se awaaz aa rahi hai, kya check karun?')).toMatch(/^Hinglish/);
+    expect(replyLanguage('spindle avaaj kare che, shu check karvu?')).toMatch(/^Gujarati words/);
   });
 });
 

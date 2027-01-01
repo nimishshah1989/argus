@@ -1,4 +1,5 @@
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { pgvectorContainer } from './pg-container.js';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { endPool } from './end-pool.js';
@@ -6,7 +7,7 @@ import { endPool } from './end-pool.js';
 let container: StartedPostgreSqlContainer;
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  container = await pgvectorContainer().start();
 }, 120_000);
 
 afterAll(async () => {

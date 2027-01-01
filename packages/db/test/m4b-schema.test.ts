@@ -1,9 +1,10 @@
 import { execFile } from 'node:child_process';
+import { pgvectorContainer } from './pg-container.js';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { Client } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -103,7 +104,7 @@ function databaseUrl(base: string, name: string): string {
 }
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  container = await pgvectorContainer().start();
   const admin = new Client({ connectionString: container.getConnectionUri() });
   await admin.connect();
   await admin.query(`CREATE ROLE m4b_owner LOGIN CREATEDB CREATEROLE PASSWORD '${OWNER_PASSWORD}'`);
