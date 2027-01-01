@@ -168,6 +168,8 @@ export const travelTeamRowSchema = z.object({
   amountPaise: z.number().int(),
   /** The label of the step the claim waits on, when it waits. */
   waitingFor: z.string().nullable(),
+  /** The roles that may sign that step ("Waiting for a supervisor"), when it waits. */
+  waitingRoles: z.array(z.string()).nullable(),
   /** The reader may sign it now. */
   canSign: z.boolean(),
 });

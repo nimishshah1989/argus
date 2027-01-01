@@ -8,6 +8,7 @@ import type { RequestRow, RequestSource } from '../desk/requests/kinds.js';
 import { useSign, useTravelRequests } from './api.js';
 import { inr, kmText, monthLabel } from './model.js';
 import { TRAVEL_PATH, travelClaimPath } from './paths.js';
+import { waitsFor } from './who.js';
 
 /** Where a new trip starts: the trip form, open. */
 export const NEW_TRIP_PATH = `${TRAVEL_PATH}?new=1`;
@@ -32,7 +33,7 @@ export function travelRow(t: TFunction, r: TravelRequestRow, own: boolean): Requ
       amount: inr(r.amountPaise),
     }),
     status: r.status,
-    waitingOn: r.waitingFor,
+    waitingOn: r.status === 'waiting' ? waitsFor(t, r.waitingRoles) : null,
     trail: signed.length ? signed.join(' · ') : null,
     note: r.remark,
     sortAt: r.sortAt,

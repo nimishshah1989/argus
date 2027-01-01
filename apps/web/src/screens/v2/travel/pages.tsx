@@ -111,7 +111,7 @@ function useTripActions(onEdit: (trip: TravelTrip) => void) {
   const remove = useRemoveTrip();
   const actions = (trip: TravelTrip) => (
     <span className="v2-row-buttons">
-      <Button small tier="tertiary" onClick={() => onEdit(trip)}>
+      <Button small tier="ghost" onClick={() => onEdit(trip)}>
         {t('travel.edit')}
       </Button>
       <Button small tier="ghost" disabled={remove.isPending} onClick={() => remove.mutate(trip.id)}>

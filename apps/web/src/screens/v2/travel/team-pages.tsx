@@ -19,6 +19,7 @@ import { MonthBar, SignBar, StateNotice, StatusTag, StepsCard, TripsTable } from
 import {} from './trip-form.js';
 
 import { thisMonthOf, useMonth } from './month.js';
+import { waitsFor } from './who.js';
 import { PdfButton } from './pages.js';
 
 function useTeamColumns(): Column<TravelTeamRow>[] {
@@ -30,7 +31,7 @@ function useTeamColumns(): Column<TravelTeamRow>[] {
       label: t('travel.team.col.status'),
       cell: (r) => <StatusTag status={r.status} />,
     },
-    { key: 'waiting', label: t('travel.team.col.waiting'), cell: (r) => r.waitingFor ?? '' },
+    { key: 'waiting', label: t('travel.team.col.waiting'), cell: (r) => waitsFor(t, r.waitingRoles) ?? '' },
     {
       key: 'trips',
       label: t('travel.team.col.trips'),

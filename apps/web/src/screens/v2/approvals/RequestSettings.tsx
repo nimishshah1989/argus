@@ -27,7 +27,7 @@ import {
 type Save = ReturnType<typeof useSaveSetting>;
 
 /** The kinds a person can ask for today; travel joins when its screens ship (a way in to nothing is never shown). */
-const LIVE_KINDS: readonly RequestKind[] = ['leave'];
+const LIVE_KINDS: readonly RequestKind[] = ['leave', 'travel'];
 
 function SaveLine(p: { save: Save; saving: string; okKey: 'steps.saved' | 'leaveTypes.saved' }) {
   const { t } = useTranslation();

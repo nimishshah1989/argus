@@ -8,6 +8,7 @@ import { DataTable, type Column } from '../../../ui/v2/data-table.js';
 import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
 import { ErrorNotice, Notice } from '../../../ui/v2/notice.js';
 import { dayLabel, inr, kmText, monthLabel, shiftMonth } from './model.js';
+import { waitsFor } from './who.js';
 import './travel.css';
 
 export const STATUS_TONE: Record<TravelStatus, PillTone> = {
@@ -160,7 +161,7 @@ export function StateNotice({ claim, action }: { claim: TravelClaim; action?: Re
       <Notice tone="plan" title={t('travel.status.waiting')} action={action}>
         {t('travel.state.waiting', {
           when: claim.sentAt ? when(claim.sentAt, locale) : '',
-          step: waiting?.label ?? '',
+          who: waitsFor(t, waiting?.roles) ?? '',
         })}
       </Notice>
     );
