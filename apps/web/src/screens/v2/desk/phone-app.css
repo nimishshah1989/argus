@@ -247,3 +247,19 @@
     height: calc(100dvh - 240px);
   }
 }
+/*
+ * ADR 0460: Report a problem (and Live board on Team) at the right of the head row, always on one line. When they do
+ * not fit beside "Updated · sync" (a phone), the row wraps and they take their own line under it.
+ */
+.v2-app .v2-desk-head {
+  flex-wrap: wrap;
+}
+.v2-app .v2-desk-sync {
+  white-space: nowrap;
+}
+.v2-app .v2-desk-head-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}

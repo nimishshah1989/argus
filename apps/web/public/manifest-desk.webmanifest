@@ -1,7 +1,7 @@
 {
   "id": "/desk",
-  "name": "Maintenance",
-  "short_name": "Maintenance",
+  "name": "Uptimo",
+  "short_name": "Uptimo",
   "description": "Open tickets and actions for the maintenance team.",
   "start_url": "/desk",
   "scope": "/",
