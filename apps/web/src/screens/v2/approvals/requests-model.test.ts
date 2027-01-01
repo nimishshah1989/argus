@@ -53,7 +53,10 @@ describe('who signs requests, and the leave types', () => {
     expect(codeFor('Sick leave', [])).toBe('sick_leave');
     expect(codeFor('Sick leave', ['sick_leave'])).toBe('sick_leave_2');
     expect(codeFor('  ', [])).toBe('leave');
-    const drafts = [...typeDrafts([{ code: 'cl', label: 'Casual', daysPerYear: 8 }]), { code: '', label: 'Without pay', days: '' }];
+    const drafts = [
+      ...typeDrafts([{ code: 'cl', label: 'Casual', daysPerYear: 8 }]),
+      { code: '', label: 'Without pay', days: '' },
+    ];
     expect(typesOf(drafts, 4)).toEqual({
       types: [
         { code: 'cl', label: 'Casual', daysPerYear: 8 },
