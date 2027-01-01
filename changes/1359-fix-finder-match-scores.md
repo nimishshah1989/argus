@@ -1,0 +1,1 @@
+Fix Finder on the Desk no longer shows "100% match" for a past fix of a different fault: every typed word now counts, so a question whose key words are in no past ticket (for example "pallet clamp alarm" on a log without pallets) shows alarm tickets as weak matches or none. A swapped-letter slip ("spindel") is put right before the search, so the real fixes rank first.

@@ -62,3 +62,37 @@ describe('searchFixes', () => {
     }
   });
 });
+
+/**
+ * Honest match scores (1 Jan 2027): a word no past case uses used to be dropped before scoring, so on a log without
+ * "pallet" or "clamp" the question "pallet clamp alarm" was scored as "alarm" alone and every alarm showed 100%.
+ */
+describe('searchFixes match scores', () => {
+  const ids = (query: string) =>
+    searchFixes(ENGINE_DATA, { query }).cases.map((item) => item.ticketId);
+
+  it('keeps a full match for a question every word of which the log uses', () => {
+    expect(searchFixes(ENGINE_DATA, { query: 'spindle overload' }).cases[0]?.match).toBe(100);
+  });
+
+  it('never shows a strong match when a key word of the question is in no past case', () => {
+    expect(searchFixes(ENGINE_DATA, { query: 'alarm' }).cases[0]?.match).toBe(100);
+    expect(searchFixes(ENGINE_DATA, { query: 'qzxv alarm' }).cases).toEqual([]);
+    const found = searchFixes(ENGINE_DATA, { query: 'spindle overload qzxv' });
+    expect(found.cases.length).toBeGreaterThan(0);
+    for (const item of found.cases) expect(item.match).toBeLessThan(60);
+    expect(found.cases[0]?.ticketId).toBe(ids('spindle overload')[0]);
+  });
+
+  it('finds nothing for words no past case uses', () => {
+    expect(searchFixes(ENGINE_DATA, { query: 'qzxv wjkq' }).cases).toEqual([]);
+  });
+
+  it('puts a swapped-letter slip right, so the real fixes rank first', () => {
+    const slipped = searchFixes(ENGINE_DATA, { query: 'spindel overlod' }).cases;
+    expect(slipped[0]?.match).toBe(100);
+    expect(slipped.slice(0, 5).map((item) => item.ticketId)).toEqual(
+      ids('spindle overload').slice(0, 5),
+    );
+  });
+});

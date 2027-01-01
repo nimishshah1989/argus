@@ -2,28 +2,21 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2027-01-01 · **By:** project thread "Plan tasks not linked to machines" · **Branch:** claude/project-thread-jyn9kf
+**Updated:** 2027-01-01 · **By:** project thread "Fix misleading Fix Finder match scores" · **Branch:** claude/project-thread-p2amxr
 
-## This PR: plant tasks with a calendar repeat (ADR 0450, migration 0180, screen S92)
+## This PR: honest match scores in the Desk's Fix Finder (ADR 0470)
 
-- Nimish 1 Jan: tasks not tied to machines (kaizen, tooling, cleaning, 5S, safety), one-off or repeating "like a
-  calendar", optional checklist, assigned, closed, audit trail, NOT in analytics. S92 approved 10:10Z (card).
-- A task = work request (`general`, `WR-`) on channel `task`; repeats on `task_series`, nightly `tasks.raise` 00:20 UTC.
-- Who: the assigned person of any role works that one task (plant-task-owner.ts); no new rights on breakdown/PM.
-- Late = still open past its day or past today's "Finish by" time (plant clock, `plantClock`).
-- Screens: New task (Desk head-row action) `/desk/tasks/new`; tasks inside the Desk Work card (chips, Late, category,
-  repeat mark); Plant tasks page `/desk/tasks` + Excel; Today's tasks on Floor My complaints and Desk Mine (checklist,
-  typed or spoken note, photo, Done; shared phone records the Change person choice); checklist card on the ticket;
-  Settings > Lists > Task categories.
-- Analytics: `NOT_A_TASK` filters engine, insights, Work Flow; figure hashes unchanged after closing tasks (walked).
-- Seed: plan/plant-tasks-seed 29d20d2 (scope notes, wireframe, approval, model test).
+- Cause (confirmed in code): `hitsOf` in `fix-finder.ts` scores only terms with idf > 0, so a typed word no past case
+  uses dropped out; demo "pallet clamp alarm" was scored as "alarm" and every alarm ticket showed 100%.
+- Fix, Desk only (`packages/domain/src/analytics/fix-search.ts`): such a word weighs as the rarest known word,
+  lowering every score alike; the group bonus needs every word known, so with an unknown word, cases that relied on it drop in rank or out of the list.
+- Also: swapped-letter slips ("spindel") are put right before scoring; before, "spindel overlod" listed one unrelated
+  case ("z axis noise") at 40% and hid every spindle fix. `stemWord` is now exported from `fix-finder.ts` (no logic change).
+- The Analytics Fix Finder figure (frozen key query) is untouched; its tests pass.
+- Seed: plan/fix-match-scores-seed b41685d (ADR 0470, RESERVED row FixScore, 4 new tests in fix-search.test.ts).
 
 ## Not done / next
 
-- Wire `setTaskLeave` to the leave module's `onLeave` once leave merges.
-- "Checked by" step: add 'task' to REQUEST_KINDS (approval-steps.ts).
-- A real spoken note was not recorded in the sandbox (typed notes tested; Speak uses the existing voice service).
-- Desk "Tasks (0)" (breakdown follow-ups) vs "Plant tasks" may confuse; watch for Nimish's view.
-- A one-off task dated more than 60 days after it was made shows no checklist card on its ticket page (the page reads the task list around the raise day); the Plant tasks page and the Floor still show it.
-- Task category is not checked against Settings > Lists on save (an unknown code shows as typed).
-- Merges are on hold while the demo account is blocked (deploy releases Cosmos only after demo). Never stop, resize or replace the Cosmos server.
+- Latin-letter Hindi/Gujarati filler ("ho gaya") now lowers real matches (74% -> 55% in the fixture); a filler list would fix it.
+- Not checked against the real Cosmos log or the demo (demo is down); checked on the answer-key fixture only.
+- Merges are on hold while the demo account is blocked unless DEMO_DOWN (ADR 0461) is set. Never stop, resize or replace the Cosmos server.
