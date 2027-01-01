@@ -8,7 +8,6 @@ import {
   travelTripBodySchema,
   type TravelSend,
   type TravelSign,
-  type TravelTripBody,
 } from '@uptimo/shared';
 import { canLogTravel, canSeeTeamTravel, canSetTravelRates } from '@uptimo/domain';
 import { editable, monthOfDay, signableStep, statusAfter, totalsOf } from '@uptimo/domain/travel';
@@ -26,23 +25,12 @@ import {
 import { activePeople } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import { plantToday, upsertSetting } from '../plant/index.js';
-import {
-  claimById,
-  claimForTrip,
-  claimOf,
-  deleteTrip,
-  insertTrip,
-  recentTrips,
-  saveClaimState,
-  tripById,
-  tripsOf,
-  updateTrip,
-} from './repo.js';
+import { claimById, claimOf, recentTrips, saveClaimState, tripsOf } from './repo.js';
+import { removeTrip, saveTrip } from './trips.js';
 import { routesOf } from '@uptimo/domain/travel';
 import {
   claimView,
   personName,
-  rateFor,
   RATES_KEY,
   ratesOf,
   filersOf,
@@ -56,18 +44,7 @@ import { registerTravelRequests } from './requests.js';
 /** Travel claims (ADR 0420): trips logged on the Desk, the rates, the month's claim and its signatures. */
 const P = '/api/v1/travel';
 
-import {
-  caller,
-  FUTURE,
-  isTeam,
-  LOCKED,
-  NO_RATE,
-  NOT_TEAM,
-  NOT_YOURS,
-  signedByFiler,
-  whoFor,
-  type Check,
-} from './who.js';
+import { caller, isTeam, LOCKED, NOT_TEAM, signedByFiler, whoFor, type Check } from './who.js';
 
 async function answer(
   pool: Pool,
@@ -110,59 +87,6 @@ async function claimReply(tx: PoolClient, ctx: AuthContext, personId: string, mo
   });
 }
 
-/**
- * Null when the caller may change this trip and its month may change (its claim stays locked); the refusal
- * otherwise. A trip is the caller's when it is in their own month, or when they logged it for someone.
- */
-async function refusedTrip(
-  tx: PoolClient,
-  tripId: string,
-  ctx: AuthContext,
-): Promise<Refusal | null> {
-  const trip = await tripById(tx, tripId);
-  const claim = trip ? await claimById(tx, trip.claim_id, true) : null;
-  const theirs =
-    claim?.person_id === ctx.personId || (isTeam(ctx) && trip?.made_by_login_id === ctx.loginId);
-  if (!trip || !claim || !theirs) return NOT_YOURS;
-  return editable(claim.status) ? null : LOCKED;
-}
-
-/** Saves a trip (new, or a change to one of the person's own), into the claim of the trip's month. */
-async function saveTrip(
-  tx: PoolClient,
-  ctx: AuthContext,
-  body: TravelTripBody,
-  id: string | null,
-): Promise<Refusal> {
-  const who = await whoFor(tx, ctx, body.personId);
-  if (!('personId' in who)) return who;
-  const { personId } = who;
-  if (body.date > (await plantToday(tx, ctx.tenantId))) return FUTURE;
-  const rate = rateFor(await ratesOf(tx, ctx.tenantId), body.vehicle);
-  if (rate === null) return NO_RATE;
-  const refused = id ? await refusedTrip(tx, id, ctx) : null;
-  if (refused) return refused;
-  const claim = await claimForTrip(tx, ctx.tenantId, personId, monthOfDay(body.date));
-  if (!editable(claim.status)) return LOCKED;
-  const { personId: _for, ...fields } = body;
-  const write = { ...fields, ratePaise: rate, note: body.note || null };
-  const row = id
-    ? await updateTrip(tx, id, claim.id, write)
-    : await insertTrip(
-        tx,
-        { tenantId: ctx.tenantId, claimId: claim.id, loginId: ctx.loginId },
-        write,
-      );
-  return { status: id ? 200 : 201, body: tripOut(row) };
-}
-
-async function removeTrip(tx: PoolClient, ctx: AuthContext, id: string): Promise<Refusal> {
-  const refused = await refusedTrip(tx, id, ctx);
-  if (refused) return refused;
-  await deleteTrip(tx, id);
-  return { status: 200, body: { ok: true } };
-}
-
 async function send(tx: PoolClient, ctx: AuthContext, body: TravelSend): Promise<Refusal> {
   const { month, remark } = body;
   const who = await whoFor(tx, ctx, body.personId);
@@ -177,17 +101,17 @@ async function send(tx: PoolClient, ctx: AuthContext, body: TravelSend): Promise
   if (personId !== ctx.personId && !trips.some((t) => t.made_by_login_id === ctx.loginId))
     return NOT_TEAM;
   if (!editable(claim.status)) return LOCKED;
-  if (claim.signoffs.length > 0)
-    await audit.record(tx, {
-      tenantId: ctx.tenantId,
-      loginId: ctx.loginId,
-      supportGrantId: ctx.supportGrantId,
-      action: 'travel.resend',
-      entity: 'travel_claim',
-      entityId: claim.id,
-      before: { status: claim.status, signoffs: claim.signoffs },
-      after: { status: 'waiting' },
-    });
+  await audit.record(tx, {
+    tenantId: ctx.tenantId,
+    loginId: ctx.loginId,
+    supportGrantId: ctx.supportGrantId,
+    // first send, or again after a refusal sent it back
+    action: claim.signoffs.length > 0 ? 'travel.resend' : 'travel.send',
+    entity: 'travel_claim',
+    entityId: claim.id,
+    before: { status: claim.status, signoffs: claim.signoffs },
+    after: { status: 'waiting' },
+  });
   const amountPaise = totalsOf(trips.map(tripOut)).amountPaise;
   const signoffs = await signedByFiler(tx, ctx, { personId, amountPaise });
   const steps = await travelSteps(tx, ctx.tenantId);
@@ -227,7 +151,12 @@ async function signClaim(
     },
   ];
   const status = statusAfter(steps, { ...state, signoffs });
-  await saveClaimState(tx, id, { status, signoffs });
+  // a refusal gives the month back to the person: it is no longer sent (migration 0170's sent_at contract)
+  await saveClaimState(tx, id, {
+    status,
+    signoffs,
+    ...(status === 'refused' ? { sentAt: null } : {}),
+  });
   await audit.record(tx, {
     tenantId: ctx.tenantId,
     loginId: ctx.loginId,
@@ -244,9 +173,11 @@ async function signClaim(
 export function registerTravelRoutes(app: FastifyInstance, config: AppConfig): void {
   const { pool } = config;
   const anyone: Check = (ctx) => canLogTravel(ctx) || canSeeTeamTravel(ctx);
+  // the Settings form reads the rates too, so a rates-only login can load what it may change
+  const ratesReader: Check = (ctx) => anyone(ctx) || canSetTravelRates(ctx);
 
   app.get(`${P}/rates`, async (request, reply) => {
-    const ctx = await caller(pool, request, reply, anyone);
+    const ctx = await caller(pool, request, reply, ratesReader);
     if (!ctx) return;
     await answer(pool, ctx, reply, async (tx) => ({
       status: 200,

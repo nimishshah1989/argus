@@ -168,6 +168,13 @@ export async function updateTrip(
   return rows.rows[0] as TripRow;
 }
 
+/** A trip change is a change to its month: My requests lists unsent months by their last change. */
+export async function touchClaims(tx: Db, ids: readonly string[]): Promise<void> {
+  await tx.query('UPDATE travel_claim SET updated_at = now() WHERE id = ANY($1::uuid[])', [
+    [...new Set(ids)],
+  ]);
+}
+
 export async function deleteTrip(tx: Db, id: string): Promise<void> {
   await tx.query('DELETE FROM travel_trip WHERE id = $1', [id]);
 }

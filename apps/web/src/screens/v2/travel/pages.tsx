@@ -17,7 +17,7 @@ import { TRAVEL_TEAM_PATH } from './paths.js';
 import { MonthBar, StateNotice, StepsCard, TripsTable } from './parts.js';
 import { TripForm } from './trip-form.js';
 
-import { thisMonthOf, useMonth, usePerson } from './month.js';
+import { plantToday, thisMonthOf, useMonth, usePerson } from './month.js';
 /** "For:" — a supervisor picks whose trips these are (workers without a login of their own). */
 function ForPicker({
   mine,
@@ -105,20 +105,29 @@ function SendBar({ claim }: { claim: TravelClaim }) {
   );
 }
 
-/** The month's own buttons on each trip row: Change opens it in the form, Remove takes it out. */
-function useTripActions(onEdit: (trip: TravelTrip) => void) {
+/**
+ * The month's own buttons on each trip row the reader may change: Edit opens it in the form, Remove takes it out.
+ * A supervisor sees them only on the trips they logged themselves (the server's rule).
+ */
+function useTripActions(changeable: readonly string[], onEdit: (trip: TravelTrip) => void) {
   const { t } = useTranslation();
   const remove = useRemoveTrip();
-  const actions = (trip: TravelTrip) => (
-    <span className="v2-row-buttons">
-      <Button small tier="ghost" onClick={() => onEdit(trip)}>
-        {t('travel.edit')}
-      </Button>
-      <Button small tier="ghost" disabled={remove.isPending} onClick={() => remove.mutate(trip.id)}>
-        {t('travel.remove')}
-      </Button>
-    </span>
-  );
+  const actions = (trip: TravelTrip) =>
+    !changeable.includes(trip.id) ? null : (
+      <span className="v2-row-buttons">
+        <Button small tier="ghost" onClick={() => onEdit(trip)}>
+          {t('travel.edit')}
+        </Button>
+        <Button
+          small
+          tier="ghost"
+          disabled={remove.isPending}
+          onClick={() => remove.mutate(trip.id)}
+        >
+          {t('travel.remove')}
+        </Button>
+      </span>
+    );
   return { actions, error: remove.isError ? describeFailure(remove.error) : null };
 }
 
@@ -130,8 +139,8 @@ function MineBody(props: {
   const { mine, onMonth, onPerson } = props;
   const { claim, rates, routes } = mine;
   const [editing, setEditing] = useState<TravelTrip | null>(null);
-  const trip = useTripActions(setEditing);
-  const today = new Date().toLocaleDateString('en-CA');
+  const trip = useTripActions(claim.changeable, setEditing);
+  const today = plantToday();
   return (
     <div className="v2-stack v2-travel">
       <MonthBar month={claim.month} thisMonth={thisMonthOf(claim.month)} onMonth={onMonth} />
@@ -187,7 +196,15 @@ export function TravelMinePage(): ReactNode {
       actions={read.data ? <MineActions mine={read.data} /> : null}
     >
       <ScreenStates loaded={loadedOf(read)}>
-        {(mine) => <MineBody mine={mine} onMonth={setMonth} onPerson={setPerson} />}
+        {(mine) => (
+          // a new person or month starts with a fresh form: nothing typed for one month is saved into another
+          <MineBody
+            key={`${mine.claim.person.id}-${mine.claim.month}`}
+            mine={mine}
+            onMonth={setMonth}
+            onPerson={setPerson}
+          />
+        )}
       </ScreenStates>
     </DeskFrame>
   );

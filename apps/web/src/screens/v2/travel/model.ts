@@ -36,7 +36,8 @@ const number = (text: string): number => Number(text.trim().replace(',', '.'));
 /** The body to send, or null while something is missing or out of range. */
 export function draftBody(draft: TripDraft): TravelTripBody | null {
   const times = number(draft.times);
-  const kmEach = number(draft.kmEach);
+  // check the km as it will be sent (one decimal): 0.04 rounds to 0, which the server refuses
+  const kmEach = Math.round(number(draft.kmEach) * 10) / 10;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) return null;
   if (!draft.from.trim() || !draft.to.trim()) return null;
   if (!Number.isInteger(times) || times < 1 || times > 20) return null;
@@ -46,7 +47,7 @@ export function draftBody(draft: TripDraft): TravelTripBody | null {
     from: draft.from.trim(),
     to: draft.to.trim(),
     times,
-    kmEach: Math.round(kmEach * 10) / 10,
+    kmEach,
     vehicle: draft.vehicle,
     ...(draft.note.trim() ? { note: draft.note.trim() } : {}),
   };

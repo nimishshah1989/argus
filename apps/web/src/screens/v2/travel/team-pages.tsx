@@ -148,7 +148,7 @@ function TeamBody({ team, onMonth }: { team: TravelTeam; onMonth: (month: string
         ]}
         words={{
           title: t('travel.team.title'),
-          search: t('travel.team.search', { n: team.rows.length }),
+          search: t('travel.team.search', { count: team.rows.length }),
           showing: t('v2p.showing'),
           noResults: t('travel.team.none'),
           open: t('travel.team.open'),

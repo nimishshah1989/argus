@@ -70,7 +70,11 @@ async function teamOf(tx: PoolClient, ctx: AuthContext, month: string): Promise<
   return {
     month,
     rows,
-    totals: { ...totals, trips: rows.reduce((sum, r) => sum + r.trips, 0), times: 0 },
+    totals: {
+      ...totals,
+      trips: rows.reduce((sum, r) => sum + r.trips, 0),
+      times: claims.reduce((sum, c) => sum + c.times, 0),
+    },
     rates: await ratesOf(tx, ctx.tenantId),
     canSetRates: canSetTravelRates({ role: ctx.role as Role, grants: ctx.grants }),
   };

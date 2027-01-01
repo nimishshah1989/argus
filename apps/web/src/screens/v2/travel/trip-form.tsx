@@ -57,6 +57,8 @@ function TextField(p: {
   onChange: (v: string) => void;
   places?: boolean;
   numeric?: boolean;
+  /** Characters allowed: places 60 (the server's limit), notes 200. */
+  max?: number;
 }) {
   return (
     <label className="v2-travel-field" data-area={p.area}>
@@ -65,7 +67,7 @@ function TextField(p: {
         value={p.value}
         list={p.places ? PLACES : undefined}
         inputMode={p.numeric ? 'decimal' : undefined}
-        maxLength={p.numeric ? 6 : 60}
+        maxLength={p.numeric ? 6 : (p.max ?? 60)}
         onChange={(e) => p.onChange(e.target.value)}
       />
     </label>
@@ -159,6 +161,7 @@ function Fields({
         label={t('travel.note')}
         value={draft.note}
         area="note"
+        max={200}
         onChange={(note) => set({ note })}
       />
     </>

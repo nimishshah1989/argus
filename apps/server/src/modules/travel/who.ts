@@ -5,7 +5,7 @@ import { canSeeTeamTravel, type Role } from '@uptimo/domain';
 import { sign, whyNotSign } from '@uptimo/domain/approvals';
 import { claimSize, type Signoff } from '@uptimo/domain/travel';
 import { refuse, type AuthContext, type Refusal } from '../../kernel/index.js';
-import { peopleByIds, requireAuth } from '../identity/index.js';
+import { activePerson, requireAuth } from '../identity/index.js';
 import { travelSteps } from './service.js';
 
 /** Who may do what on travel (ADR 0420): the caller check, the refusals, and whose month a request is for. */
@@ -51,8 +51,8 @@ export async function whoFor(
   if (!personId || personId === ctx.personId)
     return ctx.personId ? { personId: ctx.personId } : NO_PERSON;
   if (!isTeam(ctx)) return NOT_TEAM;
-  const found = await peopleByIds(tx, ctx.tenantId, [personId]);
-  return found.length ? { personId } : NO_SUCH_PERSON;
+  // only someone still on the roll: no new trips or sends for a person who has left
+  return (await activePerson(tx, ctx.tenantId, personId)) ? { personId } : NO_SUCH_PERSON;
 }
 export const NO_PERSON = refuse(
   422,

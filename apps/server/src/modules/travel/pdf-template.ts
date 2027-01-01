@@ -85,10 +85,10 @@ export function conveyanceReportHtml({
     </tr>`,
   );
   const { totals } = claim;
-  const step = (label: string) =>
-    claim.steps.find((s) => s.label.toLowerCase() === label.toLowerCase());
-  const checked = step('Checked by');
-  const approved = step('Approved by') ?? claim.steps.at(-1);
+  // the paper's two boxes by position, whatever the company calls its steps: the last step approves the month,
+  // the first of two or more checks it; any step between goes on the line under the boxes
+  const approved = claim.steps.at(-1);
+  const checked = claim.steps.length > 1 ? claim.steps[0] : undefined;
   const signBox = (label: string, s: TravelClaim['steps'][number] | undefined) =>
     `<div class="sign"><div class="who">${signedLine(s?.signoff?.byName ?? null, s?.signoff?.at ?? null, timeZone)}</div>${esc(label)}</div>`;
   const others = claim.steps

@@ -54,6 +54,8 @@ export function useTravelRequests(enabled: boolean) {
     queryKey: [...KEY, 'requests'],
     queryFn: () => http<TravelRequests>(`${P}/requests`),
     enabled,
+    // the Actions board stays open for hours: claims sent meanwhile appear within a minute, as leave's do
+    refetchInterval: 60_000,
   });
 }
 

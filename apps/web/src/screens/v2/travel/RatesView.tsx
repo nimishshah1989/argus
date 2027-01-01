@@ -17,8 +17,10 @@ function paiseOf(text: string): number | null | undefined {
   const clean = text.trim().replace(',', '.');
   if (clean === '') return null;
   const value = Number(clean);
-  if (!Number.isFinite(value) || value <= 0 || value > 1000) return undefined;
-  return Math.round(value * 100);
+  const paise = Math.round(value * 100);
+  // at least one paisa after rounding, as the server asks
+  if (!Number.isFinite(value) || paise < 1 || value > 1000) return undefined;
+  return paise;
 }
 
 function RatesForm({ rates }: { rates: TravelRates }) {

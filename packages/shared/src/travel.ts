@@ -22,7 +22,9 @@ export const TRAVEL_MAX_RATE_PAISE = 100_000;
 /** A claim month: `2026-12`. */
 export const travelMonthSchema = z
   .string()
-  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use a month like 2026-12');
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use a month like 2026-12')
+  // the database has no year 0; claims begin long after 1900
+  .refine((m) => m >= '1900-01', 'Use a month like 2026-12');
 
 const place = z.string().trim().min(1).max(60);
 const rate = z.number().int().min(1).max(TRAVEL_MAX_RATE_PAISE).nullable();
@@ -135,6 +137,8 @@ export const travelClaimSchema = z.object({
   canSend: z.boolean(),
   /** The step the reader may sign now, or null. */
   signStep: z.string().nullable(),
+  /** The trips this reader may change or remove: all of their own month's, else only those they logged. */
+  changeable: z.array(z.guid()),
   /** Who may sign the waiting step (roles), or null when not waiting. */
   waitingRoles: z.array(z.string()).nullable(),
 });

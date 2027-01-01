@@ -159,6 +159,9 @@ export async function claimView(tx: Db, ctx: AuthContext, input: ClaimInput): Pr
   const waiting = waitingStep(input.steps, state);
   const own = reader.isOwner && editable(state.status);
   const forOther = ctx.personId !== input.person.id;
+  // for someone else: only the trips this login logged, and adding more when the reader holds the team right
+  const filing = forOther && team && editable(state.status);
+  const logged = input.trips.filter((t) => t.made_by_login_id === ctx.loginId).map((t) => t.id);
   return {
     id,
     person: input.person,
@@ -170,8 +173,8 @@ export async function claimView(tx: Db, ctx: AuthContext, input: ClaimInput): Pr
     totals,
     ...(await stepViews(tx, input.steps, state)),
     mine: !forOther,
-    // for someone else: only the trips this login logged, and adding more when the reader holds the team right
-    canEdit: own || (forOther && team && editable(state.status)),
+    canEdit: own || filing,
+    changeable: own ? trips.map((t) => t.id) : filing ? logged : [],
     canSend: own && trips.length > 0,
     signStep: sign ? sign.key : null,
     waitingRoles: waiting ? [...waiting.roles] : null,
