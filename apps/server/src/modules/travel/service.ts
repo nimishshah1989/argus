@@ -11,6 +11,7 @@ import {
   claimSteps,
   editable,
   signableStep,
+  waitingStep,
   totalsOf,
   type ApprovalStep,
   type Signoff,
@@ -150,6 +151,7 @@ export async function claimView(tx: Db, ctx: AuthContext, input: ClaimInput): Pr
   const reader = readerOf(ctx, input.person.id, filersOf(input.claim, input.trips));
   const team = canSeeTeamTravel({ role: ctx.role as Role, grants: ctx.grants });
   const sign = id && team ? signableStep(input.steps, state, reader) : null;
+  const waiting = waitingStep(input.steps, state);
   const own = reader.isOwner && editable(state.status);
   const forOther = ctx.personId !== input.person.id;
   return {
@@ -167,6 +169,7 @@ export async function claimView(tx: Db, ctx: AuthContext, input: ClaimInput): Pr
     canEdit: own || (forOther && team && editable(state.status)),
     canSend: own && trips.length > 0,
     signStep: sign ? sign.key : null,
+    waitingRoles: waiting ? [...waiting.roles] : null,
   };
 }
 

@@ -147,7 +147,6 @@ const when = (iso: string, locale: string) =>
 export function StateNotice({ claim, action }: { claim: TravelClaim; action?: ReactNode }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'gu' ? 'gu-IN' : 'en-IN';
-  const waiting = claim.steps.find((s) => !s.signoff);
   if (claim.status === 'refused' && claim.refusal)
     return (
       <Notice tone="loss" title={t('travel.status.refused')} action={action}>
@@ -161,7 +160,7 @@ export function StateNotice({ claim, action }: { claim: TravelClaim; action?: Re
       <Notice tone="plan" title={t('travel.status.waiting')} action={action}>
         {t('travel.state.waiting', {
           when: claim.sentAt ? when(claim.sentAt, locale) : '',
-          who: waitsFor(t, waiting?.roles) ?? '',
+          who: waitsFor(t, claim.waitingRoles) ?? '',
         })}
       </Notice>
     );

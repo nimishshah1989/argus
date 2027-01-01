@@ -5,7 +5,12 @@
 import type { ApprovalStep, Signoff } from '@uptimo/shared/approval-steps';
 import type { Role } from '../types.js';
 import { DEFAULT_APPROVAL_STEPS } from '@uptimo/shared/approval-steps';
-import { approvalStatus, maySign, nextStep, stepsFor } from '../approvals/steps.js';
+import {
+  approvalStatus,
+  maySign,
+  stepsFor,
+  waitingStep as waitingOn,
+} from '../approvals/steps.js';
 
 /** No steps set means the company's default one-step sign-off (ADR 0430). */
 const orDefault = (steps: readonly ApprovalStep[]): readonly ApprovalStep[] =>
@@ -119,13 +124,16 @@ export function statusAfter(steps: readonly ApprovalStep[], claim: ClaimState): 
   return approvalStatus(orDefault(steps), claim.signoffs, claimSize(claim.amountPaise));
 }
 
-/** The step the claim waits on, when it waits. */
+/**
+ * The step the claim waits on, when it waits. If Settings took that step out while the claim waited, the claim waits
+ * on the last step left, which a head, the plant head or an admin may always sign (same rule as leave).
+ */
 export function waitingStep(
   steps: readonly ApprovalStep[],
   claim: ClaimState,
 ): ApprovalStep | null {
   if (claim.status !== 'waiting') return null;
-  return nextStep(orDefault(steps), claim.signoffs, claimSize(claim.amountPaise));
+  return waitingOn(orDefault(steps), claim.signoffs, claimSize(claim.amountPaise));
 }
 
 /** The step this reader may sign now, or null. Never the claim's own person, never a shared login. */
@@ -144,6 +152,7 @@ export function signableStep(
     isOwner: reader.isOwner,
     shared: reader.shared,
     loginId: reader.login,
+    waiting: true,
   });
   return may ? step : null;
 }

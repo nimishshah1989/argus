@@ -135,6 +135,8 @@ export const travelClaimSchema = z.object({
   canSend: z.boolean(),
   /** The step the reader may sign now, or null. */
   signStep: z.string().nullable(),
+  /** Who may sign the waiting step (roles), or null when not waiting. */
+  waitingRoles: z.array(z.string()).nullable(),
 });
 export type TravelClaim = z.infer<typeof travelClaimSchema>;
 
