@@ -13,9 +13,17 @@ import { ScreenStates } from '../../../ui/v2/screen-states.js';
 import { loadedOf } from './loaded.js';
 import { DeskFrame } from '../desk/Frame.js';
 import { downloadTeamExcel, useClaim, useSign, useTeam } from './api.js';
-import { inr, kmText } from './model.js';
+import { inr, kmText, monthLabel } from './model.js';
 import { TRAVEL_PATH, TRAVEL_TEAM_PATH, travelClaimPath } from './paths.js';
-import { MonthBar, SignBar, StateNotice, StatusTag, StepsCard, TripsTable } from './parts.js';
+import {
+  MonthBar,
+  RefusedNotice,
+  SignBar,
+  StateLine,
+  StatusTag,
+  StepsCard,
+  TripsTable,
+} from './parts.js';
 import {} from './trip-form.js';
 
 import { thisMonthOf, useMonth } from './month.js';
@@ -128,8 +136,12 @@ function TeamBody({ team, onMonth }: { team: TravelTeam; onMonth: (month: string
   const chips = useTeamChips(team.rows);
   return (
     <div className="v2-stack v2-travel">
-      <MonthBar month={team.month} thisMonth={thisMonthOf(team.month)} onMonth={onMonth} />
-      <RatesLine team={team} />
+      <MonthBar
+        month={team.month}
+        thisMonth={thisMonthOf(team.month)}
+        onMonth={onMonth}
+        aside={<RatesLine team={team} />}
+      />
       <DataTable
         rows={[...team.rows].sort((a, b) => Number(b.canSign) - Number(a.canSign))}
         rowKey={(r) => r.claimId}
@@ -151,6 +163,7 @@ function TeamBody({ team, onMonth }: { team: TravelTeam; onMonth: (month: string
           search: t('travel.team.search', { count: team.rows.length }),
           showing: t('v2p.showing'),
           noResults: t('travel.team.none'),
+          empty: t('travel.team.none'),
           open: t('travel.team.open'),
         }}
       />
@@ -181,7 +194,8 @@ export function TravelTeamPage(): ReactNode {
 
 /** `/desk/travel/claims/:id`: one person's month as a full page, with Approve and Send back when it is the reader's turn. */
 export function TravelClaimPage(): ReactNode {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === 'gu' ? 'gu-IN' : 'en-IN';
   const { id = '' } = useParams();
   const read = useClaim(id);
   const sign = useSign();
@@ -202,10 +216,10 @@ export function TravelClaimPage(): ReactNode {
               >
                 ‹ {t('travel.team.title')}
               </Link>
-              <h2 className="v2-h2">{claim.person.name}</h2>
-              <StatusTag status={claim.status} />
+              <h2 className="v2-h2">{monthLabel(claim.month, locale)}</h2>
+              <StateLine claim={claim} />
             </div>
-            <StateNotice claim={claim} />
+            <RefusedNotice claim={claim} />
             {claim.signStep && claim.id ? (
               <SignBar
                 pending={sign.isPending}
@@ -218,8 +232,7 @@ export function TravelClaimPage(): ReactNode {
                 }
               />
             ) : null}
-            <TripsTable claim={claim} />
-            {claim.remark ? <p className="v2-sub">{claim.remark}</p> : null}
+            <TripsTable claim={claim} remark />
             <StepsCard claim={claim} />
           </div>
         )}

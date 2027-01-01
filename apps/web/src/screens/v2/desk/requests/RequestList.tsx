@@ -6,8 +6,16 @@ import { Button, tierClass } from '../../../../ui/v2/button.js';
 import { Field } from '../../../../ui/v2/form-sheet.js';
 import { KeyPill, type PillTone } from '../../../../ui/v2/key-pill.js';
 import type { IconName } from '../../../../ui/v2/icons.js';
+import { Icon } from '../../../../ui/v2/icons.js';
 import { AppLink } from '../../../../ui/v2/ref-link.js';
-import type { RequestRow, RequestSource, RequestStatus } from './kinds.js';
+import type { RequestKindKey, RequestRow, RequestSource, RequestStatus } from './kinds.js';
+
+/** Each kind's mark, so a long list reads at a glance: leave a clock (time off), a travel claim its rupees. */
+export const KIND_ICON: Record<RequestKindKey, IconName> = {
+  leave: 'clock',
+  travel: 'rupee',
+  expense: 'rupee',
+};
 
 const LOOK: Record<RequestStatus, { tone: PillTone; icon: IconName }> = {
   draft: { tone: 'neutral', icon: 'more' },
@@ -130,7 +138,11 @@ function RowActions({
   );
 }
 
-/** One request, whatever its kind: what, whose (when not the reader's own), the facts, its state and trail. */
+/**
+ * One request, whatever its kind, as one row (1 Jan polish: each was a tall card of four loose lines): the kind's mark,
+ * what it is and its facts, then the reason, trail and who it waits for in one quiet line; its state and buttons at the
+ * row's right end. A phone puts the buttons under the words.
+ */
 function Row(p: {
   row: RequestRow;
   source: RequestSource | undefined;
@@ -140,32 +152,35 @@ function Row(p: {
   const { t } = useTranslation();
   const { row } = p;
   const look = LOOK[row.status];
+  const quiet = [
+    row.note ? t('requests.note', { note: row.note }) : null,
+    row.trail,
+    row.waitingOn ? t('requests.waitingFor', { who: row.waitingOn }) : null,
+  ].filter(Boolean);
   return (
-    <li className="v2-card v2-stack v2-gap-6 requests-row" data-kind={row.kind}>
-      <div className="v2-row v2-gap-6 requests-row-head">
-        <span className="requests-row-title">
-          {p.showName ? `${row.personName} · ${row.title}` : row.title}
-        </span>
-        <KeyPill text={t(`requests.status.${row.status}`)} tone={look.tone} icon={look.icon} />
-      </div>
-      <p>
-        {row.detail.split(' · ').map((part, i) => (
-          // Each fact stays whole on a phone, and the dot goes with the fact after it.
-          <Fragment key={i}>
-            {i > 0 ? ' ' : null}
-            <span className="requests-fact">{i > 0 ? `· ${part}` : part}</span>
-          </Fragment>
-        ))}
-      </p>
-      {row.note ? <p className="v2-sub">{t('requests.note', { note: row.note })}</p> : null}
-      {row.trail || row.waitingOn ? (
-        <p className="v2-sub">
-          {[row.trail, row.waitingOn ? t('requests.waitingFor', { who: row.waitingOn }) : null]
-            .filter(Boolean)
-            .join(' · ')}
+    <li className="requests-row" data-kind={row.kind} data-status={row.status}>
+      <span className="requests-kind" aria-hidden="true">
+        <Icon name={KIND_ICON[row.kind]} size={18} />
+      </span>
+      <div className="requests-main">
+        <p className="requests-row-title">
+          <span>{p.showName ? `${row.personName} · ${row.title}` : row.title}</span>
+          <KeyPill text={t(`requests.status.${row.status}`)} tone={look.tone} icon={look.icon} />
         </p>
-      ) : null}
-      <RowActions row={row} source={p.source} onDone={p.onDone} />
+        <p className="requests-facts">
+          {row.detail.split(' · ').map((part, i) => (
+            // Each fact stays whole on a phone, and the dot goes with the fact after it.
+            <Fragment key={i}>
+              {i > 0 ? ' ' : null}
+              <span className="requests-fact">{i > 0 ? `· ${part}` : part}</span>
+            </Fragment>
+          ))}
+        </p>
+        {quiet.length ? <p className="v2-sub">{quiet.join(' · ')}</p> : null}
+      </div>
+      <div className="requests-side">
+        <RowActions row={row} source={p.source} onDone={p.onDone} />
+      </div>
     </li>
   );
 }
@@ -179,7 +194,7 @@ export function RequestList(p: {
   onDone?: (note: string) => void;
 }): ReactNode {
   return (
-    <ul className="v2-stack v2-gap-8 requests-list">
+    <ul className="requests-list">
       {p.rows.map((row) => (
         <Row
           key={`${row.kind}:${row.id}`}

@@ -21,6 +21,7 @@ import {
 } from './table-parts.js';
 import { RowOpenButton } from './paged-table.js';
 import { isSmall } from './table-rules.js';
+import { Icon } from './icons.js';
 import { useKeptScrollTop, useKeptState } from './kept-place.js';
 import { foldAt, missesTarget, rowName, tablePage, worstFirst } from './table-model.js';
 import { Takeaway, type Meaning, type TakeawayData } from './takeaway.js';
@@ -71,6 +72,11 @@ export type TableWords = {
   /** `{from}`–`{to}` of `{total}`. */
   showing: string;
   noResults: string;
+  /**
+   * What an empty list means and how it fills, e.g. "No trips in January yet. Log one above." Given, a table with no
+   * rows at all draws its title and this line only: no column heads, no total of zeros (1 Jan 2027 polish).
+   */
+  empty?: string;
   /** The row action's name, e.g. "Open". */
   open?: string;
 };
@@ -554,6 +560,29 @@ function asCards<R>({
   return columns.length >= 3 && columns.length <= 7 && numbers <= 2 && !ranks;
 }
 
+/** A table with no rows at all and an `empty` word: its title and that one line (rhythm.css 40). */
+const EMPTY_ICON = 'inbox' as const;
+function EmptyTable<R>({ t: table, empty }: { t: TableProps<R>; empty: string }) {
+  const { words } = table;
+  return (
+    <section className="v2-card v2-table-card" data-empty aria-label={words.title}>
+      {table.headed ? null : (
+        <div className="v2-table-bar">
+          <div>
+            <h2 className="v2-h2">{words.title}</h2>
+            {words.sub ? <p className="v2-sub">{words.sub}</p> : null}
+          </div>
+          {table.aside}
+        </div>
+      )}
+      <p className="v2-empty-line" role="status">
+        <Icon name={EMPTY_ICON} size={18} />
+        <span>{empty}</span>
+      </p>
+    </section>
+  );
+}
+
 export function DataTable<R>(given: TableProps<R>) {
   const props = useRowOpen(given);
   const { words, columns } = props;
@@ -561,6 +590,7 @@ export function DataTable<R>(given: TableProps<R>) {
   const small = isSmall(props.rows.length);
   const box = useRef<HTMLDivElement>(null);
   useKeptScrollTop(box, slotOf(words.title), view.rows.length > 0);
+  if (props.rows.length === 0 && words.empty) return <EmptyTable t={props} empty={words.empty} />;
   return (
     <section className="v2-card v2-table-card" aria-label={words.title}>
       {bareBar(props, small) ? null : <Bar t={props} ask={ask} small={small} />}

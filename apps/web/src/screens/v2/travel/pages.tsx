@@ -14,7 +14,7 @@ import { DeskFrame } from '../desk/Frame.js';
 import { downloadClaimPdf, useMine, useRemoveTrip, useSend } from './api.js';
 import { fileSlug, inr, kmText } from './model.js';
 import { TRAVEL_TEAM_PATH } from './paths.js';
-import { MonthBar, StateNotice, StepsCard, TripsTable } from './parts.js';
+import { MonthBar, RefusedNotice, StateLine, StepsCard, TripsTable } from './parts.js';
 import { TripForm } from './trip-form.js';
 
 import { plantToday, thisMonthOf, useMonth, usePerson } from './month.js';
@@ -74,12 +74,12 @@ function SendBar({ claim }: { claim: TravelClaim }) {
   if (!claim.canSend) return null;
   return (
     <section className="v2-card v2-pad v2-travel-sign" aria-label={t('travel.send')}>
-      <label className="v2-travel-field" data-wide>
-        <span>{t('travel.remark')}</span>
-        <input value={remark} maxLength={300} onChange={(e) => setRemark(e.target.value)} />
-      </label>
       {send.isError ? <ErrorNotice error={describeFailure(send.error)} /> : null}
       <div className="v2-travel-foot">
+        <label className="v2-travel-field v2-travel-inline">
+          <span>{t('travel.remark')}</span>
+          <input value={remark} maxLength={300} onChange={(e) => setRemark(e.target.value)} />
+        </label>
         <p className="v2-travel-worth">
           {t('travel.summary', {
             count: claim.totals.trips,
@@ -143,9 +143,14 @@ function MineBody(props: {
   const today = plantToday();
   return (
     <div className="v2-stack v2-travel">
-      <MonthBar month={claim.month} thisMonth={thisMonthOf(claim.month)} onMonth={onMonth} />
-      <ForPicker mine={mine} onPerson={onPerson} />
-      <StateNotice claim={claim} />
+      <MonthBar
+        month={claim.month}
+        thisMonth={thisMonthOf(claim.month)}
+        onMonth={onMonth}
+        state={<StateLine claim={claim} />}
+        aside={<ForPicker mine={mine} onPerson={onPerson} />}
+      />
+      <RefusedNotice claim={claim} />
       {claim.canEdit ? (
         <TripForm
           key={`${claim.person.id}-${editing?.id ?? 'new'}`}
