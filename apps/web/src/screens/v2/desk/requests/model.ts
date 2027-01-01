@@ -21,8 +21,10 @@ export function datesText(t: TFunction, r: Pick<LeaveRequest, 'from' | 'to'>): s
     : t('leave.dates.range', { from: plantDay(r.from, true), to: plantDay(r.to, true) });
 }
 
+/** "4 days" or "Half day", held on one line (a phone must not break "4" from "days"). */
 export function daysText(t: TFunction, r: Pick<LeaveRequest, 'halfDay' | 'days'>): string {
-  return r.halfDay ? t('leave.days.half') : t('leave.days', { count: r.days });
+  const text = r.halfDay ? t('leave.days.half') : t('leave.days', { count: r.days });
+  return text.replace(/ /g, '\u00a0');
 }
 
 /** "a supervisor, then a head or the plant head": who signs a request of this size, in order. */

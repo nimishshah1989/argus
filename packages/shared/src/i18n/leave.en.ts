@@ -10,7 +10,7 @@ export const leaveEn = {
   'requests.toSign.title': 'Waiting for you',
   'requests.toSign.sub': 'Requests you sign next',
   'requests.mine.title': 'Asked for',
-  'requests.mine.none': 'Nothing asked for yet. Use New request for leave, travel or an expense.',
+  'requests.mine.none': 'Nothing asked for yet. Use New request to ask.',
   'requests.mine.forOthers': 'For {{name}}',
   'requests.openOne': 'Open {{title}}',
   'requests.openButton': 'Open',
