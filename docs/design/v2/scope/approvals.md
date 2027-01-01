@@ -22,4 +22,4 @@ New page, nothing in v1 to carry over. Wireframe `design/wireframes/S87-approval
 
 | Item                    | Source | v2  | Where in v2                                                                 |
 | ----------------------- | ------ | --- | --------------------------------------------------------------------------- |
-| Who signs travel claims | S92    | new | "Who signs requests" shows Travel claims under Leave requests (same editor) |
+| Who signs travel claims | S97    | new | "Who signs requests" shows Travel claims under Leave requests (same editor) |
