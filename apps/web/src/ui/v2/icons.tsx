@@ -37,6 +37,12 @@ const PATHS = {
   alert: ['M12 3 2 21h20L12 3z', 'M12 10v5M12 18h.01'],
   stop: ['M6 6l12 12M18 6 6 18'],
   clock: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M12 7v5l3 2'],
+  /** A day on the calendar: leave (1 Jan 2027), apart from the clock of PM and a task's repeat. */
+  calendar: [
+    'M4 6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14H4z',
+    'M4 10h16M8 3v4M16 3v4',
+    'M8 14h2M8 17h2M13 14h2',
+  ],
   rupee: ['M6 4h12M6 9h12M6 4c7 0 7 10 0 10l8 6'],
   gauge: ['M12 14 16 9', 'M3.5 17a9 9 0 1 1 17 0'],
   list: ['M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'],

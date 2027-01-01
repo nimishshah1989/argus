@@ -31,3 +31,9 @@ New page, nothing in v1 to carry over. Wireframe `design/wireframes/S87-approval
 | Item                    | Source | v2  | Where in v2                                                                 |
 | ----------------------- | ------ | --- | --------------------------------------------------------------------------- |
 | Who signs travel claims | S97    | new | "Who signs requests" shows Travel claims under Leave requests (same editor) |
+
+## Polish, 1 Jan 2027 (Nimish approved the new look, card 12:10 UTC)
+
+| Item                         | Source               | v2   | Where in v2                                                                      |
+| ---------------------------- | -------------------- | ---- | -------------------------------------------------------------------------------- |
+| Who signs fields on a laptop | Nimish, 1 Jan polish | same | step and leave-type fields sized to their content, not stretched across the page |

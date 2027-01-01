@@ -25,3 +25,14 @@ from, to, mode, km, Rs/km, amount; boxes Received by, Checked by, Approved by, A
 | Team view with Excel                                          | added  | same    | Team travel claims page, Download Excel (By person, Every trip)                                          |
 | Shared floor logins                                           | rule   | none    | No travel for shared logins (refused by the server)                                                      |
 | Bill photo                                                    | ask    | later   | Expense claim, its own release                                                                           |
+
+## Polish, 1 Jan 2027 (Nimish approved the new look, card 12:10 UTC)
+
+| Item                      | Source               | v2   | Where in v2                                                                       |
+| ------------------------- | -------------------- | ---- | --------------------------------------------------------------------------------- |
+| Claim status              | Nimish, 1 Jan polish | same | status pill and one line on the month line; only Sent back stays a red notice     |
+| For picker and team rates | Nimish, 1 Jan polish | same | on the month line, right side                                                     |
+| Remark, worth and Send    | Nimish, 1 Jan polish | same | one row under the trips                                                           |
+| Claim page head           | Nimish, 1 Jan polish | same | back link, month as the heading, status; remark in the trips card sub line        |
+| No trips yet              | Nimish, 1 Jan polish | same | one line in the trips card ("No trips in December yet. Log the first one above.") |
+| Phone Total row           | Nimish, 1 Jan polish | same | "19 ₹73.13" reads apart, empty cells hidden                                       |

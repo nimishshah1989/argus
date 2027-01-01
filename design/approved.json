@@ -262,22 +262,22 @@
       "hash": "99494b4fcf595b77"
     },
     "S92-plant-tasks": {
-      "by": "Nimish, decision card in thread \"Plan tasks not linked to machines\", 1 Jan 2027 10:10 UTC: chose 'Approve, go live' on 'Approve the plant task screens so they can go live?' (New task, Repeat box, tasks in the Desk Work card, Plant tasks page, Today's tasks on Floor and Desk Mine, checklist card on the ticket, Task categories list; shown as pictures of the running app)",
+      "by": "Nimish, decision card in thread \"Plan tasks not linked to machines\", 1 Jan 2027 10:10 UTC: chose 'Approve, go live' on 'Approve the plant task screens so they can go live?' (New task, Repeat box, tasks in the Desk Work card, Plant tasks page, Today's tasks on Floor and Desk Mine, checklist card on the ticket, Task categories list; shown as pictures of the running app); look revised by Nimish, decision card in thread \"Polish today's new screens\", 1 Jan 2027 12:10 UTC (message cmsg_0112h64ymeRGVAFbRAe8d3av7Gi2BRjnCTbmX86nKW9ynS): chose 'Approve, go live' on 'Approve the tidier look for requests, travel and plant tasks?' (before/after pictures of the running app): unused columns hidden until a row fills them, repeat mark in the task cell, a task with no place headed 'Plant task' in the Work card, empty table line",
       "date": "2027-01-01",
       "hash": "14573e8c2e5a8b25"
     },
     "S97-travel-claims": {
-      "by": "Nimish, decision card in thread \"Add travel claim form to Desk\", 1 Jan 2027 10:51 UTC (message cmsg_0112h64ymeRGVAFbRAe8d3avX3s9Qv2BcTQWMkiiDrCWzg): chose 'Approve as S97' on 'Approve the travel screens again under their new number?' (same pictures he approved at 10:48 UTC as S92, card cmsg_0112h64ymeRGVAFbRAe8d3av2eb75ahkQeABBSLVGpjUAp; renumbered because plant tasks owns S92)",
+      "by": "Nimish, decision card in thread \"Add travel claim form to Desk\", 1 Jan 2027 10:51 UTC (message cmsg_0112h64ymeRGVAFbRAe8d3avX3s9Qv2BcTQWMkiiDrCWzg): chose 'Approve as S97' on 'Approve the travel screens again under their new number?' (same pictures he approved at 10:48 UTC as S92, card cmsg_0112h64ymeRGVAFbRAe8d3av2eb75ahkQeABBSLVGpjUAp; renumbered because plant tasks owns S92); look revised by Nimish, decision card in thread \"Polish today's new screens\", 1 Jan 2027 12:10 UTC (message cmsg_0112h64ymeRGVAFbRAe8d3av7Gi2BRjnCTbmX86nKW9ynS): chose 'Approve, go live' on 'Approve the tidier look for requests, travel and plant tasks?' (before/after pictures of the running app): status and For picker on the month line, only Sent back stays a red notice, remark and worth on the Send row, claim page headed by the month, empty table line",
       "date": "2027-01-01",
       "hash": "1e9a6bc01814d56d"
     },
     "S95-my-requests": {
-      "by": "Nimish, decision card in thread \"Add leave requests with approvals\", 1 Jan 2027 10:32 UTC: chose 'Approve, go live' on 'Approve these leave screens so they can go live?' (My requests, Waiting on you, refuse with reason, Settings who signs and leave types)",
+      "by": "Nimish, decision card in thread \"Add leave requests with approvals\", 1 Jan 2027 10:32 UTC: chose 'Approve, go live' on 'Approve these leave screens so they can go live?' (My requests, Waiting on you, refuse with reason, Settings who signs and leave types); look revised by Nimish, decision card in thread \"Polish today's new screens\", 1 Jan 2027 12:10 UTC (message cmsg_0112h64ymeRGVAFbRAe8d3av7Gi2BRjnCTbmX86nKW9ynS): chose 'Approve, go live' on 'Approve the tidier look for requests, travel and plant tasks?' (before/after pictures of the running app): one row per request with a kind mark (leave = calendar, travel = rupee), status pill beside the title, one quiet line, buttons on the right, empty lines with icon and New request",
       "date": "2027-01-01",
       "hash": "fe5d605fd01d7355"
     },
     "S96-who-signs": {
-      "by": "Nimish, decision card in thread \"Add leave requests with approvals\", 1 Jan 2027 10:32 UTC: chose 'Approve, go live' on 'Approve these leave screens so they can go live?' (My requests, Waiting on you, refuse with reason, Settings who signs and leave types)",
+      "by": "Nimish, decision card in thread \"Add leave requests with approvals\", 1 Jan 2027 10:32 UTC: chose 'Approve, go live' on 'Approve these leave screens so they can go live?' (My requests, Waiting on you, refuse with reason, Settings who signs and leave types); look revised by Nimish, decision card in thread \"Polish today's new screens\", 1 Jan 2027 12:10 UTC (message cmsg_0112h64ymeRGVAFbRAe8d3av7Gi2BRjnCTbmX86nKW9ynS): chose 'Approve, go live' on 'Approve the tidier look for requests, travel and plant tasks?' (before/after pictures of the running app): Settings who-signs fields sized to their content on a laptop",
       "date": "2027-01-01",
       "hash": "da3bbaae816af3ce"
     }
