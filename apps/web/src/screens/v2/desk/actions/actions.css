@@ -31,3 +31,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* A leave or travel card names its dates and its next step: they wrap rather than end in "…". */
+.v2-app .dact-card .dact-wrap {
+  white-space: normal;
+}

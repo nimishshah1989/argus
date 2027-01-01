@@ -1,0 +1,170 @@
+/* My requests (ADR 0430): one column of panels, one card per request, a picker of big buttons. Kit tokens only. */
+.v2-app .requests-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-gap);
+  min-width: 0;
+}
+.v2-app .requests-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.v2-app .requests-row {
+  padding: var(--space-v2-inner);
+  box-shadow: none;
+}
+.v2-app .requests-row-head {
+  justify-content: space-between;
+}
+.v2-app .requests-row-title {
+  font-size: var(--text-v2-body);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.v2-app .requests-actions {
+  justify-content: flex-end;
+}
+.v2-app .requests-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+}
+.v2-app .requests-pick {
+  flex-direction: column;
+  align-items: flex-start;
+  height: auto;
+  padding: var(--space-v2-inner) var(--space-v2-pad);
+  text-align: left;
+  white-space: normal;
+}
+.v2-app .requests-pick-label {
+  font-size: var(--text-v2-body);
+  font-weight: 600;
+}
+/* A company with four leave types: the type bar wraps onto a second line instead of running past the sheet. */
+.v2-app .requests-sheet .v2-segmented {
+  flex-wrap: wrap;
+}
+/* On the Floor the sheet already names the form; the form's own heading would say it twice. */
+.v2-app .requests-sheet .v2-crud-form > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.v2-app .requests-fact {
+  white-space: nowrap;
+}
+/* Refuse asks why on the row itself: the reason box takes the row's full width, its buttons stay right. */
+.v2-app .requests-actions .requests-refuse {
+  flex: 1 1 100%;
+}
+.v2-app .requests-refuse .v2-crud-field,
+.v2-app .requests-refuse input {
+  width: 100%;
+}
+
+/* 1 Jan polish: a request is one row, not a card in a card. The kind's mark (colour by kind: leave blue as a day off
+   the plan, travel teal as money owed) left, the words in the middle, the buttons right; rows split by a thin line. */
+.v2-app .requests-list {
+  display: flex;
+  flex-direction: column;
+}
+.v2-app .requests-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-v2-line-soft);
+}
+.v2-app .requests-row:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.v2-app .requests-kind {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--color-v2-neutral-tint);
+  color: var(--color-v2-ink-2);
+}
+.v2-app .requests-kind:is([data-kind='leave'] *, [data-kind='leave']) {
+  background: var(--color-v2-plan-tint);
+  color: var(--color-v2-plan);
+}
+.v2-app .requests-kind:is([data-kind='travel'] *, [data-kind='travel']) {
+  background: color-mix(in oklab, var(--color-v2-cat-2) 14%, var(--color-v2-panel));
+  color: var(--color-v2-cat-2);
+}
+.v2-app .requests-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.v2-app .requests-main > p {
+  margin: 0;
+}
+.v2-app .requests-row .requests-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.v2-app .requests-facts {
+  color: var(--color-v2-ink);
+}
+.v2-app .requests-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+.v2-app .requests-side .requests-actions {
+  flex-wrap: nowrap;
+}
+/* A request with nothing to do (signed, or someone else's turn) draws no empty row under it on a phone. */
+.v2-app .requests-side:empty {
+  display: none;
+}
+/* Refuse asks why across the whole row. */
+.v2-app .requests-side:has(.requests-refuse) {
+  grid-column: 2 / -1;
+  align-items: stretch;
+}
+.v2-app .requests-list + *,
+.v2-app .v2-card.v2-pad > .v2-empty-line,
+.v2-app .v2-card.v2-pad .v2-empty-line {
+  padding-left: 0;
+  padding-right: 0;
+}
+/* The picker: the kind's mark beside its name and hint. */
+.v2-app .requests-pick {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.v2-app .requests-pick-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+@media (max-width: 760px) {
+  .v2-app .requests-side {
+    grid-column: 2 / -1;
+    align-items: flex-start;
+  }
+  .v2-app .requests-side .requests-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}

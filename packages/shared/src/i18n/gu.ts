@@ -44,6 +44,7 @@ import { auditPackGu } from './audit-pack.gu.js';
 import { accessGu } from './access.gu.js';
 import { approvalsGu } from './approvals.gu.js';
 import { deskActionsGu } from './desk-actions.gu.js';
+import { leaveGu } from './leave.gu.js';
 import { sparesGu } from './spares.gu.js';
 import { workFlowGu } from './work-flow.gu.js';
 import { floorPhonesGu } from './floor-phones.gu.js';
@@ -54,6 +55,7 @@ import { pmDayGu } from './pm-day.gu.js';
 import { emergencyGu } from './emergency.gu.js';
 import { setupGu } from './setup.gu.js';
 import { servicesGu } from './services.gu.js';
+import { travelGu } from './travel.gu.js';
 import { setupColumnsGu } from './setup-columns.gu.js';
 import { setupWorkbookGu } from './setup-workbook.gu.js';
 import { setupSheetGu } from './setup-sheet.gu.js';
@@ -156,6 +158,7 @@ export const gu = {
   ...accessGu,
   ...approvalsGu,
   ...deskActionsGu,
+  ...leaveGu,
   ...sparesGu,
   ...workFlowGu,
   ...floorPhonesGu,
@@ -166,6 +169,7 @@ export const gu = {
   ...emergencyGu,
   ...setupGu,
   ...servicesGu,
+  ...travelGu,
   ...setupColumnsGu,
   ...setupWorkbookGu,
   ...setupSheetGu,

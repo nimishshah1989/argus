@@ -72,7 +72,7 @@ const SOME_EVIDENCE = 5;
 const MIN_WORD = 2;
 
 /** The platform's stemmer: a long word loses a suffix; a short word loses a plural "s". */
-function stemWord(word: string): string {
+export function stemWord(word: string): string {
   if (word.length > 5) return word.replace(/(ing|ation|age|ed|es|ion|ly)$/, '');
   if (word.length > 3) return word.replace(/s$/, '');
   return word;

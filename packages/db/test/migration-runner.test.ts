@@ -121,6 +121,8 @@ const ARTIFACTS: Record<string, string> = {
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_pm_requests') AS installed`,
   '0141_fault_code_rule.sql': `SELECT to_regclass('public.fault_code_rule') IS NOT NULL AS installed`,
   // Data only: Cosmos's own form numbers (ADR 0362). On a database without a Cosmos company it changes nothing.
+  '0171_leave_request.sql': `SELECT to_regclass('public.leave_request') IS NOT NULL
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_leave') AS installed`,
   '0180_plant_tasks.sql': `SELECT to_regclass('public.task_series') IS NOT NULL
     AND EXISTS (
       SELECT 1 FROM information_schema.columns
@@ -129,6 +131,8 @@ const ARTIFACTS: Record<string, string> = {
       SELECT 1 FROM setting s JOIN tenant t ON t.id = s.tenant_id
        WHERE t.slug = 'cosmos' AND s.key = 'audit.forms'
          AND s.value #>> '{machines,formNo}' = 'CE-MTN-F-01') AS installed`,
+  '0170_travel_claims.sql': `SELECT to_regclass('public.travel_claim') IS NOT NULL
+    AND to_regclass('public.travel_trip') IS NOT NULL AS installed`,
   '0153_service_types.sql': `SELECT to_regclass('public.service_type') IS NOT NULL
     AND EXISTS (
       SELECT 1 FROM information_schema.columns
@@ -274,8 +278,14 @@ async function ledger(pool: Pool): Promise<string[]> {
  * next run applies them again.
  */
 async function revertBatch1(pool: Pool): Promise<void> {
-  // 0150 (ADR 0340), 0135 (ADR 0316), 0095 (ADR 0185) and 0085 (ADR 0165) hang triggers on `person.erasure_hash`:
-  // newest first, before all else.
+  // 0171 (ADR 0431), 0150 (ADR 0340), 0135 (ADR 0316), 0095 (ADR 0185) and 0085 (ADR 0165) hang triggers on
+  // `person.erasure_hash`: newest first, before all else.
+  await pool.query(
+    readFileSync(
+      new URL('../migrations/down/0171_leave_request.down.sql', import.meta.url),
+      'utf8',
+    ),
+  );
   await pool.query(
     readFileSync(new URL('../migrations/down/0150_floor_phones.down.sql', import.meta.url), 'utf8'),
   );

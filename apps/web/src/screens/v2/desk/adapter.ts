@@ -210,11 +210,19 @@ function breakdownsBlock(
   };
 }
 
-/** A plant task's own two lines: "Plant task · By 11:00" and "Assigned to …". */
-function taskLines(item: PlantTaskItem | undefined, t: TFunction): { kind: string; who: string } {
-  const kind = t('ptask.kind');
+/**
+ * A plant task's own two lines: "Plant task · By 11:00" and "Assigned to …". When the card's head already says "Plant
+ * task" (no place or category to head it), the kind line keeps only the time, so it is not said twice (1 Jan polish).
+ */
+function taskLines(
+  item: PlantTaskItem | undefined,
+  t: TFunction,
+  headed: boolean,
+): { kind: string; who: string } {
+  const due = item?.dueTime ? t('ptask.today.due', { time: item.dueTime }) : '';
+  const kind = headed ? '' : t('ptask.kind');
   return {
-    kind: item?.dueTime ? `${kind} · ${t('ptask.today.due', { time: item.dueTime })}` : kind,
+    kind: [kind, due].filter(Boolean).join(' · '),
     who: item?.assigneeName ? t('ptask.assignedTo', { name: item.assigneeName }) : '',
   };
 }
@@ -229,14 +237,16 @@ function withTask(
   if (c.ticket.raisedChannel !== TASK_CHANNEL) return { ...c, task: null };
   const item = items.get(c.ticket.id);
   const category = categoryLabel(input.config, item?.category ?? null);
+  // Where it is done heads the card in place of a machine; a task with no place or category is headed "Plant task".
+  const where = item?.location || category;
   return {
     ...c,
-    machine: item?.location || category || t('ptask.chip.tasks'),
+    machine: where || t('ptask.kind'),
     task: {
       category,
       repeats: item?.repeats ?? false,
       late: item?.late ?? false,
-      ...taskLines(item, t),
+      ...taskLines(item, t, !where),
     },
   };
 }

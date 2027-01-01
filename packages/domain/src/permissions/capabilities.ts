@@ -75,6 +75,10 @@ export const CAPABILITIES = {
   'floor.view': { module: 'floor', level: 'view' },
   'floor.manage': { module: 'floor', level: 'edit' },
   'floor.settings': { module: 'floor', level: 'edit' },
+  // Travel claims (ADR 0420): log one's own trips; see the team's claims and sign them; set the rates per km
+  'travel.log': { module: 'travel', level: 'edit' },
+  'travel.team': { module: 'travel', level: 'view' },
+  'travel.rates': { module: 'travel', level: 'edit' },
   // The header search
   'search.use': { module: 'search', level: 'view' },
   // Spares (ADR 0090)
@@ -116,6 +120,7 @@ export const ACCESS_MODULES: readonly AccessModule[] = [
   'manuals',
   'emergency',
   'floor',
+  'travel',
   'search',
   'spares',
   'planner',
@@ -199,6 +204,10 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'floor.view': ['supervisor', 'head', 'plant_head', 'admin'],
   'floor.manage': ['head', 'plant_head', 'admin'],
   'floor.settings': ['plant_head', 'admin'],
+  // Anyone with a Desk login may go out on work; who signs a claim is the company's approval steps (ADR 0430).
+  'travel.log': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
+  'travel.team': ['supervisor', 'head', 'plant_head', 'admin'],
+  'travel.rates': ['head', 'admin'],
   'search.use': ALL_ROLES,
   'spares.view': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'spares.issue': ['technician', 'supervisor', 'head', 'admin'],

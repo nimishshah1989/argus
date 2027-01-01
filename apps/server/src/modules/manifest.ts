@@ -75,10 +75,14 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
   dashboards: ['dashboard'],
   // The emergency button (ADR 0185).
   safety: ['emergency'],
+  // Leave requests and their sign-off trail (ADR 0431).
+  leave: ['leave_request'],
   // Reports from inside the app (ADR 0285).
   feedback: ['feedback_report'],
   // Floor Mode phones, their append-only log and the gate-code key (ADR 0340).
   floor: ['floor_phone', 'floor_log', 'floor_key'],
+  // Travel claims: a person's month and its trips (ADR 0420).
+  travel: ['travel_claim', 'travel_trip'],
 };
 
 /** Which modules each module may call (through their index.ts). Acyclic, bottom-up. */
@@ -112,8 +116,10 @@ export const CALLS: Readonly<Record<string, readonly string[]>> = {
   conversation: ['pm', 'tickets', 'identity', 'plant', 'files', 'notifications', 'ops'],
   dashboards: ['analytics', 'identity', 'ops'],
   safety: ['accountability', 'identity', 'plant', 'notifications', 'ops'],
+  leave: ['identity', 'plant', 'notifications', 'ops'],
   feedback: ['identity', 'files', 'ops'],
   floor: ['roster', 'identity', 'plant', 'notifications', 'ops'],
+  travel: ['reports', 'identity', 'plant', 'ops'],
 };
 
 /** A call outside CALLS that stays until its ticket removes it; `file` is repo-relative. */

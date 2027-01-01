@@ -15,6 +15,7 @@ export type PlantPage =
   | 'logins'
   | 'access'
   | 'approvals'
+  | 'travel-rates'
   | 'audit'
   | 'audit-pack'
   | 'jobs'
@@ -38,6 +39,7 @@ type Key =
   | 'people.menu.logins'
   | 'access.menu'
   | 'approvals.menu'
+  | 'travel.rates.menu'
   | 'audit.menu'
   | 'auditpack.menu'
   | 'jobs.menu'
@@ -230,6 +232,8 @@ export const PLANT_PAGES: readonly PlantPageSpec[] = [
   },
   // S87: the second-person switches
   { page: 'approvals', key: 'approvals.menu', group: 'people', needs: 'people.access_map' },
+  // ADR 0420: what a trip is paid per km
+  { page: 'travel-rates', key: 'travel.rates.menu', group: 'people', needs: 'travel.rates' },
   // Words and lists: what people pick from, and the Gujarati words for the app.
   { page: 'lists', key: 'lists.menu.lists', group: 'words', needs: 'settings.lists' },
   { page: 'translations', key: 'plant.menu.translations', group: 'words', needs: 'settings.lists' },

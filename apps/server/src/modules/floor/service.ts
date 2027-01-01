@@ -4,7 +4,7 @@ import { FLOOR_RULES_DEFAULT, floorRulesSchema, type FloorRules } from '@uptimo/
 import { pickShift, plantDay, shiftOn, type ShiftWindow } from '@uptimo/domain/floor';
 import { floorPeople, tenantInfo, type FloorPerson } from '../identity/index.js';
 import { setting, shiftWindows } from '../plant/index.js';
-import { plannedShifts } from '../roster/index.js';
+import { fullLeaveDays, plannedShifts } from '../roster/index.js';
 import { newSecret } from './codes.js';
 import { insertKey, newestKeys, type KeyRow } from './repo.js';
 
@@ -67,6 +67,12 @@ export async function shiftsOf(
     to: days[2]!,
     personIds: people.map((p) => p.id),
   });
+  // A full day of approved leave is not an unplanned day: no usual shift falls back onto it (ADR 0431).
+  const away = await fullLeaveDays(tx, tenantId, {
+    from: days[0]!,
+    to: days[2]!,
+    personIds: people.map((p) => p.id),
+  });
   const plant = (await shiftWindows(tx)) as { code: string; starts_at: string; ends_at: string }[];
   const plantByCode = new Map(plant.map((s) => [s.code.toLowerCase(), s]));
   const out = new Map<string, PersonShifts>();
@@ -79,7 +85,7 @@ export async function shiftsOf(
       : undefined;
     if (usual)
       for (const day of days)
-        if (!plannedDays.has(day))
+        if (!plannedDays.has(day) && !away.has(`${person.id}|${day}`))
           windows.push(
             shiftOn(
               day,

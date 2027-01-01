@@ -17,3 +17,23 @@ New page, nothing in v1 to carry over. Wireframe `design/wireframes/S87-approval
 | ---------------------------- | ------------------- | --- | ----------------------------------------------------------------------------------------------- |
 | Access switch with one admin | coordinator, 29 Dec | new | Switch stays off and says why ("Needs a second admin…") while the plant has one admin           |
 | Spares stock file            | ADR 0349            | new | "Upload that replaces existing rows" also holds a stock file that changes a known spare's stock |
+
+## Who signs requests (S96, 1 Jan 2027)
+
+| Item                  | Source                          | v2    | Where in v2                                                                            |
+| --------------------- | ------------------------------- | ----- | -------------------------------------------------------------------------------------- |
+| Approval steps        | Nimish, 1 Jan (leave ask), 0430 | new   | One card per request kind live on main: steps in order, who may sign, only over N days |
+| Leave types           | ADR 0431                        | new   | Name, days a year (blank = not counted), leave year starts January or April            |
+| Travel, expense steps | ADR 0430                        | later | Shown when each kind ships (travel: see below)                                         |
+
+## Travel claims (1 Jan 2027, ADR 0420)
+
+| Item                    | Source | v2  | Where in v2                                                                 |
+| ----------------------- | ------ | --- | --------------------------------------------------------------------------- |
+| Who signs travel claims | S97    | new | "Who signs requests" shows Travel claims under Leave requests (same editor) |
+
+## Polish, 1 Jan 2027 (Nimish approved the new look, card 12:10 UTC)
+
+| Item                         | Source               | v2   | Where in v2                                                                      |
+| ---------------------------- | -------------------- | ---- | -------------------------------------------------------------------------------- |
+| Who signs fields on a laptop | Nimish, 1 Jan polish | same | step and leave-type fields sized to their content, not stretched across the page |
