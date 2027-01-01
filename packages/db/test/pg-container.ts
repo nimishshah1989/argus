@@ -11,7 +11,7 @@ CREATE EXTENSION IF NOT EXISTS vector;
 `;
 
 export function pgvectorContainer(): PostgreSqlContainer {
-  return pgvectorContainer().withCopyContentToContainer([
+  return new PostgreSqlContainer('pgvector/pgvector:pg16').withCopyContentToContainer([
     { content: VECTOR_FIRST, target: '/docker-entrypoint-initdb.d/00-vector.sql' },
   ]);
 }
