@@ -229,3 +229,7 @@ Page order for `gallery/floor-order.spec.ts` is the whole of `apps/web/e2e/galle
 - 23 Dec (Bhaven PM30, ADR 0278): "Checks today" on the PM tab, while there are any: a card for each machine's check with
   its points, OK or Not OK each, "All points OK" and "Save the check". A saved one says who and when, names what was not
   OK and links to the report on that machine. Under the PM jobs of a maintenance login, first for everyone else.
+
+- 1 Jan 2027 (ADR 0450, S92): the My complaints tab keeps its name and gets a "Today's tasks" panel on top with the
+  person's own plant tasks (Start, checklist, note by typing or Speak, photo, Done). On a shared phone the person chosen
+  with Change person is the one recorded. Nothing is drawn when the person has no task today.

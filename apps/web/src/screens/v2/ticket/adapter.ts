@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { shareText, waMeUrl } from '@uptimo/shared';
+import { shareText, TASK_CHANNEL, waMeUrl } from '@uptimo/shared';
 import type { BreakdownReport, Ticket, TicketDetail, TicketEvent } from '../../../api.js';
 import { maySetLadder } from '../../../components/escalation-history.js';
 import { handsOnSoFar, waitedSoFar } from '../../../components/live-minutes.js';
@@ -62,6 +62,13 @@ function statusRef(ticket: Ticket): StatusRef {
   }
 }
 
+/** A plant task not yet started says "Not started", as the task lists do, not a breakdown's "Booked". */
+function statusChip(ticket: Ticket, t: TFunction): TicketChip {
+  const ref = statusRef(ticket);
+  const task = ticket.raisedChannel === TASK_CHANNEL && ticket.status === 'open';
+  return task ? { ...ref, text: t('ptask.status.open') } : chip(ref, t);
+}
+
 /**
  * The machine chip says how the machine is now, as the Desk rows and the Live board do: a breakdown reported as
  * stopped reads "Running" once someone marks the machine running again (30 Dec: it kept saying "Stopped").
@@ -82,7 +89,7 @@ function chipsOf(detail: TicketDetail, t: TFunction): TicketChip[] {
     ...(LIVE.includes(ticket.status) && ticket.kind !== 'general'
       ? [chip({ group: 'ticket', id: machineNow(ticket) }, t)]
       : []),
-    ...(pmUnderWay(ticket) ? [] : [chip(statusRef(ticket), t)]),
+    ...(pmUnderWay(ticket) ? [] : [statusChip(ticket, t)]),
     ...(report
       ? [chip({ group: 'report', id: report === 'with' ? 'with_report' : 'needs_report' }, t)]
       : []),

@@ -91,9 +91,10 @@ export {
   type SettingsWriter,
 } from './settings-writer.js';
 export { ensureServiceTypeDefaults, serviceRemindDays } from './repo/service-types.js';
-export { plantToday, type Problem, type Resource } from './settings-resources.js';
+export { plantClock, plantToday, type Problem, type Resource } from './settings-resources.js';
 export { shiftIsOn, type Row, type Store } from './repo/plant-settings.js';
 export { docHeadsOf, passwordChangeEnforced } from './service.js';
+export { approvalStepsOf, leaveSettingsOf } from './approval-steps.js';
 export {
   activePlanForMachine,
   assetRegisterById,

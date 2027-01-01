@@ -33,7 +33,7 @@ import { loadPlantsOnStart, startEngineJobs } from './modules/analytics/index.js
 import { parseSupportKeys } from './modules/identity/index.js';
 import { startNotifyJobs, startRegisterJobs } from './modules/notifications/index.js';
 import { machinesWithOpenOccurrence, startPmAdvanceJobs } from './modules/pm/index.js';
-import { startPmJobs } from './modules/tickets/index.js';
+import { startPlantTaskJobs, startPmJobs } from './modules/tickets/index.js';
 import { startSafetyJobs } from './modules/safety/index.js';
 import { startFloorJobs } from './modules/floor/index.js';
 import { feedbackConfigFromEnv, startFeedbackJobs } from './modules/feedback/index.js';
@@ -85,6 +85,8 @@ await startRegisterJobs(jobs.boss, { pool }, role);
 // A machine with an open planned PM date is raised from that date by `pm.advance`, so `pm.generate` skips it (ADR 0095).
 await startPmJobs(jobs.boss, { pool, scheduledElsewhere: machinesWithOpenOccurrence }, role);
 await startPmAdvanceJobs(jobs.boss, { pool }, role);
+// Each repeating plant task's day is raised as its own ticket before the first shift (ADR 0450).
+await startPlantTaskJobs(jobs.boss, { pool }, role);
 await startEngineJobs(jobs.boss, { pool }, role);
 await startRetentionJobs(jobs.boss, { pool }, role);
 await startJobWatch(jobs.boss, { pool });

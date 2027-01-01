@@ -60,6 +60,7 @@ export const GATED_SETTINGS_CAPABILITIES: readonly string[] = [
   'emergency.settings',
   'floor.settings',
   'conversation.manage',
+  'travel.rates',
 ];
 export const GATED_ACCESS_CAPABILITIES: readonly string[] = [
   ...GATED_ANALYTICS_CAPABILITIES,

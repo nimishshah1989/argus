@@ -11,6 +11,7 @@ import { breakdownCount } from '../../desk/openLists.js';
 import { mayOpen } from './model.js';
 import { mineQuery } from './team-model.js';
 import { DESK_CHAT_PATH, useChatUnread } from './chat-tab.js';
+import { useSignCount } from './requests/data.js';
 import './phone-app.css';
 
 /**
@@ -57,15 +58,19 @@ export function DeskTabBar({ current }: { current: DeskTab }): ReactNode {
   const desk = me !== undefined && mayOpenDesk(me.role);
   const mine = useMineCount(desk, me);
   const chat = useChatUnread(desk);
+  const mayBoard = me !== undefined && holdsAny(me.role, ['actions.board', `analytics.view`]);
+  const toSign = useSignCount(desk && mayBoard && me?.shared !== true);
   if (!desk || !me) return null;
   const counts: Partial<Record<DeskTab, number | undefined>> = {
     open: state.data ? breakdownCount(state.data.open) : undefined,
     mine,
     chat,
+    // Leave (and later travel and expenses) waiting for this person's signature.
+    actions: toSign,
   };
   const shown = TABS.filter(({ key }) =>
     key === 'actions'
-      ? holdsAny(me.role, ['actions.board', `analytics.view`])
+      ? mayBoard
       : (key !== 'open' && key !== 'mine' && key !== 'pm' && key !== 'team') ||
         mayOpen(key, me.role),
   );

@@ -53,13 +53,21 @@ const OPEN_BODY = [
   'a: CNC-01T-D1Ne',
   'a: Fill report',
 ];
-const OPEN = [...RAIL, 'h1: Open', ...HEADER, ...REPORT, ...TABS, ...OPEN_BODY];
+/** Plant tasks (ADR 0450): New task sits in Open's action slot, and the Work list ends with See all plant tasks. */
+const NEW_TASK = ['a: New task'];
+const OPEN = [...RAIL, 'h1: Open', ...HEADER, ...NEW_TASK, ...REPORT, ...TABS, ...OPEN_BODY];
 /**
  * A wide screen's Open (Nimish, 21 Dec): Breakdowns, Tasks and Work side by side, so no segment buttons, and the Tasks
  * and Work lists follow the Breakdowns column (with its Waiting list) in reading order.
  */
 const SEGMENTS = ['button: Breakdowns (', 'button: Tasks (0)', 'button: Work (1)'];
-const QUEUES = ['h2: Tasks (0)', 'h2: Work (1)', 'a: —T-W1S4Work ', 'button: Start work'];
+const QUEUES = [
+  'h2: Tasks (0)',
+  'h2: Work (1)',
+  'a: —T-W1S4Work ',
+  'button: Start work',
+  'a: See all plan',
+];
 const sideBySide = (list: string[]) => {
   const out = list.filter((control) => !SEGMENTS.includes(control));
   out.splice(out.indexOf('h2: Closed witho'), 0, ...QUEUES);
@@ -71,6 +79,8 @@ const MINE = [
   ...RAIL,
   'h1: My tickets',
   ...HEADER,
+  // My requests (leave, later travel and expenses; ADR 0430) is Mine's own key action in the head row.
+  'a: My requests',
   ...REPORT,
   ...TABS,
   'a: Download my ',

@@ -4,6 +4,7 @@ import {
   ruleDecisionSchema,
 } from './fault-learning.js';
 import { PLANNER_REPLY_SCHEMAS } from './planner.js';
+import { PLANT_TASK_REPLY_SCHEMAS } from './plant-tasks.js';
 import { z } from 'zod';
 import { pmDraftReplySchema } from './pm-draft.js';
 import { pmSignoffReplySchema } from './pm-signoff.js';
@@ -79,6 +80,7 @@ import {
 } from './plant-settings.js';
 import { PM_TYPE_REPLIES, pmTypeReplySchema } from './pm-types.js';
 import { SERVICE_REPLIES, serviceTypeReplySchema } from './services.js';
+import { LEAVE_REPLIES } from './leave.js';
 import { pmCalendarReplySchema, pmPlanReplySchema, pmRescheduleReplySchema } from './pm.js';
 import { pmAnalysisReplySchema } from './pm-analysis.js';
 import { pmFiguresReplySchema } from './pm-figures.js';
@@ -100,6 +102,7 @@ import { CAPACITY_REPLIES } from './machine-specs.js';
 import { EMERGENCY_REPLIES } from './emergency.js';
 import { FEEDBACK_REPLIES } from './feedback.js';
 import { FLOOR_REPLIES } from './floor-replies.js';
+import { TRAVEL_REPLIES } from './travel.js';
 import { COMMAND_ACTIONS } from './ticket.js';
 import { whyWhyPayloadSchema } from './why-why.js';
 import {
@@ -153,6 +156,7 @@ const ok = (...keys: string[]) => Object.fromEntries(keys.map((k) => [k, okReply
 /** `METHOD /fastify/url` → schema of a non-error reply; `null` = binary success body. */
 export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ...PLANNER_REPLY_SCHEMAS,
+  ...PLANT_TASK_REPLY_SCHEMAS,
   [`GET ${P}/health`]: healthReplySchema,
   [`GET ${P}/brand`]: brandReplySchema,
   [`GET ${P}/analytics/insights`]: insightsReplySchema,
@@ -199,6 +203,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ...EMERGENCY_REPLIES,
   ...FEEDBACK_REPLIES,
   ...FLOOR_REPLIES,
+  ...TRAVEL_REPLIES,
   ...CONVERSATION_REPLIES,
   ...ok(`DELETE ${P}/dashboards/:id`),
   ...settingsResource('machines', machineReplySchema),
@@ -225,6 +230,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ...settingsResource('settings/registers', assetRegisterReplySchema),
   ...settingsResource('settings/service-types', serviceTypeReplySchema),
   ...SERVICE_REPLIES,
+  ...LEAVE_REPLIES,
   ...settingsResource('roster', rosterReplySchema),
   [`POST ${P}/roster/copy`]: rosterCopyReplySchema,
   ...settingsResource('escalation-rules', ruleReplySchema),

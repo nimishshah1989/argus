@@ -208,7 +208,7 @@ export async function plantEventLines(
       `SELECT e.ticket_id, e.payload
          FROM ticket_event e
          JOIN ticket t ON t.tenant_id = e.tenant_id AND t.id = e.ticket_id
-        WHERE e.type = 'utility_loss' AND t.kind = 'general' AND t.status = 'closed'
+        WHERE e.type = 'utility_loss' AND t.kind = 'general' AND t.status = 'closed' AND t.raised_channel IS DISTINCT FROM 'task'
         ORDER BY e.ticket_id, e.seq`,
     )
   ).rows;
