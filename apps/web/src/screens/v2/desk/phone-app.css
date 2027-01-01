@@ -247,7 +247,7 @@
     height: calc(100dvh - 240px);
   }
 }
-/* ADR 0450: Report a problem (and Live board on Team) at the right of the head row, on one line. */
+/* ADR 0460: Report a problem (and Live board on Team) at the right of the head row, on one line. */
 .v2-app .v2-desk-head-actions {
   display: flex;
   flex-wrap: wrap;

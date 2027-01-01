@@ -20,7 +20,7 @@ export function useDeskNav(role: string | undefined) {
 
 /**
  * The desk's head row (Bhaven's review rows 73, 74): "Updated · sync" with Report a problem at its right (Live board
- * beside it on Team; ADR 0450), then the phone app's tabs. The person's own settings (password, language, sign out) are
+ * beside it on Team; ADR 0460), then the phone app's tabs. The person's own settings (password, language, sign out) are
  * the header's profile menu (row 21); plant settings live in the main app.
  */
 function DeskHead({
@@ -86,7 +86,7 @@ export function DeskFrame({
   updated?: string;
   current: DeskTab;
   drawer?: DrawerSpec | null;
-  /** The page's own key action (New task, New request), first in the head row's one action place (ADR 0450). */
+  /** The page's own key action (New task, New request), first in the head row's one action place (ADR 0460). */
   actions?: ReactNode;
   children: ReactNode;
 }) {

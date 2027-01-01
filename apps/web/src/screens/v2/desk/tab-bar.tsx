@@ -15,7 +15,7 @@ import './phone-app.css';
 
 /**
  * The places of the phone app's maintenance login, in its order (Bhaven's review row 73). `report` and `live` are no
- * longer tabs (ADR 0450: they are buttons in the Desk's head row); the Live board still passes `live` as its key.
+ * longer tabs (ADR 0460: they are buttons in the Desk's head row); the Live board still passes `live` as its key.
  */
 export type DeskTab = 'open' | 'mine' | 'pm' | 'team' | 'chat' | 'actions' | 'report' | 'live';
 
