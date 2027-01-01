@@ -23,7 +23,15 @@ export function useDeskNav(role: string | undefined) {
  * beside it on Team; ADR 0450), then the phone app's tabs. The person's own settings (password, language, sign out) are
  * the header's profile menu (row 21); plant settings live in the main app.
  */
-function DeskHead({ current, updated }: { current: DeskTab; updated?: string }) {
+function DeskHead({
+  current,
+  updated,
+  actions,
+}: {
+  current: DeskTab;
+  updated?: string;
+  actions?: ReactNode;
+}) {
   const { t } = useTranslation();
   return (
     <>
@@ -33,6 +41,7 @@ function DeskHead({ current, updated }: { current: DeskTab; updated?: string }) 
           <SyncStatus />
         </p>
         <div className="v2-desk-head-actions">
+          {actions}
           <LinkButton href="/floor" tier="secondary" icon="alert" small>
             {t('deskLists.reportProblem')}
           </LinkButton>
@@ -70,12 +79,15 @@ export function DeskFrame({
   updated,
   current,
   drawer = null,
+  actions,
   children,
 }: {
   title: string;
   updated?: string;
   current: DeskTab;
   drawer?: DrawerSpec | null;
+  /** The page's own key action (New task, New request), first in the head row's one action place (ADR 0450). */
+  actions?: ReactNode;
   children: ReactNode;
 }) {
   const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
@@ -84,7 +96,7 @@ export function DeskFrame({
     <DeskWho>
       <EntityShell nav={nav} title={title} drawer={drawer}>
         <div className="v2-desk v2-desk-app">
-          <DeskHead current={current} updated={updated} />
+          <DeskHead current={current} updated={updated} actions={actions} />
           <OfflineNotice />
           <DraftsList />
           <TicketChatsProvider>{children}</TicketChatsProvider>
