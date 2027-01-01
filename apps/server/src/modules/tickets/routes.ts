@@ -25,6 +25,8 @@ import {
 } from './admin-fixes.js';
 import { resolveActingPerson } from './acting.js';
 import { afterClose, checkTaskInput } from './tasks.js';
+import { taskCloseRefusal } from './plant-task-reads.js';
+import { registerPlantTaskRoutes } from './plant-task-routes.js';
 import { leavePmFollowUp, numberFiledPm, preparePmClose } from './pm-close.js';
 import { checkHandoverTarget } from './targets.js';
 import { loginInTicketCell, otherCellRefusal, raisedParentOf, reopenConflict } from './handback.js';
@@ -105,7 +107,11 @@ async function commandRefusal(
   tx: tm.Tx,
   loaded: tm.LoadedCtx,
 ): Promise<Outcome | null> {
-  return (await checkTaskInput(client, tx, loaded)) ?? (await preparePmClose(client, tx, loaded));
+  return (
+    (await checkTaskInput(client, tx, loaded)) ??
+    (tx.action === 'close' ? await taskCloseRefusal(client, tx.tenantId, loaded.row) : null) ??
+    (await preparePmClose(client, tx, loaded))
+  );
 }
 
 export async function executeCommand(
@@ -257,4 +263,5 @@ export function registerTickets(app: FastifyInstance, config: AppConfig): void {
   registerPmRoutes(app, pool);
   registerDeskReads(app, pool);
   registerFaultLearningRoutes(app, pool);
+  registerPlantTaskRoutes(app, pool);
 }
