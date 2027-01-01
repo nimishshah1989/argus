@@ -25,12 +25,14 @@ mock_provider "random" {}
 variables {
   billing_email    = "ops@example.com"
   image_tag        = "72ad72b3"
-  manage_dns       = false
   deploy_role_name = "uptimo-deploy"
 }
 
 run "stand_in_makes_no_dns_records" {
   command = plan
+  variables {
+    manage_dns = false
+  }
   assert {
     condition     = length(aws_route53_record.demo) == 0 && length(aws_route53_record.demo_trials) == 0 && length(data.aws_route53_zone.product) == 0
     error_message = "manage_dns = false must make no DNS record and read no zone"
@@ -47,8 +49,8 @@ run "stand_in_makes_no_dns_records" {
 
 run "staging_default_still_makes_its_records" {
   command = plan
+  # manage_dns is left at the module's default, so a change of default shows here.
   variables {
-    manage_dns       = true
     zone_name        = "demo.uptimo.parallaxindia.com"
     deploy_role_name = "argus-staging-deploy"
   }

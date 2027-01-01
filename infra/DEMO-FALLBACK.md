@@ -51,6 +51,7 @@ Sign in first: `aws login --profile argus-demo` and pick **Argus Management Acco
    ```bash
    export AWS_PROFILE=uptimo-prod AWS_REGION=ap-south-1
    aws sts get-caller-identity --query Account --output text            # must be 067506874684
+   mkdir -p infra/demo/.fallback
    aws ec2 describe-instances --instance-ids i-069ee4610a0ba4961 \
      --query 'Reservations[0].Instances[0].[State.Name,InstanceType,LaunchTime]' --output text > infra/demo/.fallback/cosmos-before.txt
    ```
@@ -65,7 +66,8 @@ Sign in first: `aws login --profile argus-demo` and pick **Argus Management Acco
 3. **Files:** the release Cosmos runs now is the image tag (both images are already in Prod's registry):
    ```bash
    TAG=$(curl -fsS https://cosmos.uptimo.parallaxindia.com/api/v1/health | jq -r .commit)
-   aws ecr describe-images --repository-name uptimo-server --image-ids imageTag=$TAG >/dev/null && echo ok
+   aws ecr describe-images --repository-name uptimo-server --image-ids imageTag="$TAG" >/dev/null &&
+     aws ecr describe-images --repository-name uptimo-web --image-ids imageTag="$TAG" >/dev/null && echo ok
    mkdir -p infra/demo/.fallback && cd infra/demo
    cat > .fallback/backend.hcl <<EOF
    bucket       = "uptimo-tfstate-067506874684"
@@ -85,8 +87,8 @@ Sign in first: `aws login --profile argus-demo` and pick **Argus Management Acco
    ```bash
    terraform init -reconfigure -backend-config=.fallback/backend.hcl
    terraform plan -var-file=.fallback/prod.tfvars -out=.fallback/demo.tfplan
-   terraform show -json .fallback/demo.tfplan | jq -r '.resource_changes[] | "\(.change.actions|join(",")) \(.address)"'
-   terraform show -json .fallback/demo.tfplan | jq -e '[.resource_changes[].change.actions[]] | all(. == "create")' && echo ONLY-CREATES
+   terraform show -json .fallback/demo.tfplan | jq -r '.resource_changes[] | select(.mode == "managed") | "\(.change.actions|join(",")) \(.address)"'
+   terraform show -json .fallback/demo.tfplan | jq -e '[.resource_changes[] | select(.mode == "managed") | .change.actions[]] | all(. == "create")' && echo ONLY-CREATES
    ```
    Stop unless it prints `ONLY-CREATES` and 20 addresses, all under this folder's names (`aws_vpc.demo`, ...,
    `aws_iam_role_policy.deploy_demo[0]`). No `aws_route53_record` may appear (`manage_dns = false`).
@@ -113,12 +115,17 @@ Sign in first: `aws login --profile argus-demo` and pick **Argus Management Acco
 
 ## Move back when Staging is cleared
 
-1. Start the Staging demo (`aws ec2 start-instances --instance-ids i-0200581b2bb4b8ca6 --profile argus-staging`), then
-   bring it to the current release by hand over SSM: `sudo /opt/demo/update.sh <tag Cosmos runs>`.
-2. Delete the variable `DEMO_ACCOUNT` (or set `staging`). The next release goes to Staging again.
-3. One batch in Prod's zone, the reverse of step 6: DELETE the two A records, CREATE the NS record saved in
-   `zone-before.json`. Restart Caddy on the Staging machine.
-4. After a week of the Staging demo working, and Nimish's yes: `terraform destroy -var-file=.fallback/prod.tfvars`
+Set the repository variable `DEMO_HOLD=true` first, so no release runs half way through, and back to `false` after step 4.
+
+1. Start the Staging demo (`aws ec2 start-instances --instance-ids i-0200581b2bb4b8ca6 --profile argus-staging`).
+2. Copy the release Cosmos runs into Staging's registry, because releases stopped pushing there while the stand-in ran:
+   `uptimo-server:<tag>` and `uptimo-web:<tag>` from Argus Prod's ECR to Argus Staging's (`docker pull`, `docker tag`,
+   `docker push`, `linux/arm64`). Then over SSM on the Staging machine: `sudo /opt/demo/update.sh <tag>`.
+3. One batch in Prod's zone, the reverse of step 6: DELETE the two A records, CREATE the NS record saved above (and in
+   `zone-before.json`). Restart Caddy on the Staging machine and check `https://demo.uptimo.parallaxindia.com/api/v1/health`.
+4. Only then delete the variable `DEMO_ACCOUNT` (or set `staging`): a release in between would move Staging but check
+   the health of whichever machine the address points at. The next release goes to Staging again.
+5. After a week of the Staging demo working, and Nimish's yes: `terraform destroy -var-file=.fallback/prod.tfvars`
    with `.fallback/backend.hcl`. It removes only what step 5 made, including the `argus-demo-release` policy.
 
 **Undo at any point** before the move back: the same three DNS changes. The Staging machine is untouched by all of this.
