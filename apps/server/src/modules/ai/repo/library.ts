@@ -214,6 +214,12 @@ const toHit = (r: Record<string, unknown>): LibraryHit => ({
 const SHOWN = `c.tenant_id = $1 AND c.document_id = ANY($2::uuid[]) AND d.status = 'ready' AND NOT c.restricted`;
 
 /** Alarm and signal rows with exactly these codes, alarms first. */
+/** A signal asked about ("X0.7") is also found in the alarm rows whose cause names it, as a whole code. */
+const mentions = (codes: readonly string[]): string[] =>
+  codes
+    .filter((c) => /^[XYFGR]\d{1,4}\.\d$/.test(c))
+    .map((c) => `(^|[^A-Z0-9])${c.replace('.', '\\s?\\.\\s?')}([^0-9]|$)`);
+
 export async function chunksByCode(
   tx: Db,
   tenantId: string,
@@ -224,10 +230,13 @@ export async function chunksByCode(
     await tx.query(
       `SELECT ${HIT_COLUMNS} FROM document_chunk c
          JOIN document d ON d.tenant_id = c.tenant_id AND d.id = c.document_id
-        WHERE ${SHOWN} AND c.code = ANY($3::text[])
-        ORDER BY (c.kind = 'alarm') DESC, array_position($3::text[], c.code), c.page, c.seq
+        WHERE ${SHOWN}
+          AND (c.code = ANY($3::text[])
+               OR (c.kind <> 'passage' AND EXISTS (SELECT 1 FROM unnest($5::text[]) m WHERE c.body ~ m)))
+        ORDER BY (c.code = ANY($3::text[])) DESC, (c.kind = 'alarm') DESC,
+                 array_position($3::text[], c.code), c.page, c.seq
         LIMIT $4`,
-      [tenantId, search.documentIds, search.codes, search.limit],
+      [tenantId, search.documentIds, search.codes, search.limit, mentions(search.codes)],
     )
   ).rows;
   return rows.map(toHit);
