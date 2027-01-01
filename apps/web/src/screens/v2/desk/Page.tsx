@@ -35,7 +35,7 @@ import { MineView } from './MineView.js';
 import { MyActions } from './my-actions.js';
 import { fixPageHref } from './fix-model.js';
 import { mayOpen, type DeskView, type Segment, type WorkKind } from './model.js';
-import { useTodayTasks } from '../plant-tasks/today.js';
+import { useOpenTaskItems } from '../plant-tasks/today.js';
 import { NewTaskAction, TodayTasks } from '../plant-tasks/TaskCards.js';
 import { SignoffCard, type FromList } from './parts.js';
 import { mineModel, teamModel } from './team-adapter.js';
@@ -92,7 +92,7 @@ export function DeskOpenPage({ ticketId }: { ticketId?: string }): ReactNode {
   const [filter, setFilter] = useState<ChipFilter>('');
   const [segment, setSegment] = useState<Segment>('breakdowns');
   const [workKind, setWorkKind] = useState<WorkKind>('all');
-  const tasks = useTodayTasks();
+  const tasks = useOpenTaskItems(state.data);
   const drawer = useTicketDrawer(ticketId, LIST_ROUTE.open);
   const user = me.data?.user;
   if (user && !mayOpen('open', user.role))

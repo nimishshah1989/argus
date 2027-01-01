@@ -10,9 +10,9 @@ import { Icon } from '../../../../ui/v2/icons.js';
 import { AppLink } from '../../../../ui/v2/ref-link.js';
 import type { RequestKindKey, RequestRow, RequestSource, RequestStatus } from './kinds.js';
 
-/** Each kind's mark, so a long list reads at a glance: leave a clock (time off), a travel claim its rupees. */
+/** Each kind's mark, so a long list reads at a glance: leave a calendar day, a travel claim its rupees. */
 export const KIND_ICON: Record<RequestKindKey, IconName> = {
-  leave: 'clock',
+  leave: 'calendar',
   travel: 'rupee',
   expense: 'rupee',
 };
