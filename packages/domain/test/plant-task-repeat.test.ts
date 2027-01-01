@@ -41,7 +41,9 @@ describe('plant task repeat (ADR 0450)', () => {
       '2027-01-10',
     ]);
     // A window that opens after the start keeps the start's rhythm.
-    expect(occurrences(third, '2027-01-01', { from: '2027-01-05', to: '2027-01-08' })).toEqual(['2027-01-07']);
+    expect(occurrences(third, '2027-01-01', { from: '2027-01-05', to: '2027-01-08' })).toEqual([
+      '2027-01-07',
+    ]);
   });
 
   it('weekly on chosen days, and every other week', () => {
@@ -75,7 +77,12 @@ describe('plant task repeat (ADR 0450)', () => {
       '2027-02-09',
       '2027-03-09',
     ]);
-    const lastFri: Repeat = { every: 'month', interval: 1, on: { nth: -1, weekday: 5 }, ends: never };
+    const lastFri: Repeat = {
+      every: 'month',
+      interval: 1,
+      on: { nth: -1, weekday: 5 },
+      ends: never,
+    };
     expect(occurrences(lastFri, '2027-02-01', { from: '2027-02-01', to: '2027-03-31' })).toEqual([
       '2027-02-26',
       '2027-03-26',
@@ -94,7 +101,11 @@ describe('plant task repeat (ADR 0450)', () => {
 
   it('ends on a day, or after so many times', () => {
     const untilDay: Repeat = { every: 'day', interval: 1, ends: { until: '2027-01-03' } };
-    expect(occurrences(untilDay, '2027-01-01', jan)).toEqual(['2027-01-01', '2027-01-02', '2027-01-03']);
+    expect(occurrences(untilDay, '2027-01-01', jan)).toEqual([
+      '2027-01-01',
+      '2027-01-02',
+      '2027-01-03',
+    ]);
     const three: Repeat = { every: 'week', interval: 1, days: [1], ends: { count: 3 } };
     expect(occurrences(three, '2027-02-01', { from: '2027-02-01', to: '2027-12-31' })).toEqual([
       '2027-02-01',
@@ -102,7 +113,9 @@ describe('plant task repeat (ADR 0450)', () => {
       '2027-02-15',
     ]);
     // A window that starts late still counts from the series' start.
-    expect(occurrences(three, '2027-02-01', { from: '2027-02-10', to: '2027-12-31' })).toEqual(['2027-02-15']);
+    expect(occurrences(three, '2027-02-01', { from: '2027-02-10', to: '2027-12-31' })).toEqual([
+      '2027-02-15',
+    ]);
     expect(endedBy(three, '2027-02-01', '2027-02-16')).toBe(true);
   });
 
@@ -142,7 +155,9 @@ describe('who gets the day of a repeating task', () => {
       personId: 'b',
       reason: 'backup',
     });
-    expect(assignFor({ assigneeId: 'a', backupId: 'b', away: new Set(['a', 'b']), active })).toEqual({
+    expect(
+      assignFor({ assigneeId: 'a', backupId: 'b', away: new Set(['a', 'b']), active }),
+    ).toEqual({
       personId: null,
       reason: 'bothAway',
     });
@@ -156,7 +171,9 @@ describe('who gets the day of a repeating task', () => {
     });
   });
   it('treats a person who has left as away', () => {
-    expect(assignFor({ assigneeId: 'gone', backupId: 'b', away: new Set(), active }).personId).toBe('b');
+    expect(assignFor({ assigneeId: 'gone', backupId: 'b', away: new Set(), active }).personId).toBe(
+      'b',
+    );
   });
   it('counts answered checklist points', () => {
     expect(checklistProgress([{ ok: true }, { ok: false }, { ok: null }, {}])).toEqual({
