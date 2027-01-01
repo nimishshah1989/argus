@@ -6,46 +6,8 @@ import { CYCLES, holeMotions, tapFeed } from './cycles.js';
 import { arcCentre } from './geometry.js';
 import { codes, parseProgram, word, type Block } from './parse.js';
 import type { Motion } from './path.js';
+import { AXES, KNOWN_G, KNOWN_M, MODAL, STOPS, type Modes } from './modal.js';
 import type { Finding, MachineSpec, RunInput, Stop, Vec3 } from './types.js';
-
-const KNOWN_G = new Set([
-  0,
-  1,
-  2,
-  3,
-  4,
-  17,
-  20,
-  21,
-  28,
-  40,
-  41,
-  42,
-  43,
-  49,
-  54,
-  55,
-  56,
-  57,
-  58,
-  59,
-  80,
-  90,
-  91,
-  94,
-  95,
-  98,
-  99,
-  ...CYCLES,
-]);
-const KNOWN_M = new Set([0, 1, 2, 3, 4, 5, 6, 8, 9, 30]);
-const STOPS: [number, Stop['code']][] = [
-  [30, 'M30'],
-  [2, 'M02'],
-  [0, 'M00'],
-  [1, 'M01'],
-];
-const AXES = ['x', 'y', 'z'] as const;
 
 export interface Interpreted {
   motions: Motion[];
@@ -64,25 +26,6 @@ interface Cycle {
   f: number;
   initial: number;
 }
-
-interface Modes {
-  absolute: boolean;
-  scale: number;
-  perRev: boolean;
-  returnInitial: boolean;
-}
-
-/** G codes that only set a mode. */
-const MODAL: Record<number, (m: Modes) => void> = {
-  20: (m) => (m.scale = 25.4),
-  21: (m) => (m.scale = 1),
-  90: (m) => (m.absolute = true),
-  91: (m) => (m.absolute = false),
-  94: (m) => (m.perRev = false),
-  95: (m) => (m.perRev = true),
-  98: (m) => (m.returnInitial = true),
-  99: (m) => (m.returnInitial = false),
-};
 
 class Interpreter {
   readonly out: Interpreted = { motions: [], stops: [], findings: [], speeds: [] };
