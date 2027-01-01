@@ -29,7 +29,8 @@
     "./travel": "./src/travel/index.ts",
     "./search": "./src/search/index.ts",
     "./approvals": "./src/approvals/index.ts",
-    "./plant-tasks": "./src/plant-tasks/index.ts"
+    "./plant-tasks": "./src/plant-tasks/index.ts",
+    "./machining": "./src/machining/index.ts"
   },
   "dependencies": {
     "@uptimo/shared": "workspace:*"
