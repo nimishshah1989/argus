@@ -120,7 +120,27 @@ describe('logging trips', () => {
       trip({ times: 3 }),
     );
     expect(changed.statusCode, changed.body).toBe(200);
-    expect(changed.json()).toMatchObject({ km: 12, amountPaise: 4800 });
+    // a change keeps the rate the trip was logged at (Rs 3.75), not the rate set since (Rs 4)
+    expect(changed.json()).toMatchObject({ km: 12, ratePaise: 375, amountPaise: 4500 });
+    const car = await f.call(
+      'PUT',
+      `${T}/trips/${tripId}`,
+      tok('technician'),
+      trip({ times: 3, vehicle: 'four_wheeler' }),
+    );
+    // a new vehicle takes today's rate for it
+    expect(car.json()).toMatchObject({ ratePaise: 900 });
+    await f.call('PUT', `${T}/trips/${tripId}`, tok('technician'), trip({ times: 3 }));
+    // a change cannot move the trip into someone else's month
+    const head = await f.admin.query("SELECT person_id FROM login WHERE username = 'plant-a-head'");
+    const moved = await f.call(
+      'PUT',
+      `${T}/trips/${tripId}`,
+      tok('technician'),
+      trip({ times: 3, personId: head.rows[0].person_id }),
+    );
+    expect(moved.statusCode).toBe(422);
+    expect(moved.json().error.field).toBe('personId');
     const extra = await f.call(
       'POST',
       `${T}/trips`,
@@ -144,6 +164,11 @@ describe('sending and signing a month', () => {
     expect(sent.statusCode, sent.body).toBe(200);
     const claim = travelClaimSchema.parse(sent.json());
     claimId = claim.id!;
+    const audited = await f.admin.query(
+      "SELECT count(*)::int AS n FROM audit_log WHERE entity_id = $1 AND action = 'travel.send'",
+      [claimId],
+    );
+    expect(audited.rows[0].n).toBe(1);
     expect(claim).toMatchObject({ status: 'waiting', canEdit: false, remark: 'Vendor visits' });
     expect(claim.steps.map((s) => s.label)).toEqual(['Approved by']);
     const locked = await f.call(
@@ -186,7 +211,12 @@ describe('sending and signing a month', () => {
     const mine = travelMineSchema.parse(
       (await f.call('GET', `${T}/mine?month=${MONTH}`, tok('technician'))).json(),
     );
-    expect(mine.claim).toMatchObject({ status: 'refused', canEdit: true, canSend: true });
+    expect(mine.claim).toMatchObject({
+      status: 'refused',
+      canEdit: true,
+      canSend: true,
+      sentAt: null,
+    });
     expect(
       (await f.call('POST', `${T}/send`, tok('technician'), { month: MONTH })).statusCode,
     ).toBe(200);
@@ -349,7 +379,10 @@ describe('logging for someone ("For:" on New request)', () => {
 describe('locked trips', () => {
   it('cannot change a trip of an approved month', async () => {
     const row = await f.admin.query(
-      `SELECT t.id FROM travel_trip t JOIN travel_claim c ON c.id = t.claim_id WHERE c.status = 'approved' LIMIT 1`,
+      `SELECT t.id FROM travel_trip t JOIN travel_claim c ON c.id = t.claim_id
+        WHERE c.status = 'approved' AND t.made_by_login_id = (SELECT id FROM login WHERE username = $1)
+        LIMIT 1`,
+      ['plant-a-technician'],
     );
     const id = row.rows[0].id as string;
     expect((await f.call('PUT', `${T}/trips/${id}`, tok('technician'), trip())).statusCode).toBe(
