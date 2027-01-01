@@ -30,4 +30,10 @@ export const OPEN_TO_ANY_SIGN_IN: Readonly<Record<string, string>> = {
   // ADR 0285: anyone who uses the app may tell its makers what is wrong; the wall board and support are refused.
   'POST /api/v1/feedback': 'report an app problem or idea',
   'GET /api/v1/feedback/mine': 'my own app reports',
+  // ADR 0431: anyone who signs in as themselves may ask for leave and see their own; signing is judged per request
+  // against the company's approval steps, and a shared phone or the wall board is refused outright.
+  'GET /api/v1/leave': 'my own leave requests, and those waiting for me to sign',
+  'POST /api/v1/leave': 'ask for my own leave',
+  'POST /api/v1/leave/:id/sign': 'sign a leave request: judged against its approval step',
+  'POST /api/v1/leave/:id/cancel': 'take back my own leave request',
 };

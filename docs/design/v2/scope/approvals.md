@@ -17,3 +17,11 @@ New page, nothing in v1 to carry over. Wireframe `design/wireframes/S87-approval
 | ---------------------------- | ------------------- | --- | ----------------------------------------------------------------------------------------------- |
 | Access switch with one admin | coordinator, 29 Dec | new | Switch stays off and says why ("Needs a second admin…") while the plant has one admin           |
 | Spares stock file            | ADR 0349            | new | "Upload that replaces existing rows" also holds a stock file that changes a known spare's stock |
+
+## Who signs requests (S96, 1 Jan 2027)
+
+| Item                  | Source                          | v2    | Where in v2                                                                            |
+| --------------------- | ------------------------------- | ----- | -------------------------------------------------------------------------------------- |
+| Approval steps        | Nimish, 1 Jan (leave ask), 0430 | new   | One card per request kind live on main: steps in order, who may sign, only over N days |
+| Leave types           | ADR 0431                        | new   | Name, days a year (blank = not counted), leave year starts January or April            |
+| Travel, expense steps | ADR 0430                        | later | Shown when each kind ships                                                             |

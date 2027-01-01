@@ -14,6 +14,7 @@ import {
   ChevronRight,
   Cog,
   CirclePlus,
+  Inbox,
   KeyRound,
   LayoutGrid,
   LifeBuoy,
@@ -120,6 +121,21 @@ function NavRow({ to, icon: RowIcon, label }: { to: string; icon: IconComponent;
   );
 }
 
+/**
+ * My requests (leave, travel, expenses; ADR 0430) for everyone who signs in as themselves. A board login asks for
+ * nothing, and a shared floor phone changes person with no PIN, so it gets no requests at all.
+ */
+const asksForThings = (user: Me): boolean =>
+  !user.shared && !user.supportGrantId && user.role !== 'board';
+const requestsPath = (role: string): string =>
+  mayOpenDesk(role) ? '/desk/requests' : '/floor/requests';
+
+function RequestsRow({ user }: { user: Me }) {
+  const { t } = useTranslation();
+  if (!asksForThings(user)) return null;
+  return <NavRow to={requestsPath(user.role)} icon={Inbox} label={t('requests.title')} />;
+}
+
 const NO_LINKS: readonly ProfileLink[] = [];
 
 /** The frame's rows: My dashboard, Settings, then the Guide. */
@@ -182,6 +198,7 @@ function Body({
       {!onDesk && mayOpenDesk(user.role) ? (
         <NavRow to="/desk" icon={Menu} label={t('account.desk')} />
       ) : null}
+      <RequestsRow user={user} />
       <LinkRows links={links} />
       <ReportRow user={user} />
       {GUJARATI_ON ? <LanguageChoice /> : null}

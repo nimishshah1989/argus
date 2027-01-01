@@ -75,6 +75,8 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
   dashboards: ['dashboard'],
   // The emergency button (ADR 0185).
   safety: ['emergency'],
+  // Leave requests and their sign-off trail (ADR 0431).
+  leave: ['leave_request'],
   // Reports from inside the app (ADR 0285).
   feedback: ['feedback_report'],
   // Floor Mode phones, their append-only log and the gate-code key (ADR 0340).
@@ -112,6 +114,7 @@ export const CALLS: Readonly<Record<string, readonly string[]>> = {
   conversation: ['pm', 'tickets', 'identity', 'plant', 'files', 'notifications', 'ops'],
   dashboards: ['analytics', 'identity', 'ops'],
   safety: ['accountability', 'identity', 'plant', 'notifications', 'ops'],
+  leave: ['identity', 'plant', 'notifications', 'ops'],
   feedback: ['identity', 'files', 'ops'],
   floor: ['roster', 'identity', 'plant', 'notifications', 'ops'],
 };

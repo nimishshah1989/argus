@@ -79,6 +79,8 @@ const MINE = [
   ...RAIL,
   'h1: My tickets',
   ...HEADER,
+  // My requests (leave, later travel and expenses; ADR 0430) is Mine's own key action in the head row.
+  'a: My requests',
   ...REPORT,
   ...TABS,
   'a: Download my ',

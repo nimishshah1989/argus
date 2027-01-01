@@ -70,6 +70,14 @@ function usePrefetchPages(): void {
 }
 const BoardPage = page(() => import('./screens/v2/board/Page.js'), 'BoardPage');
 const DeskChatPage = page(() => import('./screens/v2/desk/chat-page.js'), 'DeskChatPage');
+const DeskRequestsPage = page(
+  () => import('./screens/v2/desk/requests/Page.js'),
+  'DeskRequestsPage',
+);
+const FloorRequestsPage = page(
+  () => import('./screens/v2/desk/requests/Page.js'),
+  'FloorRequestsPage',
+);
 const DeskActionsPage = page(() => import('./screens/v2/desk/actions/Page.js'), 'DeskActionsPage');
 const DeskFixPage = page(() => import('./screens/v2/desk/FixFinder.js'), 'DeskFixPage');
 const NewTaskPage = page(() => import('./screens/v2/plant-tasks/NewTaskPage.js'), 'NewTaskPage');
@@ -156,6 +164,8 @@ const CHAT_ROUTES = (
     <Route path="/chat" element={<ChatRoute />} />
     <Route path="/desk/chat" element={<DeskChatPage />} />
     <Route path="/desk/actions" element={<DeskActionsPage />} />
+    <Route path="/desk/requests" element={<DeskRequestsPage />} />
+    <Route path="/floor/requests" element={<FloorRequestsPage />} />
     {/* Plant tasks (ADR 0450): the full list and New task, inside the Desk's frame. */}
     <Route path="/desk/tasks" element={<TasksPage />} />
     <Route path="/desk/tasks/new" element={<NewTaskPage />} />

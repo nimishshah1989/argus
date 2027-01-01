@@ -80,6 +80,7 @@ import {
 } from './plant-settings.js';
 import { PM_TYPE_REPLIES, pmTypeReplySchema } from './pm-types.js';
 import { SERVICE_REPLIES, serviceTypeReplySchema } from './services.js';
+import { LEAVE_REPLIES } from './leave.js';
 import { pmCalendarReplySchema, pmPlanReplySchema, pmRescheduleReplySchema } from './pm.js';
 import { pmAnalysisReplySchema } from './pm-analysis.js';
 import { pmFiguresReplySchema } from './pm-figures.js';
@@ -227,6 +228,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ...settingsResource('settings/registers', assetRegisterReplySchema),
   ...settingsResource('settings/service-types', serviceTypeReplySchema),
   ...SERVICE_REPLIES,
+  ...LEAVE_REPLIES,
   ...settingsResource('roster', rosterReplySchema),
   [`POST ${P}/roster/copy`]: rosterCopyReplySchema,
   ...settingsResource('escalation-rules', ruleReplySchema),
