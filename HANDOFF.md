@@ -9,7 +9,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - Cause (confirmed in code): `hitsOf` in `fix-finder.ts` scores only terms with idf > 0, so a typed word no past case
   uses dropped out; demo "pallet clamp alarm" was scored as "alarm" and every alarm ticket showed 100%.
 - Fix, Desk only (`packages/domain/src/analytics/fix-search.ts`): such a word weighs as the rarest known word,
-  lowering every score alike; the group bonus needs every word known; order unchanged except where the old 100% cap tied cases.
+  lowering every score alike; the group bonus needs every word known, so with an unknown word, cases that relied on it drop in rank or out of the list.
 - Also: swapped-letter slips ("spindel") are put right before scoring; before, "spindel overlod" listed one unrelated
   case ("z axis noise") at 40% and hid every spindle fix. `stemWord` is now exported from `fix-finder.ts` (no logic change).
 - The Analytics Fix Finder figure (frozen key query) is untouched; its tests pass.
