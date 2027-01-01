@@ -1,0 +1,1 @@
+- Demo: the nightly rebuild and releases no longer fail with "invalid collation version change" on a database first made on the Alpine Postgres image.

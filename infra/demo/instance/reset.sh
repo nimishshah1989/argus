@@ -64,9 +64,12 @@ aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS 
 docker compose up -d --wait db
 # The database image moved from Alpine (musl) to Debian (glibc) for pgvector on 1 Jan 2027: text sorts differently, so
 # any database whose recorded collation version no longer matches rebuilds its indexes once and records the new one.
+# Alpine records no version at all (NULL), and REFRESH COLLATION VERSION refuses NULL -> 2.41 ("invalid collation
+# version change"; failed the 46e3cbf release on the stand-in demo), so the version is written directly instead.
 for d in $(docker compose exec -T db psql -U demo_owner -d demo -Atc \
   "SELECT datname FROM pg_database WHERE datallowconn AND datcollversion IS DISTINCT FROM pg_database_collation_actual_version(oid)"); do
-  docker compose exec -T db psql -U demo_owner -d "$d" -qc "REINDEX DATABASE \"$d\"" -c "ALTER DATABASE \"$d\" REFRESH COLLATION VERSION"
+  docker compose exec -T db psql -v ON_ERROR_STOP=1 -U demo_owner -d "$d" -qc "REINDEX DATABASE \"$d\"" \
+    -c "UPDATE pg_database SET datcollversion = pg_database_collation_actual_version(oid) WHERE datname = current_database()"
 done
 # Rotating /argus-demo/owner-password needs `docker volume rm demo_pgdata` first: Postgres reads it only on first start.
 net="$(docker inspect -f '{{range $k, $_ := .NetworkSettings.Networks}}{{$k}}{{end}}' "$(docker compose ps -q db)")"
