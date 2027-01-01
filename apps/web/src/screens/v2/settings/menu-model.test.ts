@@ -24,6 +24,7 @@ describe('Settings menu by what people do (29 Dec)', () => {
       ['people', 'logins', 'access'],
       ['shifts', 'roster'],
       ['approvals'],
+      ['travel-rates'],
     ]);
     const all = PLANT_GROUPS.flatMap((g) =>
       entriesOf(PLANT_PAGES, g).flatMap((e) => e.tabs.map((t) => t.page)),

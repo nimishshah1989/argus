@@ -88,7 +88,8 @@ export async function ticketAckFacts(
     `SELECT t.id, t.status, t.assigned_to_person_id AS "assignedToPersonId",
             EXISTS (SELECT 1 FROM ticket_event e WHERE e.ticket_id = t.id AND e.tenant_id = t.tenant_id AND e.type = ANY($3::text[])
                       AND e.seq > COALESCE((SELECT MAX(x.seq) FROM ticket_event x WHERE x.ticket_id = t.id AND x.type = 'transfer'), -1)) AS "clockStopped"
-       FROM ticket t WHERE t.tenant_id = $1 AND t.id = ANY($2::uuid[])`,
+       FROM ticket t WHERE t.tenant_id = $1 AND t.id = ANY($2::uuid[])
+        AND t.raised_channel IS DISTINCT FROM 'task'`,
     [tenantId, ticketIds, ACK_CLOCK_STOPS],
   );
   return rows as AckFacts[];

@@ -15,6 +15,8 @@ import {
   SPEECH_PLANT_SETTING,
   speechLanguageSchema,
 } from '@uptimo/shared';
+import { APPROVAL_STEPS_SETTING, approvalStepsSettingSchema } from '@uptimo/shared/approval-steps';
+import { LEAVE_SETTINGS_KEY, leaveSettingsSchema } from '@uptimo/shared/leave';
 import {
   canSettingsAi,
   canSettingsLists,
@@ -55,6 +57,10 @@ const WRITABLE: Record<string, WritableSetting> = {
     schema: setupTargetsSchema,
     allow: (ctx) => canSettingsLists(ctx) || canSetupFill(ctx),
   },
+  // Who signs leave requests and travel claims, step by step (ADR 0430): head and admin.
+  [APPROVAL_STEPS_SETTING]: { schema: approvalStepsSettingSchema, allow: canSettingsLists },
+  // The company's leave types, their yearly days and the month a leave year starts (ADR 0431): head and admin.
+  [LEAVE_SETTINGS_KEY]: { schema: leaveSettingsSchema, allow: canSettingsLists },
   'company.name': { schema: companyNameSchema, allow: canSettingsLists, profile: 'name' },
   'company.language': {
     schema: companyLanguageSchema,

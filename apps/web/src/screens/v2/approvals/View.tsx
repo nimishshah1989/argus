@@ -1,10 +1,13 @@
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { APPROVAL_KINDS, APPROVER, type ApprovalKind, type ApprovalsReply } from '@uptimo/shared';
-import { describeFailure } from '../../../data/index.js';
+import { getMe } from '../../../api.js';
+import { describeFailure, holdsAny } from '../../../data/index.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { ScreenStates } from '../../../ui/v2/screen-states.js';
 import { ChangeList } from './ChangeList.js';
 import { useApprovals, useSwitches } from './data.js';
+import { RequestSettings } from './RequestSettings.js';
 import './approvals.css';
 
 /** The six approvals already built into the work, listed with no switch (S87). */
@@ -146,6 +149,8 @@ function Changes({ data }: { data: ApprovalsReply }) {
 /** Settings › Approvals (S87, ADR 0349): five switches, all off at start; what waits; the built-in approvals. */
 export function ApprovalsView() {
   const query = useApprovals();
+  const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
+  const editsLists = role !== undefined && holdsAny(role, ['settings.lists']);
   const loaded = query.data
     ? { state: 'ready' as const, model: query.data, retry: () => void query.refetch() }
     : query.isError
@@ -158,6 +163,7 @@ export function ApprovalsView() {
           <>
             <Switches data={data} />
             <Changes data={data} />
+            <RequestSettings allowed={editsLists} />
           </>
         )}
       </ScreenStates>

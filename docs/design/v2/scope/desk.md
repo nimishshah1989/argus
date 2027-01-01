@@ -205,3 +205,20 @@ ticket page's status pill is the only "Waiting" in a header. Nothing added or re
 | Columns                              | S88                         | new | Waiting on you, Given to you, Fix now, Check soon, Decide, Plan ahead; an empty column is hidden |
 | Give to someone                      | Action Center assign (0111) | new | On each card nobody has: owner, due date, note; nudges and Team Focus actions                    |
 | Plant trends, risk scores, good news | Action Center               | —   | Stay on Analytics' Action Center, not on the board                                               |
+
+- 1 Jan 2027 (ADR 0450, S92): plant tasks not tied to a machine (kaizen, cleaning, 5S, tooling, safety) sit in the Open
+  tab's Work card, not in a card of their own: a category pill and a repeat mark on the row, the task's kind and who it
+  is assigned to in place of "Reported by", no SLA clocks, and a chip row All / Plant tasks / Requests. "See all plant
+  tasks" opens the Plant tasks page (`/desk/tasks`: this week, next 4 weeks, last 30 days; filters; Download Excel; Open
+  task on each raised one). "New task" sits in the Desk head-row action slot for logins that assign work
+  (`/desk/tasks/new`: what, who, when with a calendar Repeat box, optional checklist, needs a photo). Mine shows
+  "Today's tasks" on top for the person's own tasks, each with Start, the checklist, a typed or spoken note and Done.
+
+## My requests (S95, 1 Jan 2027)
+
+| Item                 | Source                           | v2  | Where in v2                                                                                 |
+| -------------------- | -------------------------------- | --- | ------------------------------------------------------------------------------------------- |
+| My requests page     | Nimish, 1 Jan ("one thing only") | new | /desk/requests and /floor/requests: waiting for you, then asked for; no Desk tab of its own |
+| Way in               | ADR 0460                         | new | Mine's head row button and the profile menu row; none for shared phones or the board        |
+| Leave on Actions     | ADR 0430                         | new | Waiting on you cards open a Waiting on you view; the Actions tab counts requests to sign    |
+| Refuse with a reason | walk, 1 Jan                      | new | Refuse asks why; the person reads "Navya S refused: reason"                                 |

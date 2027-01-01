@@ -25,6 +25,9 @@ import {
 } from './admin-fixes.js';
 import { resolveActingPerson } from './acting.js';
 import { afterClose, checkTaskInput } from './tasks.js';
+import { taskCloseRefusal } from './plant-task-reads.js';
+import { registerPlantTaskRoutes } from './plant-task-routes.js';
+import { asTaskOwner, mayOwnTasks } from './plant-task-owner.js';
 import { leavePmFollowUp, numberFiledPm, preparePmClose } from './pm-close.js';
 import { checkHandoverTarget } from './targets.js';
 import { loginInTicketCell, otherCellRefusal, raisedParentOf, reopenConflict } from './handback.js';
@@ -105,7 +108,20 @@ async function commandRefusal(
   tx: tm.Tx,
   loaded: tm.LoadedCtx,
 ): Promise<Outcome | null> {
-  return (await checkTaskInput(client, tx, loaded)) ?? (await preparePmClose(client, tx, loaded));
+  return (
+    (await checkTaskInput(client, tx, loaded)) ??
+    (tx.action === 'close' ? await taskCloseRefusal(client, tx.tenantId, loaded.row) : null) ??
+    (await preparePmClose(client, tx, loaded))
+  );
+}
+
+/** Who may run this command here: a plant task's owner first (ADR 0450), then the role gates and handover target. */
+async function permissionRefusal(client: PoolClient, tx: tm.Tx): Promise<Outcome | null> {
+  return (
+    (await asTaskOwner(client, tx)) ??
+    tm.gatePermission(tx.action, tx, tx.actingPersonId) ??
+    (await checkHandoverTarget(client, tx))
+  );
 }
 
 export async function executeCommand(
@@ -119,11 +135,8 @@ export async function executeCommand(
   const acting = await resolveActingPerson(client, tx);
   if ('status' in acting) return acting;
   tx.actingPersonId = acting.personId;
-
-  const denied = tm.gatePermission(tx.action, tx, tx.actingPersonId);
+  const denied = await permissionRefusal(client, tx);
   if (denied) return denied;
-  const badTarget = await checkHandoverTarget(client, tx);
-  if (badTarget) return badTarget;
   const loaded = await loadTicketContext(client, tx);
   if (!loaded) return { status: 404, body: shared.apiError('not_found', 'Unknown ticket') };
 
@@ -182,7 +195,8 @@ async function runCommand(
   const { pool } = config;
   const ctx = await requireAuth(pool, request, reply);
   if (!ctx) return;
-  if (!tm.mayEverRun(action, ctx)) {
+  // A task's owner may lack the role's rights; that is decided once the acting person is known (ADR 0450).
+  if (!tm.mayEverRun(action, ctx) && !mayOwnTasks(action, ctx)) {
     reply
       .code(403)
       .send(shared.apiError('forbidden', 'You do not have permission for this action'));
@@ -257,4 +271,5 @@ export function registerTickets(app: FastifyInstance, config: AppConfig): void {
   registerPmRoutes(app, pool);
   registerDeskReads(app, pool);
   registerFaultLearningRoutes(app, pool);
+  registerPlantTaskRoutes(app, pool);
 }

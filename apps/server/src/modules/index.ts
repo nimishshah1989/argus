@@ -22,11 +22,15 @@ import {
 import { reportsModule } from './reports/index.js';
 import { safetyModule } from './safety/index.js';
 import { floorModule } from './floor/index.js';
+import { travelModule } from './travel/index.js';
 import { searchModule } from './search/index.js';
 import { sparesModule } from './spares/index.js';
-import { rosterAvailability, rosterModule } from './roster/index.js';
+import { rosterAvailability, rosterModule, setApprovedLeave } from './roster/index.js';
+import { approvedLeaveBetween, leaveModule } from './leave/index.js';
 import { setPmCalendar, setPmJobPlan, setPmPlannedPeople, ticketsModule } from './tickets/index.js';
 
+// Approved leave makes a person away on the plan, in PM dates and for Floor Mode (ADR 0431).
+setApprovedLeave(approvedLeaveBetween);
 // PM assignment asks the planner who is rostered (ADR 0095); this is the one place the two modules meet.
 setRosterAvailability(rosterAvailability);
 // The move of an open PM job asks the pm module's calendar whether its day is full (ADR 0148).
@@ -55,7 +59,9 @@ export const modules: readonly ModuleDefinition[] = [
   conversationModule,
   sparesModule,
   rosterModule,
+  leaveModule,
   safetyModule,
   floorModule,
+  travelModule,
   feedbackModule,
 ];

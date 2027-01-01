@@ -2,22 +2,28 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2027-01-01 · **By:** project thread "Keep the Desk menu simple" · **Branch:** claude/project-thread-f7hvmr
+**Updated:** 2027-01-01 · **By:** project thread "Plan tasks not linked to machines" · **Branch:** claude/project-thread-jyn9kf
 
-## This PR: the Desk has six tabs (Report and Live become buttons)
+## This PR: plant tasks with a calendar repeat (ADR 0450, migration 0180, screen S92)
 
-- Nimish chose "Make both buttons (6 tabs)" on a card, 1 Jan 08:53Z (ADR 0460).
-- `desk/tab-bar.tsx`: Report and Live left TABS. `desk/Frame.tsx` DeskHead: "Report a problem" (→ /floor) at the right
-  of the head row on every Desk page; "Live board" (→ /desk/board) beside it on Team. CSS `.v2-desk-head-actions`.
-- Seed plan/desk-six-tabs-seed-2 2671be5: e2e desk-lists, landing, board; gallery desk-order + board-settings-order
-  lists; scope row in docs/design/v2/scope/desk.md; ADR 0460; RESERVED row DeskTabs.
-- Checked locally: typecheck, desk/board/nav unit tests, gallery desk-order + board-settings-order (11 pass).
-- Not run locally: e2e (needs Postgres), full gallery.
+- Nimish 1 Jan: tasks not tied to machines (kaizen, tooling, cleaning, 5S, safety), one-off or repeating "like a
+  calendar", optional checklist, assigned, closed, audit trail, NOT in analytics. S92 approved 10:10Z (card).
+- A task = work request (`general`, `WR-`) on channel `task`; repeats on `task_series`, nightly `tasks.raise` 00:20 UTC.
+- Who: the assigned person of any role works that one task (plant-task-owner.ts); no new rights on breakdown/PM.
+- Late = still open past its day or past today's "Finish by" time (plant clock, `plantClock`).
+- Screens: New task (Desk head-row action) `/desk/tasks/new`; tasks inside the Desk Work card (chips, Late, category,
+  repeat mark); Plant tasks page `/desk/tasks` + Excel; Today's tasks on Floor My complaints and Desk Mine (checklist,
+  typed or spoken note, photo, Done; shared phone records the Change person choice); checklist card on the ticket;
+  Settings > Lists > Task categories.
+- Analytics: `NOT_A_TASK` filters engine, insights, Work Flow; figure hashes unchanged after closing tasks (walked).
+- Seed: plan/plant-tasks-seed 29d20d2 (scope notes, wireframe, approval, model test).
 
-## Blocked
+## Not done / next
 
-- Nothing merges on 1 Jan (Cosmos training day; a merge to main deploys there).
-
-## Next
-
-- This thread walks leave (PR 1350), travel, plant tasks (PR 1351) and this change together in one local copy.
+- Wire `setTaskLeave` to the leave module's `onLeave` once leave merges.
+- "Checked by" step: add 'task' to REQUEST_KINDS (approval-steps.ts).
+- A real spoken note was not recorded in the sandbox (typed notes tested; Speak uses the existing voice service).
+- Desk "Tasks (0)" (breakdown follow-ups) vs "Plant tasks" may confuse; watch for Nimish's view.
+- A one-off task dated more than 60 days after it was made shows no checklist card on its ticket page (the page reads the task list around the raise day); the Plant tasks page and the Floor still show it.
+- Task category is not checked against Settings > Lists on save (an unknown code shows as typed).
+- Merges are on hold while the demo account is blocked (deploy releases Cosmos only after demo). Never stop, resize or replace the Cosmos server.

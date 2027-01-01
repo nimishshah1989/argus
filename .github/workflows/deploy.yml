@@ -35,6 +35,9 @@ jobs:
       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
       AWS_STAGING_ROLE_ARN: ${{ secrets.AWS_STAGING_ROLE_ARN }}
       DEMO_HOLD: ${{ vars.DEMO_HOLD }}
+      # DEMO_DOWN=true (repo variable): the demo's account can't be reached, so Cosmos releases without it. Set it
+      # back to false once the demo is up; the next release (or a re-run with this tag) brings the demo up to date.
+      DEMO_DOWN: ${{ vars.DEMO_DOWN }}
       APP: uptimo
     steps:
       - name: Gate
@@ -75,10 +78,12 @@ jobs:
             echo "reader=-t $REG/$APP-reader:$RTAG" >> "$GITHUB_OUTPUT"
           fi
       - uses: aws-actions/configure-aws-credentials@v4
+        if: env.DEMO_DOWN != 'true'
         with:
           role-to-assume: ${{ env.AWS_STAGING_ROLE_ARN }}
           aws-region: ap-south-1
       - uses: aws-actions/amazon-ecr-login@v2
+        if: env.DEMO_DOWN != 'true'
         id: staging_ecr
       - name: Which images does Argus Staging lack?
         id: missing
@@ -91,6 +96,7 @@ jobs:
         run: |
           staging=""
           for repo in "$APP-server" "$APP-web"; do
+            [ "$DEMO_DOWN" = true ] && continue
             aws ecr describe-images --repository-name "$repo" --image-ids imageTag="$TAG" >/dev/null 2>&1 || staging="$staging $repo"
           done
           # Tags are immutable: push each image only to the registries that lack it.
@@ -138,6 +144,7 @@ jobs:
   # only the image tag and the demo's own scripts move (reset.sh release: migrate and restart, no rebuild).
   demo:
     needs: build
+    if: vars.DEMO_DOWN != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -192,7 +199,8 @@ jobs:
     needs: [build, demo]
     if: >-
       always() && github.ref == 'refs/heads/main' &&
-      ((inputs.action || 'deploy') == 'rollback' || (needs.build.result == 'success' && needs.demo.result == 'success'))
+      ((inputs.action || 'deploy') == 'rollback' || (needs.build.result == 'success' &&
+      (needs.demo.result == 'success' || (vars.DEMO_DOWN == 'true' && needs.demo.result == 'skipped'))))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

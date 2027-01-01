@@ -1,0 +1,53 @@
+/* Settings › Approvals, who signs requests and the leave types (ADR 0430): one row of fields per step. Kit tokens only. */
+.v2-app .approvals-kind {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+  padding-block: var(--space-v2-inner);
+  border-bottom: 1px solid var(--color-v2-line);
+}
+.v2-app .approvals-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+}
+.v2-app .approvals-step {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr) 6em;
+  align-items: end;
+  gap: var(--space-v2-inner);
+}
+.v2-app .approvals-step > .v2-btn {
+  align-self: end;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+}
+.v2-app .approvals-steps .approvals-step:not(:has(.approvals-step-n)) {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 6em;
+}
+.v2-app .approvals-step-n {
+  align-self: end;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: var(--text-v2-label);
+  color: var(--color-v2-ink-2);
+  white-space: nowrap;
+}
+.v2-app .approvals-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-v2-inner);
+}
+@media (max-width: 760px) {
+  .v2-app .approvals-step,
+  .v2-app .approvals-steps .approvals-step:not(:has(.approvals-step-n)) {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+}

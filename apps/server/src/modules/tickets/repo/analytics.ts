@@ -4,6 +4,14 @@ type Db = Pick<PoolClient, 'query'>;
 type Row = Record<string, unknown>;
 
 /**
+ * Plant tasks (ADR 0450) never reach a figure: every read that feeds the analytics engine, the insights or Work Flow
+ * leaves out the `task` channel here, at the one door, so no computer has to remember to.
+ */
+export const NOT_A_TASK = `raised_channel IS DISTINCT FROM 'task'`;
+/** The same for a breakdown report, by its ticket. */
+export const REPORT_NOT_OF_A_TASK = `NOT EXISTS (SELECT 1 FROM ticket task_t WHERE task_t.id = r.ticket_id AND task_t.raised_channel = 'task')`;
+
+/**
  * Every ticket of the plant with the fields the analytics engines read, in the order they were reported.
  * Cancelled ones are included (the engine decides what counts); no names, notes or phone numbers are read.
  * With `ids`, only those tickets (a drill-down's rows), by primary key.
@@ -13,7 +21,7 @@ export async function ticketsForEngine(tx: Db, ids?: readonly string[]): Promise
     await tx.query(
       `SELECT id, ref, kind, status, machine_id, reported_at, closed_at, raised_channel, downtime_min,
               repair_min, work_type, parent_id, task_reason, task_expected_on::text AS task_expected_on
-         FROM ticket ${ids ? 'WHERE id = ANY($1::uuid[])' : ''} ORDER BY reported_at, id`,
+         FROM ticket WHERE ${NOT_A_TASK}${ids ? ' AND id = ANY($1::uuid[])' : ''} ORDER BY reported_at, id`,
       ids ? [ids] : [],
     )
   ).rows;
@@ -29,6 +37,7 @@ export async function reportsForEngine(tx: Db): Promise<Row[]> {
               COALESCE(array_agg(p.person_id ORDER BY p.person_id) FILTER (WHERE p.role = 'supported'), '{}') AS supported_by
          FROM breakdown_report r
          LEFT JOIN breakdown_report_person p ON p.report_id = r.id AND p.removed_at IS NULL
+        WHERE ${REPORT_NOT_OF_A_TASK}
         GROUP BY r.id ORDER BY r.date, r.id`,
     )
   ).rows;

@@ -16,10 +16,14 @@ import type {
   ReportCard,
   Segment,
   TaskCard,
+  WorkKind,
 } from './model.js';
+import { CategoryPill, LatePill, RepeatMark } from '../plant-tasks/parts.js';
+import { TASKS_PATH } from '../plant-tasks/paths.js';
 import { timeLine } from '../../desk/openLists.js';
 import { ListCard, PlainRow, TicketRow } from './parts.js';
 import './elevate-desk.css';
+import '../plant-tasks/plant-tasks.css';
 
 export type OpenViewProps = {
   model: OpenModel;
@@ -27,6 +31,8 @@ export type OpenViewProps = {
   pending: boolean;
   onFilter: (filter: ChipFilter) => void;
   onSegment: (segment: Segment) => void;
+  /** The Work card's All / Plant tasks / Requests chips (ADR 0450). */
+  onWorkKind?: (kind: WorkKind) => void;
   onQuick: (ticket: Ticket, action: CommandAction) => void;
   /** The production sign-off card, drawn under the counts; the Page passes it. */
   signoff?: ReactNode;
@@ -114,6 +120,16 @@ function OpenRow({
       onQuick={onQuick}
       longest={c.longest ? model.words.longest : undefined}
       clockMax={clockMax(model)}
+      {...(c.task ? { lines: { kind: c.task.kind, who: c.task.who } } : {})}
+      tags={
+        c.task ? (
+          <>
+            {c.task.late ? <LatePill /> : null}
+            <CategoryPill label={c.task.category} />
+            {c.task.repeats ? <RepeatMark /> : null}
+          </>
+        ) : undefined
+      }
     />
   );
 }
@@ -182,9 +198,34 @@ function Queues(props: OpenViewProps) {
       </div>
       <div className="v2-desk-queue" data-chosen={chosen('work')}>
         <ListCard title={title('work')} sub={model.work.hint}>
+          <WorkChips model={model} onWorkKind={props.onWorkKind} />
           <Rows block={model.work} row={row} />
+          {model.work.seeAll ? (
+            <div className="v2-ptask-card-foot">
+              <Link to={TASKS_PATH} className="v2-btn v2-btn-ghost v2-btn-small">
+                {model.work.seeAll}
+                <Icon name="chevronRight" size={16} />
+              </Link>
+            </div>
+          ) : null}
         </ListCard>
       </div>
+    </div>
+  );
+}
+
+/** All / Plant tasks / Requests on the Work card, once the plant has an open plant task (ADR 0450). */
+function WorkChips({ model, onWorkKind }: Pick<OpenViewProps, 'model' | 'onWorkKind'>) {
+  const chips = model.work.chips;
+  if (!chips || !onWorkKind) return null;
+  return (
+    <div className="v2-ptask-chips">
+      <Segmented
+        label={model.words.workKinds}
+        options={chips.map((c) => ({ key: c.id, label: c.label }))}
+        value={chips.find((c) => c.pressed)?.id ?? 'all'}
+        onChange={onWorkKind}
+      />
     </div>
   );
 }
