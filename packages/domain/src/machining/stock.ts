@@ -38,6 +38,8 @@ export class HeightMap {
 
   /** The cell under p itself, so a thin tool between cell centres is not missed. */
   private own(p: Vec3, fn: (index: number) => boolean | void): boolean {
+    const { min, max } = this.stock;
+    if (p.x < min.x || p.x > max.x || p.y < min.y || p.y > max.y) return false;
     const i = Math.floor((p.x - this.stock.min.x) / this.cell);
     const j = Math.floor((p.y - this.stock.min.y) / this.cell);
     if (i < 0 || j < 0 || i >= this.nx || j >= this.ny) return false;
@@ -64,9 +66,12 @@ export class HeightMap {
 }
 
 /** Points every `step` mm along a straight move, excluding the start. */
+const MAX_SAMPLES = 20000;
+
 export function samples(a: Vec3, b: Vec3, step: number): Vec3[] {
   const len = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
-  const n = Math.max(1, Math.ceil(len / step));
+  // Capped so a wild move cannot stall the run; 20,000 points cover 10 m at 0.5 mm.
+  const n = Math.min(MAX_SAMPLES, Math.max(1, Math.ceil(len / step)));
   const out: Vec3[] = [];
   for (let k = 1; k <= n; k++) {
     const t = k / n;

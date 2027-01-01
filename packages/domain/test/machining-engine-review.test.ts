@@ -84,7 +84,9 @@ describe('machining review cases', () => {
 
   it('a tool change shows the spindle stopped', () => {
     const r = run(`${HEAD}T2 M06\nM30`);
-    expect(r.moves.filter((m) => m.kind === 'toolChange').every((m) => m.spindle === 0)).toBe(true);
+    const changes = r.moves.filter((m) => m.kind === 'toolChange');
+    expect(changes).toHaveLength(2);
+    expect(changes.every((m) => m.spindle === 0)).toBe(true);
   });
 
   it('reports rotary and extra axes it cannot move', () => {
@@ -102,9 +104,25 @@ describe('machining review cases', () => {
     expect(feeds(r).reduce((s, m) => s + m.seconds, 0)).toBeLessThan(0.01);
   });
 
-  it('a huge arc radius still finishes', () => {
-    const r = run(`${HEAD}G00 X0 Y0\nG02 X1. Y0 R1e12 F100\nM30`);
+  it('an arc radius beyond any machine is an error, not a hang', () => {
+    const r = run(`${HEAD}G00 X0 Y0\nG02 X1. Y0 R1000000000. F100\nM30`);
+    expect(codes(r)).toContain('arc-bad');
+  });
+
+  it('a full circle of 5 m radius is cut into a bounded number of chords', () => {
+    const r = run(`${HEAD}G00 X0 Y0\nG02 X0 Y0 I5000. J0 F100\nM30`);
+    expect(codes(r)).not.toContain('arc-bad');
+    expect(feeds(r).length).toBeGreaterThan(1);
     expect(feeds(r).length).toBeLessThanOrEqual(20000);
+  });
+
+  it('a point past a stock edge that is not a whole cell is not material', () => {
+    const thin = 'G21 G17 G90 G94\nT3 M06\nS1000 M03\nG43 Z50. H03\n';
+    const r = run(`${thin}G00 X0.9 Y0.9\nG00 Z-5.\nM30`, {
+      tools: [T(3, 0.2)],
+      stock: { min: { x: 0, y: 0, z: -10 }, max: { x: 0.1, y: 0.1, z: 0 } },
+    });
+    expect(codes(r)).not.toContain('rapid-into-material');
   });
 
   it('a thin tool between cell centres still finds material', () => {

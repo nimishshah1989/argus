@@ -5,6 +5,8 @@ export const EPS = 1e-6;
 /** Largest gap between an arc and the chords that stand for it, mm. */
 export const CHORD_TOLERANCE = 0.01;
 const MAX_ARC_POINTS = 20000;
+/** Largest arc radius read as real, mm. A VMC table is far smaller. */
+export const MAX_ARC_RADIUS = 10000;
 
 export function dist(a: Vec3, b: Vec3): number {
   return Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
@@ -104,6 +106,9 @@ export function arcCentre(
       ? centreFromRadius(from, to, given.r, cw)
       : { x: from.x + given.i, y: from.y + given.j };
   if (!centre) return 'Arc end point cannot be reached with this radius.';
+  const radius = distXY(from, centre);
+  if (radius > MAX_ARC_RADIUS)
+    return `Arc radius ${radius.toFixed(0)} mm is over ${MAX_ARC_RADIUS} mm; not a real arc.`;
   const gap = Math.abs(distXY(from, centre) - distXY(to, centre));
   if (gap > 0.01) return `Arc start and end radii differ by ${gap.toFixed(3)} mm.`;
   return centre;
