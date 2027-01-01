@@ -1,5 +1,11 @@
 import type { TFunction } from 'i18next';
-import { leaveDays, overAllowance, stepsFor, type LeaveRow } from '@uptimo/domain/approvals';
+import {
+  leaveDays,
+  nextStep,
+  overAllowance,
+  stepsFor,
+  type LeaveRow,
+} from '@uptimo/domain/approvals';
 import type { ApprovalStep } from '@uptimo/shared/approval-steps';
 import type { LeaveHomeReply, LeaveRequest } from '@uptimo/shared/leave';
 import type { PillTone } from '../../../../ui/v2/key-pill.js';
@@ -91,22 +97,26 @@ export function formNote(t: TFunction, home: LeaveHomeReply, v: LeaveFormValues)
   return over > 0 ? `${line} ${t('leave.form.over', { count: over })}` : line;
 }
 
-/** "a supervisor", "a head, the plant head or an admin": who the step with this label waits for. */
+/**
+ * "a supervisor", "a head, the plant head or an admin": who the request waits for now. Found by the first unsigned
+ * step, never by its label: steps often share a label ("Approved by"), and the label would find the step just signed.
+ */
 export function waitsFor(
   t: TFunction,
   steps: readonly ApprovalStep[],
-  label: string | null,
+  r: Pick<LeaveRequest, 'signoffs' | 'days' | 'waitingOn'>,
 ): string | null {
-  if (label === null) return null;
-  const step = steps.find((s) => s.label === label);
-  return step ? t(`requests.who.${whoOf(step.roles)}`) : label;
+  if (r.waitingOn === null) return null;
+  const signed = r.signoffs.map((s) => ({ ...s, by_login: '' }));
+  const step = nextStep(steps, signed, r.days);
+  return step ? t(`requests.who.${whoOf(step.roles)}`) : r.waitingOn;
 }
 
 /** What the signer reads after Approve or Refuse: who has it now. */
 export function signedNote(t: TFunction, r: LeaveRequest, steps: readonly ApprovalStep[]): string {
   if (r.status === 'refused') return t('requests.done.refused', { name: r.personName });
   if (r.status === 'approved') return t('requests.done.approved', { name: r.personName });
-  const who = waitsFor(t, steps, r.waitingOn);
+  const who = waitsFor(t, steps, r);
   return who ? t('requests.done.next', { who }) : t('requests.done.other');
 }
 
@@ -133,7 +143,7 @@ export function leaveRow(
     title: `${r.typeLabel} · ${daysText(t, r)}`,
     detail: datesText(t, r),
     status: r.status,
-    waitingOn: r.status === 'waiting' ? waitsFor(t, steps, r.waitingOn) : null,
+    waitingOn: r.status === 'waiting' ? waitsFor(t, steps, r) : null,
     trail: signed.length ? signed.join(' · ') : null,
     note: r.reason,
     sortAt: r.createdAt,
