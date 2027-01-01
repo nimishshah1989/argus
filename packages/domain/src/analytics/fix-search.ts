@@ -65,14 +65,28 @@ function swaps(word: string): string[] {
 }
 
 /**
- * The query with each swapped-letter slip put right. The figure's typo rule counts a swap as two edits, so
+ * Hindi and Gujarati filler as technicians type it in Latin letters ("spindle overload ho gaya", "alarm aave che"):
+ * words that say nothing about the fault. Dropped from the question only, so they neither dilute a real match nor
+ * match the same filler in an unrelated ticket. Words that do describe a state ("band", "chalu") stay.
+ */
+const FILLER: ReadonlySet<string> = new Set(
+  `ho hua hui hue gaya gayi gaye gya hai hain he hota hoti hote tha thi the raha rahi rahe rha rhi nahi nahin nai
+  ka ki ke ko se me mein mai par pe aur ya bhi kar karo kare karna kiya kya koi kuch ek ye yeh wo woh jata jati jaata
+  lag laga lagi lagta lagti abhi bahut
+  che chhe thay thaay thayu thai thau thaye nathi nathe ma nu na ne ni no pan ane hatu hati hato aave aavto
+  aavti aavyu gayu jaay jay karvu karyu kyare`.split(/\s+/),
+);
+
+/**
+ * The query without filler, each swapped-letter slip put right. The figure's typo rule counts a swap as two edits, so
  * "spindel" missed every spindle case and matched a rare neighbour ("spinder") instead, which then outscored the
  * real fixes. A word the log already uses, or one no swap turns into a logged word, stays as typed.
  */
-function spelled(query: string, index: Index): string {
-  return query.replace(/[a-z]{4,}/gi, (typed) => {
+function cleaned(query: string, index: Index): string {
+  return query.replace(/[a-z]+/gi, (typed) => {
     const word = typed.toLowerCase();
-    if (index.frequency.has(stemWord(word))) return typed;
+    if (FILLER.has(word)) return ' ';
+    if (word.length < 4 || index.frequency.has(stemWord(word))) return typed;
     return swaps(word).find((swap) => index.frequency.has(stemWord(swap))) ?? typed;
   });
 }
@@ -118,7 +132,7 @@ export function searchFixes(
             .map((entry) => ({ entry, score: 1 }))
             .sort((left, right) => right.entry.date.localeCompare(left.entry.date));
   } else {
-    const words = spelled(query, index);
+    const words = cleaned(query, index);
     const row = { ...QUERY_ROW, problem: words } as ReportRow;
     const group = problemGroupOf(row, {}, groupsOf(data));
     const terms = typedTerms(words, index);
