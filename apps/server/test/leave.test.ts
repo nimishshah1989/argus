@@ -118,6 +118,19 @@ describe('asking and signing', () => {
     expect((await file('shared-head', { ...base, from: '2031-06-01' })).statusCode).toBe(403);
   });
 
+  it('gives a shared floor phone no requests at all: it changes person with no PIN', async () => {
+    expect((await f.call('GET', P, f.tokens['board']!)).statusCode).toBe(403);
+    const token = f.tokens['shared-head']!;
+    expect((await f.call('GET', P, token)).statusCode).toBe(403);
+    expect((await f.call('GET', `${P}/team?from=2031-05-01&to=2031-05-31`, token)).statusCode).toBe(
+      403,
+    );
+    expect(
+      (await f.call('POST', `${P}/${long.id}/sign`, token, { decision: 'approved' })).statusCode,
+    ).toBe(403);
+    expect((await f.call('POST', `${P}/${long.id}/cancel`, token)).statusCode).toBe(403);
+  });
+
   it('shows the request to the supervisor to sign, and the next step only after', async () => {
     expect((await home('supervisor')).toSign.map((r) => r.id)).toContain(long.id);
     expect((await home('head')).toSign.map((r) => r.id)).not.toContain(long.id);
