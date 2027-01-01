@@ -12,6 +12,7 @@ export const travelGu = gujarati(travelEn, {
   'travel.to': 'ક્યાં',
   'travel.times': 'કેટલી વાર',
   'travel.kmEach': 'એક વારના કિમી',
+  'travel.kmTotal': '{{km}} કિમી',
   'travel.vehicle': 'વાહન',
   'travel.vehicle.two_wheeler': 'ટુ-વ્હીલર',
   'travel.vehicle.four_wheeler': 'ફોર-વ્હીલર',
