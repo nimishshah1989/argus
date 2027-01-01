@@ -31,7 +31,8 @@ variables {
 run "stand_in_makes_no_dns_records" {
   command = plan
   variables {
-    manage_dns = false
+    manage_dns    = false
+    instance_type = "t4g.small" # the stand-in stays small until Nimish picks a size (infra/DEMO-FALLBACK.md)
   }
   assert {
     condition     = length(aws_route53_record.demo) == 0 && length(aws_route53_record.demo_trials) == 0 && length(data.aws_route53_zone.product) == 0
@@ -43,7 +44,7 @@ run "stand_in_makes_no_dns_records" {
   }
   assert {
     condition     = aws_instance.demo.instance_type == "t4g.small" && aws_vpc.demo.cidr_block == "10.50.0.0/24"
-    error_message = "the stand-in is the usual small demo machine in its own network"
+    error_message = "the stand-in runs at the size its tfvars pin, in its own network"
   }
 }
 

@@ -20,6 +20,10 @@ The NS record it replaced (needed to move back): `demo.uptimo.parallaxindia.com.
 Terraform can't read `aws login` credentials itself: export them first with
 `eval "$(aws configure export-credentials --profile uptimo-prod --format env)"`.
 
+Since PR 1354 the module's default size is `t4g.large` with a 30 GB disk (for the manual reader). The stand-in's
+`prod.tfvars` must say `instance_type = "t4g.small"` until Nimish picks a size, or the next apply resizes it (and
+restarts it). The 30 GB disk is not a variable: the next apply grows the disk in place (about 0.9 US$ a month more).
+
 ## What it touches and what it never touches
 
 | Made new in Argus Prod (all named `argus-demo*`)                                                                                                                               | Changed in Argus Prod                                                                                                                                        | Never touched                                                                                      |
@@ -80,6 +84,7 @@ Sign in first: `aws login --profile argus-demo` and pick **Argus Management Acco
    billing_email    = "<Caddy certificate email>"
    image_tag        = "$TAG"
    manage_dns       = false
+   instance_type    = "t4g.small"
    deploy_role_name = "uptimo-deploy"
    EOF
    ```
