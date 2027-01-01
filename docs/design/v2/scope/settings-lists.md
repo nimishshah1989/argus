@@ -18,3 +18,6 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 - Q3: rules applied to the data pages only; the profile stays a form.
 
 - 29 Dec (ADR 0345, S83): the Glossary's Add term sits on an upload panel with Download template, Upload, and the Floor words template's columns with two sample rows (admin; others keep only Add term). Nothing removed.
+
+- 1 Jan 2027 (ADR 0450, S92): Lists gets "Task categories" (Kaizen, Cleaning, 5S, Tooling, Safety by default; add,
+  rename, switch off) used by the New task form and the category pill.

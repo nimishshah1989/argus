@@ -205,3 +205,11 @@ ticket page's status pill is the only "Waiting" in a header. Nothing added or re
 | Columns                              | S88                         | new | Waiting on you, Given to you, Fix now, Check soon, Decide, Plan ahead; an empty column is hidden |
 | Give to someone                      | Action Center assign (0111) | new | On each card nobody has: owner, due date, note; nudges and Team Focus actions                    |
 | Plant trends, risk scores, good news | Action Center               | —   | Stay on Analytics' Action Center, not on the board                                               |
+
+- 1 Jan 2027 (ADR 0450, S92): plant tasks not tied to a machine (kaizen, cleaning, 5S, tooling, safety) sit in the Open
+  tab's Work card, not in a card of their own: a category pill and a repeat mark on the row, the task's kind and who it
+  is assigned to in place of "Reported by", no SLA clocks, and a chip row All / Plant tasks / Requests. "See all plant
+  tasks" opens the Plant tasks page (`/desk/tasks`: this week, next 4 weeks, last 30 days; filters; Download Excel; Open
+  task on each raised one). "New task" sits in the Desk head-row action slot for logins that assign work
+  (`/desk/tasks/new`: what, who, when with a calendar Repeat box, optional checklist, needs a photo). Mine shows
+  "Today's tasks" on top for the person's own tasks, each with Start, the checklist, a typed or spoken note and Done.
