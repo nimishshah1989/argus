@@ -6,6 +6,7 @@ import { manualContent } from '../../files/index.js';
 import { documentById, storeReading } from '../repo/manuals.js';
 import { chunksOf } from './library.js';
 import { READ_BATCH, type Reader } from './reader.js';
+import { resumeStalled } from './resume.js';
 import {
   BATCH_JOB,
   EMBED_QUEUE,
@@ -190,4 +191,5 @@ export async function startManualJobs(
       if (job) await runEmbed(batch, job.data);
     }),
   );
+  await resumeStalled(boss);
 }

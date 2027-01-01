@@ -34,7 +34,8 @@ const readPayloadOk = (raw: unknown): raw is ReadPayload => {
     UUID.test(String(p.tenantId)) &&
     UUID.test(String(p.documentId)) &&
     Number.isInteger(p.first) &&
-    p.first! >= 1
+    p.first! >= 1 &&
+    (p.size === undefined || (Number.isInteger(p.size) && p.size >= 1))
   );
 };
 const NOTHING_READ =
@@ -51,14 +52,64 @@ interface ReadPayload {
   tenantId: string;
   documentId: string;
   first: number;
+  /** Pages asked for at once; smaller after the reader ran out of time (batch when absent). */
+  size?: number;
 }
 
-async function pdfWaiting(deps: BatchDeps, p: ReadPayload): Promise<Buffer | null> {
+/** The PDF of a manual still being read, with its page count so far (0 before the first batch). */
+async function pdfWaiting(
+  deps: BatchDeps,
+  p: ReadPayload,
+): Promise<{ bytes: Buffer; pages: number } | null> {
   return withTenant(deps.pool, p.tenantId, async (tx) => {
     const doc = await documentById(tx, p.tenantId, p.documentId);
     if (!doc || doc.status !== 'reading') return null;
-    return manualContent(tx, p.tenantId, doc.fileId);
+    const bytes = await manualContent(tx, p.tenantId, doc.fileId);
+    return bytes ? { bytes, pages: doc.pages } : null;
   });
+}
+
+/**
+ * A page the reader could not read in its time (1 Jan 2027: dense wiring pages). It is kept as a scan with no text
+ * and confidence 0, waiting for a check, so the manual's list shows it as not read and a person can type it in.
+ */
+export const UNREAD_PAGE = { kind: 'scan', confidence: 0, body: '' } as const;
+
+async function storeUnread(deps: BatchDeps, p: ReadPayload, pages: number): Promise<void> {
+  await withTenant(deps.pool, p.tenantId, async (tx) => {
+    await storePages(tx, p.tenantId, p.documentId, [
+      {
+        page: p.first,
+        ...UNREAD_PAGE,
+        rotation: 0,
+        codes: [],
+        unsure: [],
+        status: 'check',
+        image: null,
+        imageType: null,
+      },
+    ]);
+    await setProgress(tx, p.tenantId, p.documentId, { pages, pagesRead: p.first });
+  });
+  console.log(JSON.stringify({ job: READ_QUEUE, ...p, unread: p.first }));
+}
+
+/**
+ * The reader ran out of time: the same pages are asked for in halves, down to one page; a single page that still
+ * takes too long is kept as not read and reading goes on one page at a time. Before the page count is known there
+ * is nothing to go on with, so the job is tried again as before.
+ */
+async function slowPages(deps: BatchDeps, job: ReadPayload, pages: number, error: unknown) {
+  const size = job.size ?? deps.batch;
+  if (size > 1) {
+    await deps.boss.send(READ_QUEUE, { ...job, size: Math.ceil(size / 2) }, BATCH_JOB);
+    return 'next' as const;
+  }
+  if (pages === 0) throw error;
+  await storeUnread(deps, job, pages);
+  if (job.first >= pages) return finish(deps, job, pages);
+  await deps.boss.send(READ_QUEUE, { ...job, first: job.first + 1, size: 1 }, BATCH_JOB);
+  return 'next' as const;
 }
 
 async function fail(deps: BatchDeps, p: ReadPayload, pages: number): Promise<'failed'> {
@@ -120,6 +171,24 @@ async function finish(deps: BatchDeps, p: ReadPayload, pages: number): Promise<'
   return 'ready';
 }
 
+/** What a batch the reader refused or could not finish becomes. */
+async function readFailed(
+  deps: BatchDeps,
+  job: ReadPayload,
+  pages: number,
+  error: unknown,
+): Promise<'next' | 'ready' | 'failed'> {
+  if (error instanceof ReaderError && error.code === 'unreadable') return fail(deps, job, 0);
+  if (error instanceof ReaderError && error.code === 'slow')
+    return slowPages(deps, job, pages, error);
+  if (error instanceof ReaderError && error.code === 'busy') {
+    // Another manual is being read: wait a minute without using up a retry.
+    await deps.boss.send(READ_QUEUE, job, { ...BATCH_JOB, startAfter: 60 });
+    return 'next';
+  }
+  throw error; // down: the job is tried again later
+}
+
 /** Reads pages first .. first + batch - 1, stores them with their check, and queues the next batch or finishes. */
 export async function runReadBatch(
   deps: BatchDeps,
@@ -127,25 +196,23 @@ export async function runReadBatch(
 ): Promise<'next' | 'ready' | 'failed' | 'skipped'> {
   if (!readPayloadOk(raw)) return 'skipped';
   const job = raw;
-  const bytes = await pdfWaiting(deps, job);
-  if (!bytes) return 'skipped';
+  const waiting = await pdfWaiting(deps, job);
+  if (!waiting) return 'skipped';
+  const size = Math.min(job.size ?? deps.batch, deps.batch);
   let result: Awaited<ReturnType<Reader['read']>>;
   try {
-    result = await deps.reader.read(bytes, job.first, job.first + deps.batch - 1);
+    result = await deps.reader.read(waiting.bytes, job.first, job.first + size - 1);
   } catch (error) {
-    if (error instanceof ReaderError && error.code === 'unreadable') return fail(deps, job, 0);
-    if (error instanceof ReaderError && error.code === 'busy') {
-      // Another manual is being read: wait a minute without using up a retry.
-      await deps.boss.send(READ_QUEUE, job, { ...BATCH_JOB, startAfter: 60 });
-      return 'next';
-    }
-    throw error; // down: the job is tried again later
+    return readFailed(deps, { ...job, size }, waiting.pages, error);
   }
-  const last = Math.min(result.pages, job.first + deps.batch - 1);
+  const last = Math.min(result.pages, job.first + size - 1);
   await storeBatch(deps, job, result, last);
   console.log(JSON.stringify({ job: READ_QUEUE, ...job, last, pages: result.pages }));
   if (last >= result.pages) return finish(deps, job, result.pages);
-  await deps.boss.send(READ_QUEUE, { ...job, first: last + 1 }, BATCH_JOB);
+  // After a slow stretch the batch grows back, doubling with each batch read in time.
+  const next = size * 2 >= deps.batch ? {} : { size: size * 2 };
+  const { size: _dropped, ...rest } = job;
+  await deps.boss.send(READ_QUEUE, { ...rest, ...next, first: last + 1 }, BATCH_JOB);
   return 'next';
 }
 

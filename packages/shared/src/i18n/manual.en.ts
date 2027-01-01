@@ -92,6 +92,8 @@ export const manualEn = {
   'manual.admin.unsure': 'Codes to look at: {{codes}}',
   'manual.admin.weakPage':
     'This page was hard to read but no code is in doubt. Compare it with the picture; if it looks right, say so.',
+  'manual.admin.unreadPage':
+    'Not read: this page took the reader too long. Type its text from the paper manual under "Edit the whole page" and save it, so it can be searched.',
   'manual.admin.wholePage': 'Edit the whole page',
   'manual.admin.codeIs': 'What the picture shows for {{code}}',
   'manual.admin.codesHint':

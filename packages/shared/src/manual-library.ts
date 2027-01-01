@@ -82,6 +82,12 @@ export const manualPageInfoSchema = z
   })
   .strict();
 export type ManualPageInfo = z.infer<typeof manualPageInfoSchema>;
+/**
+ * A page the reader ran out of time on: kept as a scan with confidence 0 and no text, waiting for someone to type it
+ * from the paper manual (the server's UNREAD_PAGE).
+ */
+export const isUnreadPage = (p: Pick<ManualPageInfo, 'kind' | 'confidence'>): boolean =>
+  p.kind === 'scan' && p.confidence === 0;
 export const manualPagesReplySchema = z.object({ pages: z.array(manualPageInfoSchema) }).strict();
 
 /** One page's text as read, for an admin to compare with the picture and correct. */

@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import type { ManualPageInfo } from '@uptimo/shared/manual-library';
+import { isUnreadPage, type ManualPageInfo } from '@uptimo/shared/manual-library';
 import { englishOf } from '@uptimo/shared/manual-text';
 import { getMe } from '../../../api.js';
 import { holds } from '../../../data/index.js';
@@ -107,6 +107,8 @@ function CheckOne(p: { id: string; info: ManualPageInfo; left: number; next: () 
   const picture = usePagePicture(p.id, p.info.page);
   const [draft, setDraft] = useState<string | null>(null);
   useEffect(() => setDraft(null), [p.info.page]);
+  // A page not read has no picture to compare with: its typed text is saved from the paper manual instead.
+  const unread = isUnreadPage(p.info);
   const save = useMutation({
     mutationFn: (fixed?: string) => checkPage(p.id, p.info.page, fixed),
     onSuccess: async () => {
@@ -118,17 +120,12 @@ function CheckOne(p: { id: string; info: ManualPageInfo; left: number; next: () 
     <div className="v2-stack">
       <h3 className="v2-h3">{t('manual.admin.checkPage', { page: p.info.page, left: p.left })}</h3>
       <div className="v2-manual-check">
-        {picture.url ? (
-          <img
-            className="v2-manual-picture"
-            src={picture.url}
-            alt={t('manual.viewer.of', { page: p.info.page, pages: '' })}
-          />
-        ) : picture.isError ? (
-          <Notice tone="loss" title={t('manual.viewer.noPicture')} />
-        ) : (
-          <p className="v2-sub">{t('manual.viewer.loading')}</p>
-        )}
+        <CheckPicture
+          unread={unread}
+          url={picture.url}
+          failed={picture.isError}
+          page={p.info.page}
+        />
         <CheckLines
           text={text.data ?? ''}
           codes={p.info.unsure}
@@ -148,7 +145,7 @@ function CheckOne(p: { id: string; info: ManualPageInfo; left: number; next: () 
           {t('manual.admin.looksRight')}
         </Button>
         <Button
-          disabled={draft === null || save.isPending || !picture.url}
+          disabled={draft === null || save.isPending || (!picture.url && !unread)}
           onClick={() => save.mutate(draft ?? undefined)}
         >
           {t('manual.admin.saveFix')}
@@ -156,6 +153,27 @@ function CheckOne(p: { id: string; info: ManualPageInfo; left: number; next: () 
       </div>
     </div>
   );
+}
+
+/** The page's picture to check against, or why there is none. */
+function CheckPicture(p: {
+  unread: boolean;
+  url: string | null | undefined;
+  failed: boolean;
+  page: number;
+}) {
+  const { t } = useTranslation();
+  if (p.unread) return <Notice tone="neutral" title={t('manual.admin.unreadPage')} />;
+  if (p.url)
+    return (
+      <img
+        className="v2-manual-picture"
+        src={p.url}
+        alt={t('manual.viewer.of', { page: p.page, pages: '' })}
+      />
+    );
+  if (p.failed) return <Notice tone="loss" title={t('manual.viewer.noPicture')} />;
+  return <p className="v2-sub">{t('manual.viewer.loading')}</p>;
 }
 
 function Hidden({ id }: { id: string }) {

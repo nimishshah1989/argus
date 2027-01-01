@@ -62,7 +62,7 @@ const embedReplySchema = z.object({
 
 export class ReaderError extends Error {
   constructor(
-    readonly code: 'off' | 'busy' | 'unreadable' | 'failed',
+    readonly code: 'off' | 'busy' | 'unreadable' | 'slow' | 'failed',
     message: string,
   ) {
     super(message);
@@ -94,9 +94,13 @@ export function createReader(config: ReaderConfig, fetchImpl: typeof fetch = fet
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error) {
-      throw new ReaderError('failed', `reader unreachable: ${(error as Error).name}`);
+      const name = (error as Error).name;
+      // Our own wait ran out: the reader is up but these pages take too long (as a 504 below).
+      if (name === 'TimeoutError') throw new ReaderError('slow', 'reader took too long');
+      throw new ReaderError('failed', `reader unreachable: ${name}`);
     }
     if (response.status === 429) throw new ReaderError('busy', 'reader busy');
+    if (response.status === 504) throw new ReaderError('slow', 'reader took too long');
     if (response.status === 422 || response.status === 400)
       throw new ReaderError('unreadable', `reader refused the file (${response.status})`);
     if (!response.ok) throw new ReaderError('failed', `reader answered ${response.status}`);
