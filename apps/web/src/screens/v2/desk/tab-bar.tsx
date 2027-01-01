@@ -13,7 +13,10 @@ import { mineQuery } from './team-model.js';
 import { DESK_CHAT_PATH, useChatUnread } from './chat-tab.js';
 import './phone-app.css';
 
-/** The five places of the phone app's maintenance login, in its order (Bhaven's review row 73). */
+/**
+ * The places of the phone app's maintenance login, in its order (Bhaven's review row 73). `report` and `live` are no
+ * longer tabs (ADR 0460: they are buttons in the Desk's head row); the Live board still passes `live` as its key.
+ */
 export type DeskTab = 'open' | 'mine' | 'pm' | 'team' | 'chat' | 'actions' | 'report' | 'live';
 
 const TABS: readonly { key: DeskTab; to: string; icon: IconName }[] = [
@@ -24,8 +27,6 @@ const TABS: readonly { key: DeskTab; to: string; icon: IconName }[] = [
   { key: 'chat', to: DESK_CHAT_PATH, icon: 'inbox' },
   // The Actions board (ADR 0350): for its own right or Analytics.
   { key: 'actions', to: '/desk/actions', icon: 'decision' },
-  { key: 'report', to: '/floor', icon: 'alert' },
-  { key: 'live', to: '/desk/board', icon: 'cell' },
 ];
 
 const MINE_POLL_MS = 15_000;
@@ -44,7 +45,7 @@ function useMineCount(enabled: boolean, me: Parameters<typeof mineQuery>[0]): nu
 
 /**
  * The phone app's bottom tabs (Open with its breakdown count, Mine with my jobs, PM, Team, Chat with its unread
- * messages, Report, Live), drawn on every
+ * messages, Actions), drawn on every
  * Desk page and the Live board. A phone pins them to the bottom of the screen; a wide screen shows them above the
  * page. A tab the login may not open (Mine for the plant head) is left out; a login that may not open the Desk sees
  * none (the board's own frame).
