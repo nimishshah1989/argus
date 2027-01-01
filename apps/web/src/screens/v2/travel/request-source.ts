@@ -43,15 +43,17 @@ export function travelRow(t: TFunction, r: TravelRequestRow, own: boolean): Requ
   };
 }
 
+/** A login that has travel: signed in as themselves, with a right to log or to see the team's claims. */
+export const hasTravel = (user: { role: string; shared: boolean } | undefined): boolean =>
+  user !== undefined &&
+  !user.shared &&
+  (holds(user.role, 'travel.log') || holds(user.role, 'travel.team'));
+
 /** Travel claims as a kind of "My requests" (ADR 0420): one list with leave, started from one New request button. */
 export function useTravelSource(): RequestSource {
   const { t } = useTranslation();
   const me = useQuery({ queryKey: ['me'], queryFn: getMe });
-  const role = me.data?.user.role;
-  const allowed =
-    me.data !== undefined &&
-    !me.data.user.shared &&
-    (holds(role, 'travel.log') || holds(role, 'travel.team'));
+  const allowed = hasTravel(me.data?.user);
   const read = useTravelRequests(allowed);
   const sign = useSign();
   const data = read.data;
