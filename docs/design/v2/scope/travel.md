@@ -1,4 +1,4 @@
-# Travel claim: coverage (S92, ADR 0420)
+# Travel claim: coverage (S97, ADR 0420)
 
 No v1 page: travel claims are new. The source compared is the plant's paper LOCAL CONVEYANCE REPORT (columns date,
 from, to, mode, km, Rs/km, amount; boxes Received by, Checked by, Approved by, Any remark) and Nimish's asks of
