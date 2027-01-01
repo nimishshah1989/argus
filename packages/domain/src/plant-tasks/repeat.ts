@@ -14,7 +14,8 @@ const toMs = (d: string): number => Date.parse(`${d}T00:00:00Z`);
 const fromMs = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
 
 export const addDays = (d: string, n: number): string => fromMs(toMs(d) + n * DAY_MS);
-export const daysBetween = (a: string, b: string): number => Math.round((toMs(b) - toMs(a)) / DAY_MS);
+export const daysBetween = (a: string, b: string): number =>
+  Math.round((toMs(b) - toMs(a)) / DAY_MS);
 
 /** ISO weekday: Monday 1 ... Sunday 7. */
 export function isoWeekday(d: string): number {
@@ -81,7 +82,11 @@ export function occurrences(
 function walk(rule: RepeatingRule, startsOn: string, from: string, to: string): string[] {
   const limit = 'count' in rule.ends ? rule.ends.count : Infinity;
   const out: string[] = [];
-  for (let d = from, i = 0; d <= to && i <= MAX_SPAN_DAYS * 4 && out.length < limit; d = addDays(d, 1), i += 1) {
+  for (
+    let d = from, i = 0;
+    d <= to && i <= MAX_SPAN_DAYS * 4 && out.length < limit;
+    d = addDays(d, 1), i += 1
+  ) {
     if (matchesShape(rule, startsOn, d)) out.push(d);
   }
   return out;
@@ -94,7 +99,10 @@ export function occursOn(repeat: Repeat, startsOn: string, d: string): boolean {
 
 /** The first occurrence on or after a day, within five years; null when the series has ended. */
 export function nextOccurrence(repeat: Repeat, startsOn: string, onOrAfter: string): string | null {
-  return occurrences(repeat, startsOn, { from: onOrAfter, to: addDays(onOrAfter, MAX_SPAN_DAYS) })[0] ?? null;
+  return (
+    occurrences(repeat, startsOn, { from: onOrAfter, to: addDays(onOrAfter, MAX_SPAN_DAYS) })[0] ??
+    null
+  );
 }
 
 /** The same rule with one more day taken out ("this one only"). */
@@ -116,7 +124,10 @@ export function splitAt(
   const until = addDays(d, -1);
   const before: RepeatingRule = { ...repeat, ends: { until } };
   if (!('count' in repeat.ends)) return { before, afterEnds: repeat.ends };
-  const used = occurrences({ ...repeat, except: [] }, startsOn, { from: startsOn, to: until }).length;
+  const used = occurrences({ ...repeat, except: [] }, startsOn, {
+    from: startsOn,
+    to: until,
+  }).length;
   const left = Math.max(1, repeat.ends.count - used);
   return { before, afterEnds: { count: left } };
 }

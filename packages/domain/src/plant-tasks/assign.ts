@@ -17,7 +17,8 @@ export interface AssignInput {
 export function assignFor(input: AssignInput): { personId: string | null; reason: AssignReason } {
   const free = (id: string | null): id is string =>
     id != null && input.active.has(id) && !input.away.has(id);
-  if (input.assigneeId == null && input.backupId == null) return { personId: null, reason: 'noneNamed' };
+  if (input.assigneeId == null && input.backupId == null)
+    return { personId: null, reason: 'noneNamed' };
   if (free(input.assigneeId)) return { personId: input.assigneeId, reason: 'assignee' };
   if (free(input.backupId)) return { personId: input.backupId, reason: 'backup' };
   return {
