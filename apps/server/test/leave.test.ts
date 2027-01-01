@@ -113,7 +113,8 @@ describe('asking and signing', () => {
         .statusCode,
     ).toBe(422);
     expect(
-      (await file('operator', { ...base, from: '2031-06-01', typeCode: 'sick' })).statusCode,
+      (await file('operator', { ...base, from: '2031-06-01', to: '2031-06-01', typeCode: 'sick' }))
+        .statusCode,
     ).toBe(422);
     expect((await file('shared-head', { ...base, from: '2031-06-01' })).statusCode).toBe(403);
   });
