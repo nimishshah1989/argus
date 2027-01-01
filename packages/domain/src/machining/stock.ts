@@ -66,7 +66,7 @@ export class HeightMap {
 }
 
 /** Points every `step` mm along a straight move, excluding the start. */
-const MAX_SAMPLES = 20000;
+export const MAX_SAMPLES = 20000;
 
 export function samples(a: Vec3, b: Vec3, step: number): Vec3[] {
   const len = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);

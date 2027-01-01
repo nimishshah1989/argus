@@ -2,7 +2,8 @@
  * Checks on the tool-centre moves: rapids into material, clamps and other
  * keep-out boxes, axis travel, and spindle speed against tool and machine.
  */
-import { HeightMap, samples } from './stock.js';
+import { HeightMap, MAX_SAMPLES, samples } from './stock.js';
+import { dist } from './geometry.js';
 import type { Finding, Keepout, Move, RunInput, ToolSpec, Vec3 } from './types.js';
 
 export function toolRadius(tool: ToolSpec | undefined): number {
@@ -46,6 +47,13 @@ class Checker {
     const step = Math.max(0.5, Math.min(2, this.cell * 1.5));
     for (const m of moves) {
       if (m.kind !== 'rapid' && m.kind !== 'feed') continue;
+      if (dist(m.from, m.to) / step > MAX_SAMPLES)
+        this.add(
+          'warning',
+          'move-too-long',
+          m.line,
+          `Move of ${dist(m.from, m.to).toFixed(0)} mm is checked only every ${(dist(m.from, m.to) / MAX_SAMPLES).toFixed(1)} mm; a narrow clamp or wall could be missed.`,
+        );
       const tool = this.tools.get(m.tool);
       for (const p of samples(m.from, m.to, step)) this.point(m, p, tool);
     }

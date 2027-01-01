@@ -116,6 +116,12 @@ describe('machining review cases', () => {
     expect(feeds(r).length).toBeLessThanOrEqual(20000);
   });
 
+  it('a move too long to check closely says so', () => {
+    const r = run(`${HEAD}G00 X100000. Y0\nM30`);
+    expect(codes(r)).toContain('move-too-long');
+    expect(codes(run(`${HEAD}G00 X500. Y0\nM30`))).not.toContain('move-too-long');
+  });
+
   it('a point past a stock edge that is not a whole cell is not material', () => {
     const thin = 'G21 G17 G90 G94\nT3 M06\nS1000 M03\nG43 Z50. H03\n';
     const r = run(`${thin}G00 X0.9 Y0.9\nG00 Z-5.\nM30`, {
