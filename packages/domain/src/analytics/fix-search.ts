@@ -45,11 +45,12 @@ type Index = ReturnType<typeof buildIndex>;
 /**
  * Every typed word as the Desk scores it. The figure's own search gives a word no past case uses no weight, so
  * "pallet clamp alarm" on a log without pallet or clamp was scored as "alarm" alone and every alarm showed 100%.
- * Here such a word weighs as much as a word exactly one case uses (the rarest the log knows): it still cannot
- * match anything, so it only lowers every score alike, and the order of the cases stays the figure's.
+ * Here such a word weighs as much as the rarest word the log knows: it still cannot match anything, so it only
+ * lowers every score alike, and the order of the cases stays the figure's.
  */
 function typedTerms(query: string, index: Index): ReturnType<typeof termsOf> {
-  const unknown = Math.log(1 + index.total);
+  const rarest = Math.min(index.total, ...index.frequency.values());
+  const unknown = Math.log(1 + index.total / Math.max(1, rarest));
   return termsOf(query, index).map((term) => (term.idf > 0 ? term : { ...term, idf: unknown }));
 }
 
@@ -120,9 +121,10 @@ export function searchFixes(
     const words = spelled(query, index);
     const row = { ...QUERY_ROW, problem: words } as ReportRow;
     const group = problemGroupOf(row, {}, groupsOf(data));
-    hits = similarCases(
-      hitsOf(index, typedTerms(words, index), group === OTHER_PROBLEM ? null : group),
-    );
+    const terms = typedTerms(words, index);
+    // The problem-group bonus would lift a case missing a typed word back to 100%, so it needs every word known.
+    const whole = terms.every((term) => term.candidates.size > 0);
+    hits = similarCases(hitsOf(index, terms, whole && group !== OTHER_PROBLEM ? group : null));
   }
   const cases = hits
     .map((hit) => ({
