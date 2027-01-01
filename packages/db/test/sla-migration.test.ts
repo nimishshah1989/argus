@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { pgvectorContainer } from './pg-container.js';
+import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { endPool } from './end-pool.js';
@@ -16,7 +17,7 @@ function migration(name: string): string {
 }
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  container = await pgvectorContainer().start();
   pool = new Pool({ connectionString: container.getConnectionUri(), max: 2 });
   for (const name of [
     '0001_schema_v1.sql',

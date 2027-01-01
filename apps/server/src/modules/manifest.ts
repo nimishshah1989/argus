@@ -63,7 +63,7 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
     'task_series',
   ],
   imports: ['import_batch', 'import_row'],
-  ai: ['ai_suggestion', 'document', 'document_chunk', 'document_question'],
+  ai: ['ai_suggestion', 'document', 'document_chunk', 'document_question', 'document_page'],
   analytics: [],
   search: [],
   // Migration 0017 (ADR 0082): the tables of the five modules the 14 Dec build adds. Each is listed here before its

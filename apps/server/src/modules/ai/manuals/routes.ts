@@ -9,7 +9,6 @@ import {
   manualHelpedBodySchema,
   manualUploadQuerySchema,
   type AiSuggestPayload,
-  type Manual,
   type ManualAnswerReply,
   type ManualQuestion,
 } from '@uptimo/shared';
@@ -38,12 +37,13 @@ import {
   questionById,
   questionsForMachine,
   setHelped,
-  type DocumentRow,
   type QuestionRow,
 } from '../repo/manuals.js';
 import { AI_SUGGEST_QUEUE, gateRealCalls } from '../suggest.js';
 import { MANUAL_PROMPT_VERSION } from './features.js';
 import { DOCUMENT_INGEST_QUEUE, ensureIngestQueue } from './ingest.js';
+import { manualOf } from './manual-view.js';
+import { modelKey } from '@uptimo/shared/machine-specs';
 
 type Db = Pick<PoolClient, 'query'>;
 
@@ -56,20 +56,6 @@ const WHY_OFF: Record<string, string> = {
   no_consent: `${OFF}: this plant has not recorded its consent for AI.`,
   cap_reached: `${OFF}: this plant has no monthly AI limit set.`,
 };
-
-export const manualOf = (d: DocumentRow): Manual => ({
-  id: d.id,
-  title: d.title,
-  make: d.make,
-  model: d.model,
-  machineId: d.machineId,
-  status: d.status,
-  problem: d.problem,
-  pages: d.pages,
-  textPages: d.textPages,
-  replaced: d.replacedAt !== null,
-  uploadedAt: d.createdAt.toISOString(),
-});
 
 /** Where a stored answer stands; `askedAt` lets a question whose job has not started yet read as pending. */
 export function answerReply(
@@ -145,7 +131,12 @@ async function upload(
   if (!boss)
     return reply.code(409).send(apiError('conflict', 'Manuals cannot be read on this server.'));
   await ensureIngestQueue(boss);
-  const { title, make, model, machineId } = query.data;
+  const { title, make, model, machineId, kind } = query.data;
+  const names = (query.data.models ?? '')
+    .split(',')
+    .map((m) => m.trim())
+    .filter((m) => m !== '');
+  const modelKeys = [...new Set(names.map(modelKey))].filter((k) => k !== '').slice(0, 20);
   const made = await withTenant(config.pool, ctx.tenantId, async (tx) => {
     if (machineId && !(await machineFamily(tx, ctx.tenantId, machineId))) return null;
     const fileId = await insertFileRow(tx as PoolClient, {
@@ -162,9 +153,11 @@ async function upload(
       fileId,
       title,
       make: machineId ? null : (make ?? null),
-      model: machineId ? null : (model ?? null),
+      model: machineId ? null : (model ?? names[0] ?? null),
       machineId: machineId ?? null,
       loginId: ctx.loginId,
+      modelKeys: machineId ? [] : modelKeys,
+      kind: kind ?? null,
     });
     // Sent inside the transaction: the job exists only if the manual does.
     await boss.send(

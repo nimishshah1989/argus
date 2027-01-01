@@ -3,6 +3,7 @@ import type { Pool } from 'pg';
 import { logFailures, type JobRole } from '../../kernel/index.js';
 import { aiLookupConfigFromEnv, aiPlateConfigFromEnv, type AiConfig } from './config.js';
 import { createConverseProvider } from './converse.js';
+import { manualsAiFromEnv } from './manuals-ai.js';
 import { diagnosisFeature } from './diagnosis.js';
 import { pickProvider, type AiProvider } from './provider.js';
 import { ensureAiQueue } from './queue.js';
@@ -29,6 +30,8 @@ export interface AiJobDeps {
   lookup?: { config: AiConfig; provider: AiProvider | null } | null;
   /** The plate reader (ADR 0383). Default: a vision model on the Bedrock key in Mumbai, else none. */
   plate?: { config: AiConfig; provider: AiProvider | null } | null;
+  /** Who writes manual answers (ADR 0166, AI_MANUALS_PROVIDER). Default from the environment; none: the main provider. */
+  manuals?: { config: AiConfig; provider: AiProvider | null } | null;
 }
 
 type Own = { config: AiConfig; provider: AiProvider };
@@ -52,7 +55,13 @@ function ownOf(deps: AiJobDeps) {
     deps.lookup === undefined ? converseOf(aiLookupConfigFromEnv(process.env)) : deps.lookup;
   const plate =
     deps.plate === undefined ? converseOf(aiPlateConfigFromEnv(process.env)) : deps.plate;
-  return { ...(lookup ? { lookup } : {}), ...(plate ? { plate } : {}) };
+  const manuals =
+    deps.manuals === undefined ? manualsAiFromEnv(process.env, deps.config) : deps.manuals;
+  return {
+    ...(lookup ? { lookup } : {}),
+    ...(plate ? { plate } : {}),
+    ...(manuals ? { manuals } : {}),
+  };
 }
 
 /**

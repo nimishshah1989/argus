@@ -106,7 +106,10 @@ describe('staging deploy', () => {
     const builds = build.steps.filter((s: { run?: string }) =>
       s.run?.includes('docker buildx build'),
     );
-    expect(builds.length).toBe(2);
+    // Server, web, and the manual reader (ADR 0166), which is built only when services/reader changed.
+    expect(builds.length).toBe(3);
+    const reader = builds.find((s: { run?: string }) => s.run?.includes('services/reader'));
+    expect(reader.if).toContain('steps.missing.outputs.reader');
     const payload = execSync('tar czf - -C infra docker-compose.yml instance | base64 -w0', {
       cwd: root,
     });

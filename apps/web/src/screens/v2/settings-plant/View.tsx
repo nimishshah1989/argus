@@ -28,6 +28,7 @@ import {
   type Steps,
 } from './machine-steps.js';
 import { TypeSummary } from './type-summary.js';
+import { TypeManuals } from '../manual/TypeManuals.js';
 import { inPick, NONE, treeOf, type AreaNode } from './tree-model.js';
 import './machine-tree.css';
 import { groupsTakeaway, machinesTakeaway, shiftsTakeaway } from './model.js';
@@ -176,6 +177,9 @@ function MachineTable(p: {
           }
         }
       />
+      {type !== undefined && type !== NONE ? (
+        <TypeManuals models={shown.map((m) => m.model ?? '')} />
+      ) : null}
     </div>
   );
 }

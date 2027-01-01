@@ -206,6 +206,8 @@ async function send<T>(path: string, init: RequestInit | undefined, session: Ses
     throw new ApiError('unauthenticated', 'unauthorized', undefined, 401);
   }
   if (!res.ok) throw await refusal(res);
+  // "Done, nothing to say" (a feedback tap): there is no body to read.
+  if (res.status === 204) return undefined as T;
   const body = (await res.json()) as T;
   if (path === '/api/v1/auth/me') rememberViewer(body);
   return body;
@@ -232,9 +234,8 @@ export async function headerOf(path: string, header: string): Promise<string | n
 /** One binary reply kept in the page (a chat photo): the saved session, a refusal surfaced as usual. */
 export async function blobOf(path: string): Promise<Blob> {
   const token = getToken();
-  const res = await fetch(path, {
-    headers: token ? { authorization: `Bearer ${token}` } : undefined,
-  });
+  // The role being looked as goes too: a manager looking as a mechanic must not see what a mechanic may not.
+  const res = await fetch(path, { headers: headersFor(path, undefined, token) });
   if (res.status === 401) {
     leaveForSignIn(token !== null);
     throw new ApiError('unauthenticated', 'unauthorized', undefined, 401);

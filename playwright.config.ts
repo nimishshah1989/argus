@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * End-to-end harness for the real stack. globalSetup starts a postgres:16-alpine
+ * End-to-end harness for the real stack. globalSetup starts a pgvector/pgvector:pg16
  * Testcontainer, migrates it, and boots the API (:3001) plus the
  * Vite dev server (:3000). There are no `webServer` entries on purpose: Playwright starts
  * those before globalSetup, so they could not receive the Testcontainer's DATABASE_URL.

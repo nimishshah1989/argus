@@ -181,7 +181,7 @@ function qrFixture(): ReportPdfInput {
 }
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
   pool = new Pool({ connectionString: container.getConnectionUri(), max: 5 });
   beginPoolShutdown = tolerateShutdown(pool);
   // Apply every migration in order (the same rule as the shared harness), so a new

@@ -122,7 +122,7 @@ async function provision(): Promise<Provisioned> {
   const serverUrl = process.env.TEST_PG_URL;
   if (serverUrl) return freshLocalDatabase(serverUrl);
   const container: StartedPostgreSqlContainer = await new PostgreSqlContainer(
-    'postgres:16-alpine',
+    'pgvector/pgvector:pg16',
   ).start();
   return {
     endpoint: container,

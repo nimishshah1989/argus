@@ -97,7 +97,7 @@ resource "aws_iam_role_policy" "deploy" {
           "ecr:BatchCheckLayerAvailability", "ecr:InitiateLayerUpload", "ecr:UploadLayerPart",
           "ecr:CompleteLayerUpload", "ecr:PutImage", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:DescribeImages",
         ]
-        Resource = [aws_ecr_repository.server.arn, aws_ecr_repository.web.arn]
+        Resource = [aws_ecr_repository.server.arn, aws_ecr_repository.web.arn, aws_ecr_repository.reader.arn]
       },
     ]
   })
@@ -122,6 +122,15 @@ resource "aws_ecr_lifecycle_policy" "server" {
       action       = { type = "expire" }
     }]
   })
+}
+# The page reader for machine manuals (ADR 0166); same name as Argus Prod's.
+resource "aws_ecr_repository" "reader" {
+  name                 = "uptimo-reader"
+  image_tag_mutability = "IMMUTABLE"
+}
+resource "aws_ecr_lifecycle_policy" "reader" {
+  repository = aws_ecr_repository.reader.name
+  policy     = aws_ecr_lifecycle_policy.server.policy
 }
 resource "aws_ecr_lifecycle_policy" "web" {
   repository = aws_ecr_repository.web.name

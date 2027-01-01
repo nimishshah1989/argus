@@ -4,8 +4,10 @@
  * queue name, a job id, a plant id and a short error message, never a payload.
  */
 
-/** `reports-stuck`: app reports have waited over an hour although a GitHub key is set (feedback module). */
-export type JobAlarm = 'job-failed' | 'timer-late' | 'reports-stuck';
+/** `reports-stuck`: app reports have waited over an hour although a GitHub key is set (feedback module).
+ * `ai-credit`: the paid AI service for manual answers refused for lack of credit, or the credit is nearly used up
+ * (ADR 0166); manual passages still show, only the written answers stop. */
+export type JobAlarm = 'job-failed' | 'timer-late' | 'reports-stuck' | 'ai-credit';
 
 const MAX_ERROR = 300;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
