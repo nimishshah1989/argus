@@ -23,7 +23,7 @@ const garbled: ManualHit = {
   id: 'b',
   page: 19,
   code: '3015',
-  text: 'sh\ndis\nic\nne\nit\nan\n3015 T CODE NO.= 0',
+  text: '3015 T CODE NO.= 0 (A0.3) sh\ndis\nic\nne\nit\nan',
 };
 const intro: ManualHit = {
   ...base,
@@ -68,5 +68,14 @@ describe('rows that should not be shown', () => {
   it('leaves out the alarm list introduction and uncut table pieces when an alarm row is shown, but keeps other passages', () => {
     expect(shownRows([good, intro, tableBits, wiring]).map((r) => r.hit.id)).toEqual(['a', 'd']);
     expect(shownRows([intro, wiring]).map((r) => r.hit.id)).toEqual(['c', 'd']);
+  });
+  it('keeps a procedure passage with one heading, and lets only a shown alarm hide passages', () => {
+    const procedure: ManualHit = {
+      ...wiring,
+      id: 'g',
+      text: 'Troubleshooting: loosen the gripper bracket, set the sensor gap to 1 mm and tighten it again.',
+    };
+    expect(shownRows([good, procedure]).map((r) => r.hit.id)).toEqual(['a', 'g']);
+    expect(shownRows([intro, wiring, good], 2).map((r) => r.hit.id)).toEqual(['c', 'd']);
   });
 });
