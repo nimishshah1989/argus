@@ -46,3 +46,9 @@
 - Fix: 8 passages per call and 10 s of wait per passage (88 s). No test pins the batch size. After release, re-save a manual's words (PATCH /api/v1/manuals/:id with the same words) or wait for `resumeStalled` to send the failed job again.
 - Unverified: the real time per passage on Cosmos (about 3 s is inferred from the 72 s failures, not measured).
 - Cosmos consent (ADR 0472, on its own plan PR): on Nimish's written confirmation of 2 Jan 2027, it is recorded with a one-page record in place of the signed letter, which we have not seen (`/mnt/project-files/manuals-release/consent-confirmation-record-cosmos.pdf`). It is run once, from Nimish's Mac (his Mac asks him to allow it), and records the consent at once. Replace the record with the signed letter when it arrives.
+
+## Follow-up (2 Jan 2027): every written answer refused as redaction_failed
+
+- After consent, all 9 written-answer tries on Cosmos settled as `redaction_failed` with nothing sent to Sarvam. Cause (found read-only on the server, terms never printed): Cosmos holds stand-in people names of the form "Person N", so `firstNamesOf` took "Person" as a first name, and our own fixed instructions ("a maintenance person") then read as a leak. It would also have blanked the word "person" in manual passages.
+- Fix: stand-in words (person, worker, operator, ...) give no first name. The whole stand-in name is still redacted. Test: `apps/server/test/redact-placeholder-names.test.ts` (plan branch `plan/redaction-placeholder-names-seed`).
+- Also worth doing: rename Cosmos's stand-in people records once the real list is loaded.

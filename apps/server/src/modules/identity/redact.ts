@@ -37,6 +37,23 @@ export const HONORIFICS: readonly string[] = [
 /** Words that open a name but name nobody on their own. */
 const TITLES = new Set(['mr', 'mrs', 'ms', 'dr', 'shri', 'sri', 'smt', 'kum', 'md', 'er']);
 const MIN_FIRST_NAME = 3;
+/**
+ * Words that stand in for a name until a company's people list is loaded ("Person 12", "Worker 3"): they name nobody
+ * on their own, and taking them as first names made ordinary words ("a maintenance person") read as a leak, which
+ * refused every written manual answer on Cosmos (2 Jan 2027). The whole stand-in name is still redacted.
+ */
+const STAND_INS = new Set([
+  'person',
+  'worker',
+  'operator',
+  'technician',
+  'employee',
+  'staff',
+  'user',
+  'helper',
+  'member',
+  'test',
+]);
 
 /**
  * The first word of every multi-word name or short name ("Tarak" of "Tarak Patel"), skipping a title ("Asha" of
@@ -49,7 +66,8 @@ export function firstNamesOf(names: readonly string[]): string[] {
     const words = name.trim().split(/\s+/u);
     if (words.length < 2) continue;
     const first = words.find((w) => !TITLES.has(w.replace(/\.$/u, '').toLowerCase()));
-    if (first && [...first].length >= MIN_FIRST_NAME) out.add(first);
+    if (first && [...first].length >= MIN_FIRST_NAME && !STAND_INS.has(first.toLowerCase()))
+      out.add(first);
   }
   return [...out];
 }
