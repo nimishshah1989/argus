@@ -19,7 +19,6 @@ import { useContext, useState } from 'react';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { DiagnosisCard } from '../ticket/parts/DiagnosisCard.js';
 import { CopyNameplate } from './CopyNameplate.js';
-import { ProgramCheckLink } from './ProgramCheckLink.js';
 import { RecordChange } from './RecordChange.js';
 import {
   hasFigures,
@@ -213,7 +212,6 @@ function Nameplate({ model }: { model: MachinePageModel }) {
         ) : (
           <p className="v2-sub">{nameplate.none}</p>
         )}
-        <ProgramCheckLink id={model.machine.id} type={model.machine.type} />
       </Panel>
       <Row cols={4}>
         {model.keyFigures.map((kpi) => (
