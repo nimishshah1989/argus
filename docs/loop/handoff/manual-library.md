@@ -54,3 +54,9 @@
   - Alarm 1090's last 80-tool line sat at the top of alarm 1095's row in the reader's table. `codeRows` now moves numbered lines found before a row's cause back to the row above.
 - Test: `apps/server/test/manual-alarm-rows.test.ts` (plan branch `plan/manual-alarm-rows-seed`, made-up rows). After release, re-save each manual's words (PATCH, same words): a words save now cuts the rows again too (before, it only cleared vectors). The slipped-step repair runs over the whole manual, so it also works across a page break.
 - Still open (thread "Turn manuals into guided repair help" owns the design): Chinese-only steps, telling conditions from actions, signal codes as code + value, and the exact alarm alone at the top.
+
+## Follow-up (2 Jan 2027): every written answer refused as redaction_failed
+
+- After consent, all 9 written-answer tries on Cosmos settled as `redaction_failed` with nothing sent to Sarvam. Cause (found read-only on the server, terms never printed): Cosmos holds stand-in people names of the form "Person N", so `firstNamesOf` took "Person" as a first name, and our own fixed instructions ("a maintenance person") then read as a leak. It would also have blanked the word "person" in manual passages.
+- Fix: stand-in words (person, worker, operator, ...) give no first name. The whole stand-in name is still redacted. Test: `apps/server/test/redact-placeholder-names.test.ts` (plan branch `plan/redaction-placeholder-names-seed`).
+- Also worth doing: rename Cosmos's stand-in people records once the real list is loaded.
