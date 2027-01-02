@@ -189,10 +189,21 @@ function causePart(rest: string, fix: RegExpExecArray | null): string {
   return rest.slice(cause.index + cause[0].length, zh >= 0 && zh < end ? zh : end);
 }
 
+/** A numbered line that starts with an action word: "1. Check ...", "2: Press RESET ...". */
+const ACTION_ITEM =
+  /(?:^|\s)\d{1,2}\s*[.:：](?!\d)\s*(?:check|press|confirm|replace|adjust|clean|fill|refer|release|reset|execute|run|turn|switch|inspect|verify|tighten|remove|repair|contact|make sure|set|move|wait|restart|open|close|push|measure|lubricate|add|change|call)\b/i;
+
 /** What follows the title: the text after "Cause(s):" and the steps after "Troubleshooting:". */
 function bodyOf(rest: string): { cause: string | null; steps: string[] } {
   const fix = FIX.exec(rest);
-  const causeRaw = causePart(rest, fix);
+  const causeAll = causePart(rest, fix);
+  // Many alarm tables give no steps label: the numbered lines after the cause that say what to do are the steps.
+  const act = fix ? null : ACTION_ITEM.exec(causeAll);
+  if (act) {
+    const steps = numbered(causeAll.slice(act.index)).steps;
+    if (steps.length > 0) return { cause: causeOf(causeAll.slice(0, act.index)), steps };
+  }
+  const causeRaw = causeAll;
   const after = fix ? numbered(rest.slice(fix.index + fix[0].length)) : { before: '', steps: [] };
   const lead = letters(after.before) >= 4 ? after.before : '';
   const causeText = causeOf(causeRaw) ?? (lead ? causeOf(lead) : null);
