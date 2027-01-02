@@ -1,0 +1,1 @@
+Ask the manual now tells axes apart: a question about the X axis shows X-axis rows before rows about other axes. Questions written in Gujarati or Hindi letters, using everyday shop-floor words such as spindle, oil, level, servo or pallet, are now also searched by those words, not by meaning alone.

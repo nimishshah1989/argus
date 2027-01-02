@@ -1,7 +1,9 @@
 import type { PoolClient } from 'pg';
 import { chunksByCode, chunksByMeaning, chunksByWords, type LibraryHit } from '../repo/library.js';
+import { rankByAxis } from './axis.js';
 import { alarmRowCount, codesAsked } from './codes.js';
 import { fuse, questionInManualWords } from './library.js';
+import { withLoanwords } from './loanwords.js';
 import { searchWords } from './passages.js';
 import { vectorLiteral, type Reader } from './reader.js';
 
@@ -65,7 +67,7 @@ export async function searchLibrary(
   const byWords = (
     await chunksByWords(tx, tenantId, {
       documentIds,
-      words: searchWords(questionInManualWords(text, query.words)),
+      words: searchWords(questionInManualWords(withLoanwords(text), query.words)),
       limit: EACH,
     })
   ).filter(notATable);
@@ -80,20 +82,21 @@ export async function searchLibrary(
       byWords: byWords.map((h) => h.id),
       byMeaning: byMeaning.map((h) => h.id),
     },
-    limit,
+    Math.max(limit, EACH * 2 + byCode.length),
   );
   const codeIds = new Set(byCode.map((h) => h.id));
   const wordIds = new Set(byWords.map((h) => h.id));
+  const hits = order.map((id) => ({
+    ...all.get(id)!,
+    by: [
+      ...(codeIds.has(id) ? (['code'] as const) : []),
+      ...(wordIds.has(id) ? (['words'] as const) : []),
+      ...(similarity.has(id) ? (['meaning'] as const) : []),
+    ],
+    similarity: similarity.get(id) ?? null,
+  }));
   return {
-    hits: order.map((id) => ({
-      ...all.get(id)!,
-      by: [
-        ...(codeIds.has(id) ? (['code'] as const) : []),
-        ...(wordIds.has(id) ? (['words'] as const) : []),
-        ...(similarity.has(id) ? (['meaning'] as const) : []),
-      ],
-      similarity: similarity.get(id) ?? null,
-    })),
+    hits: rankByAxis(hits, text).slice(0, limit),
     best: byMeaning.length > 0 ? byMeaning[0]!.similarity : null,
     codeFound: byCode.length > 0,
   };
