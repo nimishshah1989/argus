@@ -52,7 +52,7 @@ function seenAnywhere(upper: string, code: string): boolean {
   // ("GHIX1.0=1"); measured on Cosmos, 2 Jan 2027. The signal's own digits still have to stand apart from others.
   return (
     SIGNAL_CODE.test(code) &&
-    new RegExp(`(?<![0-9.])${body}(?:[#≠=4]\\s?[01])?(?![0-9])`).test(upper)
+    new RegExp(`(?<![0-9.])${body}(?:[#≠=4]\\s?[01])?(?![0-9A-Z])`).test(upper)
   );
 }
 
