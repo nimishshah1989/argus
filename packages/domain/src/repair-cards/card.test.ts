@@ -34,6 +34,22 @@ describe('cardFromAlarm', () => {
     ]);
   });
 
+  it('reads the magazine a step is for in either form, and still sees the step', () => {
+    const c = cardFromAlarm(
+      {
+        code: '4321',
+        title: 'Pocket not ready',
+        cause: null,
+        steps: ['(80-tool magazine) Check the pocket sensor X9.1=1', '40 tools: Pocket not down'],
+      },
+      { page: 3 },
+    );
+    expect(c.steps.map((s) => [s.group, s.text])).toEqual([
+      ['80 tools', 'Check the pocket sensor X9.1=1'],
+    ]);
+    expect(c.conditions.map((l) => [l.group, l.text])).toEqual([['40 tools', 'Pocket not down']]);
+  });
+
   it('puts states under conditions and instructions under steps', () => {
     expect(card.conditions.map((c) => c.text)).toEqual([
       'Changer arm not at middle',
