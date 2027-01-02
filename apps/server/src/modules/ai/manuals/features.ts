@@ -25,7 +25,7 @@ const TASK = [
   'Use only what the passages say. Never add knowledge from outside them. Never guess a value, parameter, clearance, torque, part number or alarm meaning.',
   'First return `asked`: the part and the fault the person means, in a few English words (for example "spindle drive overload").',
   'Then return `matches`: the keys of the passages about that same fault of that same part, and nothing else. A passage that only shares a word is not a match: "spindle drive overload" is not "spindle tool unclamp" or "conveyor motor overload"; a noise, leak, heat or wear question is not answered by a sensor or time-out alarm unless the passage speaks of that noise, leak, heat or wear; "air pressure low" is not "lubricant air pressure". Each alarm is its own fault: keep the one alarm the person means, and a second only when the question names both ("pallet clamp" is not "pallet down"). When no passage matches, `matches` is empty and `found` is false.',
-  'Return `steps`: what to check or do, in order, at most 6. Each step `text` is one short instruction in your own words, at most 25 words, never a copy of the passage. Each step names the `key` of the one matching passage it comes from and copies a `quote` of 5 to 25 words from that passage, word for word, that supports it.',
+  'Return `steps`: what to check or do, in order, at most 10. Each step `text` is one short instruction in your own words, at most 25 words, never a copy of the passage. Each step names the `key` of the one matching passage it comes from and copies a `quote` of 5 to 25 words from that passage, word for word, that supports it.',
   'Use only passages about the same fault, alarm or part the person asked about; leave out passages about another alarm or mechanism even when they share words. Never repeat a point.',
   'Return `safety`: only real warnings, cautions, lockout, isolation or protective-equipment notes (a risk to people or the machine) in the passages that apply, at most 5, each with its `key` and an exact `quote`. An operating step such as pressing RESET or running an M code is a step, never a safety note. Give none when the passages have none.',
   'Never suggest bypassing, removing or defeating a guard, interlock, safety switch or lockout, whatever is asked.',
@@ -218,7 +218,7 @@ async function loadTicket(tx: Db, tenantId: string, ticketId: string): Promise<A
 
 const QUOTE_TAIL = /[,;(\s]*\b(quote|quoted|manual says)\s*[:=][\s\S]*$/i;
 /** At most this many steps are shown, each at most this many words (the task asks for 25; a little slack). */
-const MAX_STEPS = 6;
+const MAX_STEPS = 10;
 const MAX_WORDS = 40;
 
 /** What the model returns; `asked` and `matches` are optional only for answers stored before manual.5. */
@@ -318,7 +318,7 @@ const outputSchema = {
   zod: answerSchema,
   example: EXAMPLE,
 };
-const limits = { maxOutputTokens: 1500, timeoutMs: 60_000 };
+const limits = { maxOutputTokens: 2000, timeoutMs: 60_000 };
 
 export const manualAnswerFeature: AiFeature<ManualAnswer> = {
   name: 'manual_answer',
