@@ -224,6 +224,19 @@ const QUOTE_TAIL = /[,;(\s]*\b(quote|quoted|manual says)\s*[:=][\s\S]*$/i;
 const MAX_STEPS = 10;
 const MAX_WORDS = 40;
 
+/**
+ * The signal expressions a text gives ("X21.0=X21.4=1", "X22.6≠1"), in one form: no spaces, no leading zeros, "!=" as
+ * "≠". A step may only repeat the expression its passage gives: a flipped sign or value sends a mechanic the wrong way.
+ */
+export function signalValuesIn(text: string): string[] {
+  const flat = text
+    .toUpperCase()
+    .replace(/!=/g, '≠')
+    .replace(/\s+/g, '')
+    .replace(/([XYFGR])0+(\d)/g, '$1$2');
+  return flat.match(/[XYFGR]\d{1,4}\.\d(?:[=≠][XYFGR]\d{1,4}\.\d)*[=≠][01]/g) ?? [];
+}
+
 /** What the model returns; `asked` and `matches` are optional only for answers stored before manual.5. */
 type Answered = Omit<ManualAnswer, 'asked' | 'matches'> & { asked?: string; matches?: string[] };
 
@@ -246,7 +259,11 @@ export function groundManualAnswer(answer: Answered, facts: Facts): AiGrounded {
     // ADR 0166: every code or signal a step names must be in the passage it cites, and no step may tell how to
     // switch off a guard, whatever the passage says.
     const inPassage = new Set(codesIn(passage.body));
-    return !codesIn(p.text).some((c) => !inPassage.has(c)) && !isRestricted(p.text);
+    return (
+      !codesIn(p.text).some((c) => !inPassage.has(c)) &&
+      signalValuesIn(p.text).every((v) => signalValuesIn(passage.body).includes(v)) &&
+      !isRestricted(p.text)
+    );
   };
   const keep = (points: ManualAnswer['steps']): ManualPoint[] =>
     points.flatMap((raw) => {
