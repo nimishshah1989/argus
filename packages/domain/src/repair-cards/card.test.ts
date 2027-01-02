@@ -34,6 +34,14 @@ describe('cardFromAlarm', () => {
     ]);
   });
 
+  it('reads a state that starts like a verb as a condition', () => {
+    const c = cardFromAlarm({ ...row, steps: ['Ready signal from the magazine is off', 'Reconnect the sensor cable'] }, { page: 1 });
+    expect([c.conditions.map((l) => l.text), c.steps.map((l) => l.text)]).toEqual([
+      ['Ready signal from the magazine is off'],
+      ['Reconnect the sensor cable'],
+    ]);
+  });
+
   it('keeps the magazine group of a condition apart from its words', () => {
     expect(card.conditions.map((c) => c.group)).toEqual(['40 tools', '80 tools', null]);
   });
@@ -107,6 +115,14 @@ describe('blockReasons', () => {
     expect(blockReasons(card, { unsure: ['X20.2'], restricted: false })).toEqual(['codes_unsure']);
   });
 
+  it('blocks a card whose own alarm number only one reader saw', () => {
+    expect(blockReasons(card, { unsure: ['1234'], restricted: false })).toEqual(['codes_unsure']);
+  });
+
+  it('blocks a card when the readers read a code's sign differently', () => {
+    expect(blockReasons(card, { unsure: [], unsureSigns: ['X20.1'], restricted: false })).toEqual(['sign_unsure']);
+  });
+
   it('blocks a restricted row', () => {
     expect(blockReasons(card, { unsure: [], restricted: true })).toEqual(['restricted']);
   });
@@ -114,6 +130,8 @@ describe('blockReasons', () => {
   it('blocks a step that switches off a guard or interlock', () => {
     const bad = cardFromAlarm({ ...row, steps: ['Bypass the door interlock with a jumper'] }, { page: 1 });
     expect(blockReasons(bad, { unsure: [], restricted: false })).toEqual(['interlock']);
+    const off = cardFromAlarm({ ...row, steps: ['Set the door check ineffective'] }, { page: 1 });
+    expect(blockReasons(off, { unsure: [], restricted: false })).toEqual(['interlock']);
   });
 });
 
@@ -139,9 +157,9 @@ describe('visibleCard', () => {
 
   it('shows a fitter an electrician step as a call, without its text', () => {
     const v = visibleCard(base, { status: 'checked', machineIds: [machine] }, { role: 'fitter', machineId: machine });
-    expect(v.steps.map((s) => ('call' in s ? s.call : s.text))).toEqual([
+    expect(v.steps.map((s) => ('call' in s ? s : s.text))).toEqual([
       'Check the arm left proximity sensor and its cable',
-      'electrician',
+      { call: 'electrician' },
     ]);
   });
 
