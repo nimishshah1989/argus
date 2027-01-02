@@ -2,6 +2,7 @@ import type { PoolClient } from 'pg';
 import type { AlarmCard } from '@uptimo/domain/repair-cards';
 import { cardOf, type CheckedBefore } from '../manuals/cards.js';
 import { keepWithheld, type LibraryChunk } from '../manuals/library.js';
+import { pageUnsure } from './manuals.js';
 
 type Db = Pick<PoolClient, 'query'>;
 
@@ -94,14 +95,7 @@ export async function readPageCount(tx: Db, tenantId: string, documentId: string
 
 /** Each row with its repair card (cardOf), from its page's unsure codes and the cards a person checked before. */
 async function withCards(tx: Db, tenantId: string, documentId: string, chunks: LibraryChunk[]) {
-  const unsure = new Map(
-    (
-      await tx.query(
-        `SELECT page, unsure FROM document_page WHERE tenant_id = $1 AND document_id = $2`,
-        [tenantId, documentId],
-      )
-    ).rows.map((r) => [r.page as number, r.unsure as string[]]),
-  );
+  const unsure = await pageUnsure(tx, tenantId, documentId);
   const checked: CheckedBefore[] = (
     await tx.query(
       `SELECT code, card, card_machine_ids, card_checked_by_login_id, card_checked_at

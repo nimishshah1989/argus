@@ -170,8 +170,23 @@ export interface NewChunk {
   restricted?: boolean;
 }
 
-/** A text page was read exactly, so no code on it is unsure: each alarm row gets its repair card (ADR 0167). */
-function withCard(c: NewChunk) {
+/** Each page's codes that only one reader saw (ADR 0166), by page number. */
+export async function pageUnsure(
+  tx: Db,
+  tenantId: string,
+  documentId: string,
+): Promise<Map<number, string[]>> {
+  const rows = (
+    await tx.query(
+      'SELECT page, unsure FROM document_page WHERE tenant_id = $1 AND document_id = $2',
+      [tenantId, documentId],
+    )
+  ).rows;
+  return new Map(rows.map((r) => [r.page as number, r.unsure as string[]]));
+}
+
+/** Each alarm row gets its repair card (ADR 0167), blocked while a code on its page is unsure (none on a text page). */
+function withCard(c: NewChunk, unsure: readonly string[]) {
   const k = cardOf(
     {
       kind: c.kind ?? 'passage',
@@ -180,7 +195,7 @@ function withCard(c: NewChunk) {
       page: c.page,
       restricted: c.restricted ?? false,
     },
-    [],
+    unsure,
   );
   return { ...c, card: k.card, card_status: k.status, card_blocked: k.blocked };
 }
@@ -204,12 +219,13 @@ export async function storeReading(
   reading: Reading,
 ): Promise<void> {
   const { chunks } = reading;
+  const unsure = await pageUnsure(tx, tenantId, id);
   await tx.query('DELETE FROM document_chunk WHERE tenant_id = $1 AND document_id = $2', [
     tenantId,
     id,
   ]);
   for (let start = 0; start < chunks.length; start += 200) {
-    const part = chunks.slice(start, start + 200).map(withCard);
+    const part = chunks.slice(start, start + 200).map((c) => withCard(c, unsure.get(c.page) ?? []));
     await tx.query(
       `INSERT INTO document_chunk (tenant_id, document_id, page, seq, section, body, kind, code, restricted,
                                    card, card_status, card_blocked)
