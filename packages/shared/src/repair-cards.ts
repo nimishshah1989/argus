@@ -87,7 +87,8 @@ export const manualCardCheckBodySchema = z
           })
           .strict(),
       )
-      .max(50),
+      // A card is at most 64 KB (migration 0087) and a step is well over 64 bytes, so no card has 1000 steps.
+      .max(1000),
     machineIds: z.array(z.guid()).min(1).max(200),
   })
   .strict();
