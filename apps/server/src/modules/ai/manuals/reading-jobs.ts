@@ -24,10 +24,24 @@ export const EMBED_QUEUE = 'document.embed';
  * Every read or embed job (ADR 0166): the worker beats every 30 s, so a job whose server restarted mid-batch is
  * retried a minute later instead of waiting out its expiry; a batch is idempotent, so many retries cost nothing.
  */
-export const BATCH_JOB = { heartbeatSeconds: 60, retryLimit: 20, retryDelay: 60 } as const;
+/**
+ * Retries wait 1 min, then twice as long each time, up to 1 h: a job stuck on the reader tries about 20 times over
+ * a day instead of every 2 min, which kept Cosmos's server-errors alarm firing (2 Jan 2027).
+ */
+export const BATCH_JOB = {
+  heartbeatSeconds: 60,
+  retryLimit: 20,
+  retryDelay: 60,
+  retryBackoff: true,
+  retryDelayMax: 3_600,
+} as const;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const EMBED_BATCH = 32;
+/**
+ * Passages per /embed call. On Cosmos the reader has one CPU and a 512-token passage takes it about 3 s, so 32 ran
+ * past the wait and every try failed (2 Jan 2027); 8 ends well inside it.
+ */
+const EMBED_BATCH = 8;
 const readPayloadOk = (raw: unknown): raw is ReadPayload => {
   const p = (raw ?? {}) as Partial<ReadPayload>;
   return (
@@ -217,7 +231,7 @@ export async function runReadBatch(
   return 'next';
 }
 
-/** Vectors for up to 32 rows still without one; queues itself again until none is left. */
+/** Vectors for up to EMBED_BATCH rows still without one; queues itself again until none is left. */
 export async function runEmbed(deps: BatchDeps, raw: unknown): Promise<number> {
   const p = (typeof raw === 'object' && raw !== null ? raw : {}) as Partial<{
     tenantId: string;

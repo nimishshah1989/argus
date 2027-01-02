@@ -123,14 +123,17 @@ export function createReader(config: ReaderConfig, fetchImpl: typeof fetch = fet
     },
     async embed(texts) {
       if (texts.length === 0) return { model: '', vectors: [] };
+      const waitMs = config.embedTimeoutMs + texts.length * EMBED_MS_PER_TEXT;
+      // The reader stops 2 s before we give up (504), so an abandoned call never holds its CPU.
+      const budgetS = Math.max(1, (waitMs - 2_000) / 1_000);
       const body = await call(
         '/embed',
         {
           method: 'POST',
           headers: headers({ 'content-type': 'application/json' }),
-          body: JSON.stringify({ texts }),
+          body: JSON.stringify({ texts, budgetS }),
         },
-        config.embedTimeoutMs + texts.length * 2_000,
+        waitMs,
       );
       const parsed = embedReplySchema.safeParse(body);
       if (!parsed.success || parsed.data.vectors.length !== texts.length)
@@ -139,6 +142,9 @@ export function createReader(config: ReaderConfig, fetchImpl: typeof fetch = fet
     },
   };
 }
+
+/** Wait per text on /embed: a 512-token passage takes one reader CPU about 3 s, so this leaves room for a slow try. */
+const EMBED_MS_PER_TEXT = 10_000;
 
 /** A vector as pgvector's text form: "[0.1,0.2,...]". */
 export const vectorLiteral = (v: readonly number[]): string => `[${v.join(',')}]`;

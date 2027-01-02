@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 import threading
+import time
 
 import numpy as np
 
@@ -29,9 +30,13 @@ class Embedder:
         )
         self._lock = threading.Lock()
 
-    def encode(self, texts: list[str], batch: int = 4) -> list[list[float]]:
+    def encode(self, texts: list[str], batch: int = 4, deadline: float | None = None) -> list[list[float]]:
+        """Vectors for the texts. Past `deadline` (time.monotonic()) it stops between parts with TimeoutError, so a
+        call the server has given up on does not keep the one CPU and the lock from the next call (2 Jan 2027)."""
         vectors: list[np.ndarray] = []
         with self._lock:
+            if deadline is not None and time.monotonic() > deadline:  # waited out its time behind another call
+                raise TimeoutError("embed ran past its deadline")
             for start in range(0, len(texts), batch):
                 part = self._tok(
                     texts[start : start + batch],
@@ -45,6 +50,8 @@ class Embedder:
                 )[0]
                 cls = tokens[:, 0]
                 vectors.append(cls / np.linalg.norm(cls, axis=1, keepdims=True))
+                if deadline is not None and time.monotonic() > deadline:
+                    raise TimeoutError("embed ran past its deadline")
         if not vectors:
             return []
         return [[round(float(x), 6) for x in row] for row in np.vstack(vectors)]
