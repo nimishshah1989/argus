@@ -108,6 +108,10 @@ describe('signalsIn', () => {
       { code: 'Y12.5', sign: null, value: null },
     ]);
   });
+
+  it('ignores a signal-like piece inside a longer name', () => {
+    expect(signalsIn('part AX20.1 and X20.1A')).toEqual([]);
+  });
 });
 
 const checked = (card: AlarmCard): AlarmCard => ({
