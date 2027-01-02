@@ -19,11 +19,12 @@ export function ReadAgain({ manual }: { manual: Manual }): ReactNode {
     mutationFn: () => readAgain(manual.id),
     onSuccess: (m) => client.setQueryData(['manual', manual.id], m),
   });
-  // When a reading again ends, the pages to check have changed: load them again.
+  // When a reading again ends, the pages to check, their text and pictures have changed: load them again.
   const was = useRef(manual.readingAgain);
   useEffect(() => {
     if (was.current && !manual.readingAgain)
-      void client.invalidateQueries({ queryKey: ['manual-pages', manual.id] });
+      for (const key of ['manual-pages', 'manual-text', 'manual-picture'])
+        void client.invalidateQueries({ queryKey: [key, manual.id] });
     was.current = manual.readingAgain;
   }, [client, manual.id, manual.readingAgain]);
   if (manual.status !== 'ready' || manual.replaced || !manual.scanned) return null;
