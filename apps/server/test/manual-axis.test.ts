@@ -22,6 +22,7 @@ describe('axes a text names', () => {
   it('reads a letter before the Hindi or Gujarati word for axis', () => {
     expect(axesIn('X अक्ष servo alarm aa raha hai')).toEqual(['X']);
     expect(axesIn('Y એક્સિસ નો અવાજ')).toEqual(['Y']);
+    expect(axesIn('X अक्षर लिखा है')).toEqual([]);
   });
 
   it('does not take a letter inside a word or a signal code for an axis', () => {
@@ -33,6 +34,7 @@ describe('axes a text names', () => {
   it('asks about one axis only when the question names exactly one', () => {
     expect(axisAsked('X axis servo')).toBe('X');
     expect(axisAsked('X and Y axis servo')).toBeNull();
+    expect(axisAsked('X axis and Y servo')).toBeNull();
     expect(axisAsked('servo alarm')).toBeNull();
   });
 });
@@ -74,6 +76,14 @@ describe('ranking hits by the axis asked', () => {
     ]);
   });
 
+  it('reads the axis of a passage from its section heading too', () => {
+    const under = [
+      { id: 'y', body: 'Servo amplifier check.', section: 'Y AXIS', by: ['words'] },
+      hits[3]!,
+    ];
+    expect(rankByAxis(under, 'X axis servo').map((h) => h.id)).toEqual(['x', 'y']);
+  });
+
   it('keeps a row found by a code the question named where it is', () => {
     const coded = [hit('y', '4021 Y AXIS SERVO ALARM', ['code']), ...hits.slice(1)];
     expect(rankByAxis(coded, 'X axis servo 4021')[0]!.id).toBe('y');
@@ -102,6 +112,7 @@ describe('shop-floor words written in Gujarati, Hindi or Hinglish', () => {
       'low',
     ]);
     expect(loanwordsIn('સ્પિન્ડલનું મોટર ગરમ છે')).toEqual(['spindle', 'motor']);
+    expect(loanwordsIn('आवाजाही बंद है')).toEqual([]);
   });
 
   it('reads a few Hinglish words, but not "kam", which also means work', () => {
@@ -111,7 +122,7 @@ describe('shop-floor words written in Gujarati, Hindi or Hinglish', () => {
 
   it('leaves an English question as it is', () => {
     expect(withLoanwords('spindle oil level low')).toBe('spindle oil level low');
-    expect(withLoanwords('X અક્ષ સર્વો એલાર્મ')).toBe('X અક્ષ સર્વો એલાર્મ servo alarm');
+    expect(withLoanwords('X અક્ષ સર્વો એલાર્મ')).toBe('servo alarm X અક્ષ સર્વો એલાર્મ');
   });
 
   it('puts the English words where the plant word pairs can find them', () => {
