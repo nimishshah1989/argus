@@ -2,7 +2,7 @@
  * Shop-floor words that mechanics write in Gujarati or Hindi letters (or Hinglish) while the manual prints them in
  * English: "સ્પિન્ડલ ઓઇલ લેવલ ઓછું" is "spindle oil level low". Word search reads Latin letters only, so without this
  * a Gujarati or Hindi question is found by meaning alone, which ranks close rows alike (ADR 0474). The English words
- * are added for word search and for the plant's word pairs; the question itself is not changed.
+ * are put before the question for word search and for the plant's word pairs; the question itself is not changed.
  */
 
 /** English word, then how it is written in Gujarati and Devanagari letters, and in Hinglish where it differs. */
@@ -53,8 +53,17 @@ const BY_SPELLING = new Map<string, string>(
     spellings.map((s) => [s.normalize('NFC'), english] as const),
   ),
 );
-/** Spellings long enough to be found with an ending stuck on ("સ્પિન્ડલનું", "मोटरमें"); short ones only whole. */
-const STEMS = [...BY_SPELLING.entries()].filter(([s]) => s.length >= 4);
+/** Gujarati endings written onto the word ("સ્પિન્ડલનું", "ટાંકીમાં"); any other longer word is a different word. */
+const ENDINGS = ['નું', 'ની', 'નો', 'ના', 'નાં', 'માં', 'થી', 'ને'];
+
+const englishOf = (token: string): string | undefined => {
+  const whole = BY_SPELLING.get(token);
+  if (whole !== undefined) return whole;
+  const ending = ENDINGS.find(
+    (e) => token.endsWith(e) && BY_SPELLING.has(token.slice(0, -e.length)),
+  );
+  return ending === undefined ? undefined : BY_SPELLING.get(token.slice(0, -ending.length));
+};
 
 /** The English shop-floor words a question writes in Gujarati, Devanagari or Hinglish, each once, in order. */
 export function loanwordsIn(text: string): string[] {
@@ -64,8 +73,7 @@ export function loanwordsIn(text: string): string[] {
     .toLowerCase()
     .split(/[^\p{L}\p{M}\p{N}]+/u)) {
     if (token === '') continue;
-    const english =
-      BY_SPELLING.get(token) ?? STEMS.find(([s]) => token.startsWith(s) && !/^[a-z]/.test(s))?.[1];
+    const english = englishOf(token);
     if (english !== undefined && !found.includes(english)) found.push(english);
   }
   return found;
@@ -74,5 +82,5 @@ export function loanwordsIn(text: string): string[] {
 /** The question with its shop-floor words added in English, or the question itself when it has none. */
 export function withLoanwords(text: string): string {
   const words = loanwordsIn(text);
-  return words.length === 0 ? text : `${text} ${words.join(' ')}`;
+  return words.length === 0 ? text : `${words.join(' ')} ${text}`;
 }

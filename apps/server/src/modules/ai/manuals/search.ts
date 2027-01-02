@@ -82,7 +82,7 @@ export async function searchLibrary(
       byWords: byWords.map((h) => h.id),
       byMeaning: byMeaning.map((h) => h.id),
     },
-    Math.max(limit, EACH * 2),
+    Math.max(limit, EACH * 2 + byCode.length),
   );
   const codeIds = new Set(byCode.map((h) => h.id));
   const wordIds = new Set(byWords.map((h) => h.id));

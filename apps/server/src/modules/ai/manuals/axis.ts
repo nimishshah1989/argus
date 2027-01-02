@@ -7,10 +7,11 @@
 /** One or more axis letters before the word axis: "X AXIS", "X-axis", "XAXIS", "X/Y/Z AXIS", "X, Y AXES". */
 const AXES_BEFORE =
   /(?<![A-Z0-9])([XYZABCUVW](?:\s*[,/&]\s*[XYZABCUVW]|\s+AND\s+[XYZABCUVW])*)\s*-?\s*AX(?:IS|ES)\b/g;
-/** The letter after the word axis: "axis X", "axis-Y". */
-const AXIS_AFTER = /\bAX(?:IS|ES)\s*-?\s*([XYZABCUVW])(?![A-Z0-9])/g;
+/** The letter after the word axis: "axis X", "axis-Y", and the second letter of "X axis and Y". */
+const AXIS_AFTER = /\bAX(?:IS|ES)\s*-?\s*(?:(?:AND|[,/&])\s*)?([XYZABCUVW])(?![A-Z0-9])/g;
 /** Hindi and Gujarati words for axis after the letter, as a mechanic may type them. */
-const AXIS_LOCAL = /(?<![A-Z0-9])([XYZABCUVW])\s*-?\s*(?:अक्ष|ऐक्सिस|एक्सिस|ધરી|એક્સિસ)/g;
+const AXIS_LOCAL =
+  /(?<![A-Z0-9])([XYZABCUVW])\s*-?\s*(?:अक्ष|ऐक्सिस|एक्सिस|ધરી|એક્સિસ)(?![\p{L}\p{M}])/gu;
 
 /** The axis letters a text names, upper case, in order, each once. */
 export function axesIn(text: string): string[] {
@@ -36,15 +37,14 @@ export function axisAsked(question: string): string | null {
  * Hits in the same order, except that when the question names one axis, hits naming only other axes move to the end.
  * Hits found by a code the question named stay where they are.
  */
-export function rankByAxis<T extends { body: string; by: readonly string[] }>(
-  hits: readonly T[],
-  question: string,
-): T[] {
+export function rankByAxis<
+  T extends { body: string; section?: string | null; by: readonly string[] },
+>(hits: readonly T[], question: string): T[] {
   const axis = axisAsked(question);
   if (axis === null) return [...hits];
   const otherAxisOnly = (h: T) => {
     if (h.by.includes('code')) return false;
-    const axes = axesIn(h.body);
+    const axes = axesIn(`${h.section ?? ''}\n${h.body}`);
     return axes.length > 0 && !axes.includes(axis);
   };
   return [...hits.filter((h) => !otherAxisOnly(h)), ...hits.filter(otherAxisOnly)];
