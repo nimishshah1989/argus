@@ -40,6 +40,7 @@ import { codesAsked } from './codes.js';
 import { chunksOf } from './library.js';
 import { manualOf } from './manual-view.js';
 import type { Reader } from './reader.js';
+import { registerReadAgain } from './read-again.js';
 import { BATCH_JOB, EMBED_QUEUE } from './reading-jobs.js';
 import {
   embedQuestion,
@@ -388,4 +389,5 @@ export function registerLibraryRoutes(
   registerCheck(app, config);
   registerWithheld(app, config);
   registerCardRoutes(app, config.pool);
+  registerReadAgain(app, config, reader);
 }

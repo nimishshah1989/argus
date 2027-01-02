@@ -28,6 +28,28 @@ export async function storePages(
   documentId: string,
   pages: StoredPage[],
 ): Promise<void> {
+  await writePages(tx, { tenantId, documentId, keepChecked: false }, pages);
+}
+
+/**
+ * Pages of a manual read again (ADR 0473): as storePages, except that a page a person checked keeps its text and
+ * check, and the new reading of it is dropped.
+ */
+export async function storePagesKeepingChecks(
+  tx: Db,
+  tenantId: string,
+  documentId: string,
+  pages: StoredPage[],
+): Promise<void> {
+  await writePages(tx, { tenantId, documentId, keepChecked: true }, pages);
+}
+
+async function writePages(
+  tx: Db,
+  to: { tenantId: string; documentId: string; keepChecked: boolean },
+  pages: StoredPage[],
+): Promise<void> {
+  const keep = to.keepChecked ? ` WHERE document_page.status <> 'checked'` : '';
   for (const pg of pages) {
     await tx.query(
       `INSERT INTO document_page
@@ -36,10 +58,10 @@ export async function storePages(
        ON CONFLICT (tenant_id, document_id, page) DO UPDATE SET
          kind = EXCLUDED.kind, rotation = EXCLUDED.rotation, confidence = EXCLUDED.confidence, body = EXCLUDED.body,
          codes = EXCLUDED.codes, unsure = EXCLUDED.unsure, status = EXCLUDED.status, image = EXCLUDED.image,
-         image_type = EXCLUDED.image_type, checked_by_login_id = NULL, checked_at = NULL, updated_at = now()`,
+         image_type = EXCLUDED.image_type, checked_by_login_id = NULL, checked_at = NULL, updated_at = now()${keep}`,
       [
-        tenantId,
-        documentId,
+        to.tenantId,
+        to.documentId,
         pg.page,
         pg.kind,
         pg.rotation,
@@ -64,6 +86,19 @@ export async function setProgress(
   await tx.query(
     `UPDATE document SET pages = $3, pages_read = $4, updated_at = now() WHERE tenant_id = $1 AND id = $2`,
     [tenantId, documentId, progress.pages, progress.pagesRead],
+  );
+}
+
+/** Pages with text after a reading again (ADR 0473). */
+export async function setTextPages(
+  tx: Db,
+  tenantId: string,
+  documentId: string,
+  textPages: number,
+): Promise<void> {
+  await tx.query(
+    `UPDATE document SET text_pages = $3, updated_at = now() WHERE tenant_id = $1 AND id = $2`,
+    [tenantId, documentId, textPages],
   );
 }
 

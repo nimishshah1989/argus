@@ -64,6 +64,7 @@ export const manualEn = {
   'manual.set.replaced': 'Replaced',
   'manual.set.progress': '{{read}} of {{pages}} pages',
   'manual.set.starting': 'Starting',
+  'manual.set.again': 'Reading again: {{read}} of {{pages}} pages',
   'manual.set.facts': '{{pages}} pages · {{rows}} alarm and signal rows',
   'manual.set.noMeaning': 'Search by meaning is still being prepared.',
   'manual.kind.troubleshooting': 'Troubleshooting',
@@ -117,4 +118,8 @@ export const manualEn = {
   'manual.admin.hide': 'Hide again',
   'manual.admin.shown': 'Shown to mechanics',
   'manual.admin.back': 'Back to machines',
+  'manual.admin.readAgain': 'Read again',
+  'manual.admin.readAgainLead':
+    'Reads every page again with the latest reader, so codes it was unsure of can be cleared. Plant words, checked pages, hidden rows and checked repair cards stay. Mechanics keep using the manual meanwhile; it takes about a minute for every two pages.',
+  'manual.admin.readingAgain': 'Reading again. Mechanics keep using the manual until it is done.',
 } as const;

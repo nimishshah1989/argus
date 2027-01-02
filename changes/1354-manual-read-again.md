@@ -1,0 +1,1 @@
+A manual's own page (Settings) has a "Read again" button. It reads every page again with the latest reader, so alarm codes the first reading was unsure of can be cleared. The plant's words, checked pages, rows hidden from mechanics and checked repair cards whose wording is unchanged all stay, and mechanics keep using the manual while it is read.

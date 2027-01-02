@@ -31,12 +31,16 @@ export interface DocumentRow {
   codeRows: number;
   rows: number;
   rowsWithVector: number;
+  /** Pages the reader stored (0 for a text PDF, which has none to read again). ADR 0473. */
+  readPages: number;
 }
 
 const COLUMNS = `id, title, make, model, machine_id, file_id, status, problem, pages, text_pages, replaced_at,
   created_at, kind, model_keys, pages_read, words, checked_at,
   (SELECT count(*) FROM document_page p
     WHERE p.tenant_id = document.tenant_id AND p.document_id = document.id AND p.status = 'check')::int AS pages_to_check,
+  (SELECT count(*) FROM document_page p
+    WHERE p.tenant_id = document.tenant_id AND p.document_id = document.id)::int AS read_pages,
   (SELECT count(*) FILTER (WHERE c.restricted) || ',' || count(*) FILTER (WHERE c.code IS NOT NULL) || ','
           || count(*) || ',' || count(c.embedding) FILTER (WHERE NOT c.restricted)
      FROM document_chunk c WHERE c.tenant_id = document.tenant_id AND c.document_id = document.id) AS chunk_counts`;
@@ -54,6 +58,7 @@ const toDocument = (r: Record<string, unknown>): DocumentRow => ({
   textPages: Number(r.text_pages),
   replacedAt: (r.replaced_at as Date | null) ?? null,
   createdAt: r.created_at as Date,
+  readPages: Number(r.read_pages ?? 0),
   ...extraOf(r),
 });
 
@@ -369,4 +374,12 @@ export async function setHelped(
     [tenantId, id, loginId, helped],
   );
   return (result.rowCount ?? 0) > 0;
+}
+
+/** Holds a manual's row until the transaction ends, so two starts of a reading again cannot both pass (ADR 0473). */
+export async function lockDocument(tx: Db, tenantId: string, id: string): Promise<void> {
+  await tx.query('SELECT 1 FROM document WHERE tenant_id = $1 AND id = $2 FOR UPDATE', [
+    tenantId,
+    id,
+  ]);
 }

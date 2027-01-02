@@ -100,6 +100,13 @@ export async function saveWords(id: string, words: Record<string, string>): Prom
   );
 }
 
+/** ADR 0473: read a manual's pages again, keeping words and checks. */
+export async function readAgain(id: string): Promise<Manual> {
+  return manualSchema.parse(
+    await http<unknown>(`/api/v1/manuals/${id}/read-again`, { method: 'POST' }),
+  );
+}
+
 export async function hiddenRows(id: string) {
   return manualWithheldReplySchema.parse(await http<unknown>(`/api/v1/manuals/${id}/withheld`))
     .rows;
