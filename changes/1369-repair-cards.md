@@ -1,0 +1,1 @@
+- Manual alarm rows get repair cards: conditions kept apart from steps, signals with their sign and value, power state, role and hazard per step, shown step by step only once checked on that machine (ADR 0167).
