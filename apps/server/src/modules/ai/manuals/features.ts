@@ -62,7 +62,8 @@ const answerSchema = z
     matches: z.array(z.string()),
     found: z.boolean(),
     safety: z.array(pointSchema).max(5),
-    steps: z.array(pointSchema).max(8),
+    // A little over MAX_STEPS, so one extra step does not throw the whole answer away; grounding keeps at most MAX_STEPS.
+    steps: z.array(pointSchema).max(12),
   })
   .strict();
 export type ManualAnswer = z.infer<typeof answerSchema>;
