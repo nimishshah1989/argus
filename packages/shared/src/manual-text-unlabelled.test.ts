@@ -30,4 +30,11 @@ describe('alarm rows with no steps label', () => {
     expect(row?.cause).toBe('Table down sensor off');
     expect(row?.steps).toEqual(['Check the table down sensor', 'Press RESET key to cancel alarm']);
   });
+
+  it('keeps a signal apart from the value before it when a scan lost one quote mark', () => {
+    const row = alarmParts(
+      '3100 GRIPPER SENSOR ERROR (A9.5) | Cause(s): GRIPPER SENSOR ERROR Troubleshooting: 1. Check gripper left and right same time 1"X21.0=X21.4=1 2. Press RESET key',
+    );
+    expect(row?.steps[0]).toBe('Check gripper left and right same time 1 X21.0=X21.4=1');
+  });
 });
