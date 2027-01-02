@@ -11,7 +11,8 @@ export const CARD_ROLES = ['fitter', 'electrician'] as const;
 export type CardRole = (typeof CARD_ROLES)[number];
 export type CardLang = 'en' | 'zh';
 export type CardStatus = 'read' | 'checked' | 'blocked';
-export type BlockReason = 'codes_unsure' | 'sign_unsure' | 'restricted' | 'interlock' | 'wrong_reported';
+export type BlockReason =
+  'codes_unsure' | 'sign_unsure' | 'restricted' | 'interlock' | 'wrong_reported';
 
 /** A signal as a line names it: X20.1 expected = 1. A value the scan dropped is unknown (null), never 1. */
 export interface SignalExpect {
@@ -90,12 +91,18 @@ export function signalsIn(text: string): SignalExpect[] {
 const GROUP = /^\s*(\d{2,3})\s*tools?\s*:\s*/i;
 /** A line that tells someone to do something starts with what to do. */
 const ACTION =
-  /^(?:please\s+)?(check|confirm|inspect|replace|change|adjust|clean|press|reset|turn|tighten|loosen|measure|make sure|ensure|lubricate|grease|release|move|set|repair|restart|remove|install|verify|call|contact|open|refill|fill|top up|test|bypass|jumper|drain|switch|power|re-?\w+|wait|rotate|push|pull|jog|manually|use|correct|add|supply|increase|decrease|modify)\b/i;
+  /^(?:please\s+)?(check|confirm|inspect|replace|change|adjust|clean|press|reset|turn|tighten|loosen|measure|make sure|ensure|lubricate|grease|release|move|set|repair|restart|remove|install|verify|call|contact|open|refill|fill|top up|test|bypass|jumper|drain|switch|power|reconnect|reinstall|reseat|refit|re-?tighten|re-?check|wait|rotate|push|pull|jog|manually|use|correct|add|supply|increase|decrease|modify)\b/i;
 
 function line(text: string, lang: CardLang, translated: boolean): CardLine {
   const g = GROUP.exec(text);
   const body = (g ? text.slice(g[0].length) : text).trim();
-  return { text: body, group: g ? `${g[1]} tools` : null, lang, translated, signals: signalsIn(body) };
+  return {
+    text: body,
+    group: g ? `${g[1]} tools` : null,
+    lang,
+    translated,
+    signals: signalsIn(body),
+  };
 }
 
 const step = (l: CardLine): CardStep => ({ ...l, power: null, role: null, hazard: null });
@@ -127,7 +134,9 @@ export function cardFromAlarm(
 
 /** True when a person has set power state, role and hazard on every step (a card with no steps has nothing to set). */
 export function isChecked(card: AlarmCard): boolean {
-  return card.steps.every((s) => s.power !== null && s.role !== null && (s.hazard ?? '').trim() !== '');
+  return card.steps.every(
+    (s) => s.power !== null && s.role !== null && (s.hazard ?? '').trim() !== '',
+  );
 }
 
 // Kept in step with apps/server/src/modules/ai/manuals/safety.ts (ADR 0166): a guard named with a word that switches it
@@ -135,22 +144,30 @@ export function isChecked(card: AlarmCard): boolean {
 const GUARD =
   /\b(interlock|inter-lock|door switch|door|guard|safety|light curtain|overtravel|over travel|over-travel|limit switch|emergency stop|e-stop)\b/i;
 const SWITCH_OFF =
-  /\b(disable[ds]?|disabling|invalid|invalidate[ds]?|bypass(?:ed|ing)?|ignore[ds]?|defeat(?:ed)?|jumper(?:ed)?|short(?:ed)? (?:the|out)|override|force[ds]?|(?:switch|turn)(?:ed|ing|s)? off|deactivat(?:e|ed|es|ing))\b/i;
+  /\b(disable[ds]?|disabling|invalid|invalidate[ds]?|ineffective|bypass(?:ed|ing)?|cancel(?:led|s)? the (?:check|detection)|ignore[ds]?|defeat(?:ed)?|jumper(?:ed)?|short(?:ed)? (?:the|out)|override|force[ds]?|(?:switch|turn)(?:ed|ing|s)? off|deactivat(?:e|ed|es|ing))\b/i;
 
-/** Why a card may not be shown until a person releases it; empty when nothing blocks it. */
+/**
+ * Why a card may not be shown until a person releases it; empty when nothing blocks it. `unsure` is the page's codes
+ * only one reader saw; `unsureSigns` the codes whose = or ≠ the two readers read differently.
+ */
 export function blockReasons(
   card: AlarmCard,
-  page: { unsure: readonly string[]; restricted: boolean },
+  page: { unsure: readonly string[]; unsureSigns?: readonly string[]; restricted: boolean },
 ): BlockReason[] {
   const reasons: BlockReason[] = [];
   if (page.restricted) reasons.push('restricted');
-  const all = [card.meaning ?? '', ...card.conditions.map((c) => c.text), ...card.steps.map((s) => s.text)];
+  const all = [
+    card.meaning ?? '',
+    ...card.conditions.map((c) => c.text),
+    ...card.steps.map((s) => s.text),
+  ];
   const codes = new Set([
     ...card.meaningSignals.map((s) => s.code),
     ...card.conditions.flatMap((c) => c.signals.map((s) => s.code)),
     ...card.steps.flatMap((s) => s.signals.map((x) => x.code)),
   ]);
-  if (page.unsure.some((c) => codes.has(c))) reasons.push('codes_unsure');
+  if (page.unsure.some((c) => c === card.code || codes.has(c))) reasons.push('codes_unsure');
+  if ((page.unsureSigns ?? []).some((c) => codes.has(c))) reasons.push('sign_unsure');
   if (all.some((t) => GUARD.test(t) && SWITCH_OFF.test(t))) reasons.push('interlock');
   return reasons;
 }

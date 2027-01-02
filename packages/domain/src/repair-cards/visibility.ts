@@ -1,4 +1,11 @@
-import { isChecked, type AlarmCard, type CardLine, type CardRole, type CardStep, type CardStatus } from './card.js';
+import {
+  isChecked,
+  type AlarmCard,
+  type CardLine,
+  type CardRole,
+  type CardStep,
+  type CardStatus,
+} from './card.js';
 
 /** A step a person may not do, shown as who to call instead of its text. */
 export interface CallStep {
@@ -31,7 +38,15 @@ export function visibleCard(
 ): VisibleCard {
   const head = { code: card.code, title: card.title, page: card.page };
   if (state.status === 'blocked') {
-    return { ...head, meaning: null, conditions: [], steps: [], blocked: true, unchecked: false, notCheckedHere: false };
+    return {
+      ...head,
+      meaning: null,
+      conditions: [],
+      steps: [],
+      blocked: true,
+      unchecked: false,
+      notCheckedHere: false,
+    };
   }
   const here = viewer.machineId !== null && state.machineIds.includes(viewer.machineId);
   const ready = state.status === 'checked' && here && isChecked(card);
