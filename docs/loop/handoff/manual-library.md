@@ -38,3 +38,11 @@
 - Fix: a reader timeout (`slow`) asks for the same pages in halves; a single page still too slow is stored as not read (scan, confidence 0, no text, status check; `isUnreadPage`), and reading goes on one page at a time, growing back to the full batch. Settings shows it as not read and takes its typed text without a picture.
 - When the worker starts, `resumeStalled` sends again the newest reading or vector job of a manual whose last job failed for good, so a manual picks up where it stopped after a release. Tests: `apps/server/test/manual-slow-pages.test.ts`, `apps/server/test/manual-resume.test.ts` (plan branch `plan/manual-read-timeout-seed`).
 - Cosmos: ai.monthlyCapUsd = 10 (set through the app). ai.consent still waits on Cosmos's signed letter, its signing date and the admin who received it.
+
+## Follow-up (2 Jan 2027): vectors never finished on Cosmos
+
+- Both manuals were read (Electrical 189/189, Troubleshooting 90/90), but Troubleshooting had 0 of 231 rows with a vector and Electrical 0 of 164. Every `document.embed` job failed 20 times with "reader unreachable: TimeoutError" while the reader sat at 100% CPU. So Hindi and Gujarati search stayed off.
+- Cause: one call sent 32 passages of up to 512 tokens and waited 8 s + 2 s per passage (72 s). On one reader CPU, 32 passages take longer than that. The worker gave up, and the reader kept working on the abandoned call, holding the embedder lock for the next try.
+- Fix: 8 passages per call and 10 s of wait per passage (88 s). No test pins the batch size. After release, re-save a manual's words (PATCH /api/v1/manuals/:id with the same words) or wait for `resumeStalled` to send the failed job again.
+- Unverified: the real time per passage on Cosmos (about 3 s is inferred from the 72 s failures, not measured).
+- Cosmos consent: recorded from Nimish's written confirmation of 2 Jan 2027, with a one-page record in place of the signed letter, which we have not seen (`/mnt/project-files/manuals-release/consent-confirmation-record-cosmos.pdf`). Replace it with the signed letter when it arrives.

@@ -2,7 +2,7 @@
 the server sends a manual's PDF and gets the pages back, or sends text and gets meaning vectors back.
 
   GET  /health                          -> {"ok": true, "embedModel": "bge-m3-int8", "dim": 1024}
-  POST /embed   {"texts": [...]}        -> {"model": ..., "dim": 1024, "vectors": [[...], ...]}   (at most 64 texts)
+  POST /embed   {"texts": [...], "budgetS"?}  -> {"model": ..., "dim": 1024, "vectors": [[...], ...]}   (at most 64 texts)
   POST /read?first=1&last=20  (PDF)     -> {"pages": N, "readings": [...]}                        (at most 40 pages)
 
 Every call but /health needs the header `x-reader-token` equal to READER_TOKEN when that is set.
@@ -17,6 +17,7 @@ import multiprocessing as mp
 import os
 import tempfile
 import threading
+import time
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from pydantic import BaseModel, Field
@@ -55,12 +56,19 @@ def health() -> dict:
 
 class EmbedBody(BaseModel):
     texts: list[str] = Field(min_length=1, max_length=64)
+    # Seconds the caller will wait; past it the reader stops and answers 504 instead of working for nobody.
+    budgetS: float | None = Field(default=None, gt=0, le=900)
 
 
 @app.post("/embed", dependencies=[Depends(_token)])
 def embed(body: EmbedBody) -> dict:
     texts = [t[:8000] for t in body.texts]
-    return {"model": MODEL_NAME, "dim": DIM, "vectors": embedder().encode(texts)}
+    deadline = None if body.budgetS is None else time.monotonic() + body.budgetS
+    try:
+        vectors = embedder().encode(texts, deadline=deadline)
+    except TimeoutError:
+        raise HTTPException(status_code=504, detail="embed took too long") from None
+    return {"model": MODEL_NAME, "dim": DIM, "vectors": vectors}
 
 
 def _child(path: str, first: int, last: int, out: mp.Queue) -> None:
