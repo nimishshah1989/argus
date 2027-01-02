@@ -88,6 +88,11 @@ export function codeRows(markdown: string): CodeRow[] {
     const row = rowOf(line);
     return row ? [row] : [];
   });
+  return mendSlips(rows);
+}
+
+/** `slipBack` over rows in reading order, also across pages (the rows of a whole manual). */
+export function mendSlips<T extends CodeRow>(rows: T[]): T[] {
   rows.forEach((row, i) => {
     const before = rows[i - 1];
     if (row.kind === 'alarm' && before?.kind === 'alarm') slipBack(before, row);
@@ -107,7 +112,7 @@ function slipBack(before: CodeRow, row: CodeRow): void {
   const cause = /發生原因|Causes?\s*\(?s?\)?\s*:/i.exec(body);
   if (!cause || cause.index === 0) return;
   const lead = body.slice(0, cause.index);
-  if (!/^\s*\d{1,2}\s*[.:](?!\d)\s*[A-Za-z]{2,}/.test(lead)) return;
+  if (!/^\s*\d{1,2}\s*[.:：](?!\d)\s*[A-Za-z]{2,}/.test(lead)) return;
   before.body = `${before.body} ${lead.trim()}`.slice(0, MAX_ROW);
   row.body = `${head} | ${body.slice(cause.index)}`;
 }

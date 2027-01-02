@@ -161,7 +161,7 @@ export function alarmParts(text: string): AlarmParts | null {
   const marked = text.replace(ZH_STEPS, ` ${ZH_MARK} `);
   const flat = englishOf(marked)
     .replace(/\n/g, ' ')
-    .replace(/(^|\s)(\d{1,2})\s*\.\s*(\d{2,3})\s*TOOLS?\b\s*:?/gi, '$1$2. ($3-tool magazine) ');
+    .replace(/(^|[\s:])(\d{1,2})\s*\.\s*(\d{2,3})\s*TOOLS?\b\s*:?/gi, '$1$2. ($3-tool magazine) ');
   const head = ALARM_HEAD.exec(flat);
   if (!head) return null;
   const { cause, steps } = bodyOf(flat.slice(head[0].length));

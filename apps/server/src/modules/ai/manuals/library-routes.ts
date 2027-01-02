@@ -311,7 +311,8 @@ function registerCheck(app: FastifyInstance, config: AppConfig): void {
         });
         if (!ok) return null;
         // New word pairs change what each passage's vector holds.
-        if (words !== undefined) await recut(config, tx, { tenantId: ctx.tenantId, id }, false);
+        // Saving words also cuts the rows again, so a reading fix reaches a manual read before it (2 Jan 2027).
+        if (words !== undefined) await recut(config, tx, { tenantId: ctx.tenantId, id }, true);
         return documentById(tx, ctx.tenantId, id);
       });
       if (!doc) return reply.code(404).send(apiError('not_found', 'Unknown manual', 'id'));

@@ -2,7 +2,7 @@
  * Pure rules for the manual library (ADR 0166): from pages as read to the rows that are searched, the check a page
  * waits on, the plant's word pairs, and the merge of word search and meaning search.
  */
-import { codeRows, compareReaders } from './codes.js';
+import { codeRows, compareReaders, mendSlips } from './codes.js';
 import { passagesOf } from './passages.js';
 import { isRestricted } from './safety.js';
 
@@ -36,18 +36,20 @@ export function chunksOf(pages: readonly PageText[]): LibraryChunk[] {
     restricted: isRestricted(`${p.section ?? ''}\n${p.body}`),
   }));
   const sorted = [...pages].sort((a, b) => a.page - b.page);
-  for (const p of sorted) {
-    for (const row of codeRows(p.body)) {
-      chunks.push({
-        page: p.page,
-        seq: chunks.length,
-        kind: row.kind,
-        code: row.code,
-        section: row.title,
-        body: row.body,
-        restricted: isRestricted(row.body),
-      });
-    }
+  // A step can slip into the next alarm's row on the next page too: mend over the whole manual.
+  const rows = mendSlips(
+    sorted.flatMap((p) => codeRows(p.body).map((row) => ({ ...row, page: p.page }))),
+  );
+  for (const row of rows) {
+    chunks.push({
+      page: row.page,
+      seq: chunks.length,
+      kind: row.kind,
+      code: row.code,
+      section: row.title,
+      body: row.body,
+      restricted: isRestricted(row.body),
+    });
   }
   return chunks;
 }
