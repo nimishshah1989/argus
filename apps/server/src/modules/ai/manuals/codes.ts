@@ -47,8 +47,16 @@ export function compareReaders(
  */
 function seenAnywhere(upper: string, code: string): boolean {
   const body = code.replace(/[.:]/g, (m) => `\\s?\\${m}\\s?`);
-  return new RegExp(`(?<![A-Z0-9.])${body}(?![0-9A-Z])`).test(upper);
+  if (new RegExp(`(?<![A-Z0-9.])${body}(?![0-9A-Z])`).test(upper)) return true;
+  // Tesseract reads "≠1" after a signal as "41" or "#1" fused to it ("X14.741") and glues letters in front
+  // ("GHIX1.0=1"); measured on Cosmos, 2 Jan 2027. The signal's own digits still have to stand apart from others.
+  return (
+    SIGNAL_CODE.test(code) &&
+    new RegExp(`(?<![0-9.])${body}(?:[#≠=4]\\s?[01])?(?![0-9A-Z])`).test(upper)
+  );
 }
+
+const SIGNAL_CODE = /^[XYFGR]\d{1,4}\.\d$/;
 
 export interface CodeRow {
   kind: 'alarm' | 'signal';

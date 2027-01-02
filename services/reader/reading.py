@@ -119,7 +119,10 @@ def read_pages(path: str, first: int, last: int) -> list[dict]:
             readings.append(asdict(PageReading(n, "text", 0, None, layer[n], None, *(picture or (None, None)))))
             continue
         md = markdown.get(n, "")
-        second = pytesseract.image_to_string(img, lang="eng", config="--psm 3")
+        # Sparse text: with --psm 3 Tesseract skipped the code column of the alarm tables (0 of 58 alarm numbers found on
+        # Cosmos's Troubleshooting manual, 57 with --psm 11; 2 Jan 2027). Only the main reader's codes are checked
+        # against it, so extra words it finds do no harm.
+        second = pytesseract.image_to_string(img, lang="eng", config="--psm 11")
         if _readable(md) < MIN_TEXT_CHARS:
             kind = "blank" if _readable(second) < 10 and _readable(md) < 10 else "drawing"
         else:

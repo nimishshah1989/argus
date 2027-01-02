@@ -1,0 +1,1 @@
+Ask the manual: the second reader now finds the alarm numbers in alarm tables (Tesseract sparse-text mode) and a signal with a fused "≠1" counts as seen, so far fewer repair cards are blocked as unsure.
