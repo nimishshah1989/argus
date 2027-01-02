@@ -8,7 +8,9 @@ import {
   isChecked,
   type AlarmCard,
   type BlockReason,
+  type CardRole,
   type CardStatus,
+  type PowerState,
 } from '@uptimo/domain/repair-cards';
 import { alarmParts, wordShare } from '@uptimo/shared/manual-text';
 import type { LibraryChunk } from './library.js';
@@ -80,4 +82,25 @@ export function cardOf(
       checkedAt: same.checkedAt,
     };
   return { ...NONE, card: fresh };
+}
+
+/**
+ * The card with a person's safety settings on its steps, in order; null when the check does not name every step
+ * exactly once (a card read again since the screen opened has different steps).
+ */
+export function withCheck(
+  card: AlarmCard,
+  steps: readonly { power: PowerState; role: CardRole; hazard: string }[],
+): AlarmCard | null {
+  if (steps.length !== card.steps.length) return null;
+  const checked = {
+    ...card,
+    steps: card.steps.map((s, i) => ({
+      ...s,
+      power: steps[i]!.power,
+      role: steps[i]!.role,
+      hazard: steps[i]!.hazard.trim(),
+    })),
+  };
+  return isChecked(checked) ? checked : null;
 }
