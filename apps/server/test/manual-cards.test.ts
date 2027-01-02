@@ -25,6 +25,17 @@ describe('the card written for a cut row', () => {
     expect(k.card?.conditions).toHaveLength(1);
   });
 
+  it('writes none for a garbled row that has only a title', () => {
+    const garbled = '| 1015 T CODE NO (A1.0) | sh / dis / ic / ne / it / an / 0 / 1 |';
+    expect(cardOf({ ...alarm, code: '1015', body: garbled }, []).card).toBeNull();
+  });
+
+  it('writes a card for a short real row with no cause or steps', () => {
+    const short =
+      '| 2105 PALLET CLAMP FAULT (A4.2) | Clamp switch X7.4 not made | Clean and check the clamp switch |';
+    expect(cardOf({ ...alarm, code: '2105', body: short }, []).card?.code).toBe('2105');
+  });
+
   it('blocks the card when a signal on its page was seen by one reader only', () => {
     expect(cardOf(alarm, ['X21.4'])).toMatchObject({
       status: 'blocked',
