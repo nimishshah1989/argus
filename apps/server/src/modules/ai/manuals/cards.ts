@@ -10,7 +10,7 @@ import {
   type BlockReason,
   type CardStatus,
 } from '@uptimo/domain/repair-cards';
-import { alarmParts } from '@uptimo/shared/manual-text';
+import { alarmParts, wordShare } from '@uptimo/shared/manual-text';
 import type { LibraryChunk } from './library.js';
 
 export interface ChunkCard {
@@ -31,6 +31,9 @@ export interface CheckedBefore {
   checkedAt: string | null;
 }
 
+/** Below this share of real words a row with no cause and no steps is a garbled scan, not an alarm (as shownRows). */
+export const MIN_WORDS = 0.45;
+
 const NONE: ChunkCard = {
   card: null,
   status: 'read',
@@ -49,7 +52,7 @@ const words = (card: AlarmCard): string =>
   });
 
 /**
- * The card for one cut row: none for a passage or signal row, or an alarm row the reader could not split. A card
+ * The card for one cut row: none for a passage or signal row, an alarm row the reader could not split, or a garbled row with only a title. A card
  * whose words match one a person checked before takes that card's safety settings and machines; anything new starts
  * unchecked. A blocked card is never checked, whatever was checked before.
  */
@@ -61,6 +64,8 @@ export function cardOf(
   if (chunk.kind !== 'alarm') return NONE;
   const row = alarmParts(chunk.body);
   if (!row) return NONE;
+  if (row.cause === null && row.steps.length === 0 && wordShare(chunk.body) < MIN_WORDS)
+    return NONE;
   const fresh = cardFromAlarm(row, { page: chunk.page });
   const blocked = blockReasons(fresh, { unsure, restricted: chunk.restricted });
   if (blocked.length > 0) return { ...NONE, card: fresh, status: 'blocked', blocked };
