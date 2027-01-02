@@ -13,7 +13,7 @@ page's nameplate card (milling machines only; lathes later).
 | Tool list with diameters                  | simulation | same    | Tools table from the program's tool changes; diameter from its heading only when named     |
 | Machine limits                            | simulation | more    | X/Y travel and top spindle speed from the model's confirmed specs; missing = not known     |
 | Raw block                                 | simulation | same    | Optional block X/Y/Z from and to; rapids into it are errors                                |
-| Cycle time, time per tool                 | simulation | same    | Run time tile; Time per tool table (cutting, moving, tool change)                          |
+| Cycle time, time per tool                 | simulation | same    | Run time tile; Time per tool table (program note, cutting, total)                          |
 | Tool path drawing                         | simulation | partial | Path seen from above, rapids dashed apart from cuts; the 3D view is a later step           |
 | Stops for inspection (M00/M01 with notes) | simulation | same    | Stops list with the program's note for each                                                |
 | QC record (CSV)                           | simulation | later   | Job card step: inspection values are recorded against the stops                            |

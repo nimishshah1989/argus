@@ -57,6 +57,7 @@ import { emergencyGu } from './emergency.gu.js';
 import { setupGu } from './setup.gu.js';
 import { servicesGu } from './services.gu.js';
 import { travelGu } from './travel.gu.js';
+import { programCheckGu } from './program-check.gu.js';
 import { setupColumnsGu } from './setup-columns.gu.js';
 import { setupWorkbookGu } from './setup-workbook.gu.js';
 import { setupSheetGu } from './setup-sheet.gu.js';
@@ -172,6 +173,7 @@ export const gu = {
   ...setupGu,
   ...servicesGu,
   ...travelGu,
+  ...programCheckGu,
   ...setupColumnsGu,
   ...setupWorkbookGu,
   ...setupSheetGu,
