@@ -112,3 +112,5 @@ Adds one button and its drawer form; every row above is unchanged.
 - 29 Dec (design sweep, polish only): dates print one way, as the tables do ("05-Jan-2027"; "Tue 05-Jan-2027" where the plant plans by the day). Nothing moved or removed.
 - Design sweep round 3, 29 Dec: the load figures read "kVA" (was "KVA"). The register pages keep "KVA" as the answer key prints it.
 - 30 Dec (Nimish asked in the project thread): Uptime takes the Floor area card's place in the key figures row: the share of the window's production hours (profile hours a year ÷ 365 a day, from the window start or purchase date, months with no records left out) not lost to breakdowns, ranked among machines, opening the breakdowns it comes from; "—" with "Not tracked in the breakdown log" when the machine has none. Floor area is still on the Footprint page.
+- 2 Jan 2027 (S98, ADR 0491): on a milling machine (VMC, HMC, machining centre, milling machine; not lathes), the nameplate card
+  has a "Check a CNC program" button that opens the program check for this machine. Nothing was removed.
