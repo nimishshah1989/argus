@@ -17,7 +17,11 @@ function tidy(text: string): string {
     .replace(/(\p{L})'(?=\s|$)/gu, '$1')
     .replace(/"\s*([^"\n]{1,40}?)\s*"/g, ' "$1" ');
   // A quote left without its pair is a scan mark.
-  if ((t.match(/"/g)?.length ?? 0) % 2 === 1) t = t.replace(/(?<=\p{L})"|"(?=\p{L})/u, '');
+  // Between a value and a signal ('1"X15.0') it leaves a space, so the two stay apart.
+  if ((t.match(/"/g)?.length ?? 0) % 2 === 1)
+    t = t.replace(/(?<=\p{L})"|"(?=\p{L})/u, (_m, at: number) =>
+      /\d/.test(t[at - 1] ?? '') ? ' ' : '',
+    );
   return t
     .replace(/[ \t]+/g, ' ')
     .replace(/\s+([.,;:)])/g, '$1')
