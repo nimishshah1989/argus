@@ -18,13 +18,16 @@ Two searches on the live FMH-500 Troubleshooting manual went wrong:
 
 ## Decision
 
-1. **When a question names exactly one axis** ("X axis", "axis X", "X-axis", "X अक्ष", "X ધરી"), rows that name only
+1. **When a question names exactly one axis** ("X axis", "axis X", "X-axis", "X अक्ष", "X ધરી"; "X axis and Y" names two), rows that name only
    other axes move after the rest. Nothing is dropped, and rows found by a code the question names stay where they
    are. The reordering happens before the list is cut to the passages shown, so the right axis can come up from below.
 2. **Shop-floor words in Gujarati and Devanagari letters** (spindle, oil, level, low, servo, axis, alarm, pallet and
-   about 40 more), and a few Hinglish words (tel, zyada, awaz), add their English word to the question for word search
+   about 30 more), and a few Hinglish words (tel, zyada, awaz), add their English word to the question for word search
    and for the plant's word pairs. The question itself, its meaning vector and the answer language do not change.
-   "kam" is left out in Latin letters because it also means "work" ("kam nahi kar raha").
+   "kam" is left out in Latin letters because it also means "work" ("kam nahi kar raha"). A word with a Gujarati
+   ending stuck on ("સ્પિન્ડલનું") counts only for the usual endings (નું, ની, નો, ના, નાં, માં, થી, ને), so a longer word
+   that merely starts the same way does not. The English words go before the question, so a long question cannot
+   push them past the 24-word limit.
 3. The list lives in code (`apps/server/src/modules/ai/manuals/loanwords.ts`) because it is the same for every plant.
    Plant-specific words ("spindle oil" meaning the lubricant tank) stay in the plant's word pairs on the manual's page.
 
