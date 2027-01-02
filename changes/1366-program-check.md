@@ -1,0 +1,1 @@
+Check a CNC program: a milling machine's page now has a button that checks any CNC program against that machine before a setter runs it: run time, tools, travel and speed limits, rapids into the raw block, the path from above, the stops with their inspection notes, and time per tool. The program stays in the browser; nothing is sent or saved.
