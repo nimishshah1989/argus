@@ -125,6 +125,10 @@ const PmDatesRoute = page(() => import('./screens/v2/pm-dates/View.js'), 'PmDate
 const PmAnalysisRoute = page(() => import('./screens/v2/pm-analysis/View.js'), 'PmAnalysisRoute');
 const CapacityRoute = page(() => import('./screens/v2/capacity/View.js'), 'CapacityRoute');
 const ModelRoute = page(() => import('./screens/v2/capacity/ModelPage.js'), 'ModelRoute');
+const ProgramCheckRoute = page(
+  () => import('./screens/v2/program-check/Page.js'),
+  'ProgramCheckRoute',
+);
 const ChatRoute = page(() => import('./screens/v2/chat/View.js'), 'ChatRoute');
 const SparesRoute = page(() => import('./screens/v2/spares/View.js'), 'SparesRoute');
 const EmergencyRoute = page(() => import('./screens/v2/emergency/LogView.js'), 'EmergencyRoute');
@@ -193,6 +197,14 @@ const MANUAL_ROUTES = (
   </>
 );
 
+// A machine's page, and the check of a CNC program against that machine (ADR 0491).
+const MACHINE_ROUTES = (
+  <>
+    <Route path="/analytics/machines/:id" element={<MachinePageRoute />} />
+    <Route path="/analytics/machines/:id/program" element={<ProgramCheckRoute />} />
+  </>
+);
+
 export function App() {
   const location = useLocation();
   usePrefetchPages();
@@ -227,7 +239,7 @@ export function App() {
           <Route path="/analytics/today/action-center" element={<ActionCenterRoute />} />
           <Route path="/analytics/today/dashboards" element={<DashboardsRoute />} />
           <Route path="/analytics/today/drill/:kind" element={<TodayDrillRoute />} />
-          <Route path="/analytics/machines/:id" element={<MachinePageRoute />} />
+          {MACHINE_ROUTES}
           <Route path="/analytics/planner" element={<PlannerRoute />} />
           <Route path="/spares" element={<SparesRoute />} />
           <Route path="/analytics/work-flow" element={<WorkFlowRoute />} />

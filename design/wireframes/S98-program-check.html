@@ -1,0 +1,29 @@
+<!-- Wireframe for S98 "Check a CNC program" (ADR 0491). Per Nimish's rule these are pictures of the running app with the
+real Uptimo kit, not drawings. Invented data: demo company, demo machine VC-01, and the invented test plate TP-01
+(program O2001), which is no plant's part. The page sits on a milling machine's own page (no new menu item); the
+program stays in the browser, nothing is sent or saved. -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>S98 Check a CNC program</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="wf.css">
+<style>
+.shots{display:flex;flex-direction:column;gap:28px;padding:18px 24px}
+figure{margin:0}
+figure img{max-width:100%;border:1px solid var(--color-v2-line);border-radius:8px}
+figcaption{margin-top:6px;color:var(--color-v2-ink-3)}
+.phone{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.phone img{width:360px}
+</style></head><body><div class="shots">
+<h1>S98 Check a CNC program (Machines › a milling machine › Check a CNC program)</h1>
+<figure><img src="S98/01-machine-button.jpg" alt="Machine page with the button"><figcaption>1. A milling machine's page (VMC, HMC, machining centre) has "Check a CNC program" on its nameplate card. Lathes and turning centres do not: the engine reads milling programs only.</figcaption></figure>
+<figure><img src="S98/02-empty.jpg" alt="Empty check page"><figcaption>2. The page before a program: paste or open the file; "The program stays on this computer. Nothing is sent or saved." The machine card shows the model's confirmed specs (travel, top spindle speed) with a link to the model.</figcaption></figure>
+<figure><img src="S98/03-checked-inputs.jpg" alt="Program, machine, raw block and tools"><figcaption>3. After Check: controller, what the tap F means (per minute or thread pitch), rapid and tool change as starting values, the raw block (optional), and every tool the program changes to with its own heading; a diameter read from the heading says "check it", a tool without one is not checked.</figcaption></figure>
+<figure><img src="S98/04-checked-results.jpg" alt="Result, findings, path, stops and times"><figcaption>4. The result: run time, errors, warnings, notices and the verdict line; what the check found, worst first, each with its program line; the path from above (cuts solid, rapids dashed, raw block shaded); the stops (M00, M01, M30) with their notes, the setter's inspection points; time per tool with the program's note and a total.</figcaption></figure>
+<figure><img src="S98/05-per-minute-result.jpg" alt="Tap F read per minute"><figcaption>5. The same program with the tap F read per minute: the tap line is an error (1.5 mm/min) and the run time goes from 30 min to 3 h 52 min. A blank diameter is a warning to fill in, not an error in the program.</figcaption></figure>
+<div class="phone">
+<img src="S98/06-phone-1.jpg" alt="Phone, program and machine">
+<img src="S98/07-phone-2.jpg" alt="Phone, tools">
+<img src="S98/08-phone-3.jpg" alt="Phone, result and findings">
+<img src="S98/09-phone-4.jpg" alt="Phone, path, stops and times">
+</div>
+<p>6. Phone: the same page, tables as cards, no sideways scroll.</p>
+</div></body></html>
