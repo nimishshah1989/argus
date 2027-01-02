@@ -28,11 +28,11 @@ first: a fault, its conditions, its checks and remedies, who may do them, and wh
 3. **Safety on every step, set by a person.** Each step has a power state (locked out, powered with guards closed,
    powered with a guard open under supervision), a role (fitter or electrician) and a hazard. They start empty; a card
    is `checked` only when a person has set all three on every step. There is no single safety line for the whole card.
-4. **What is shown** (`visibility.ts`): a blocked card shows its title and page only. A card's meaning and conditions
+4. **What is shown** (`visibility.ts`): a blocked card shows its code, title and page only. A card's meaning and conditions
    may show while it is only `read`, marked as such. Steps show only on a `checked` card, on a machine it was checked
    on (`card_machine_ids`). A fitter sees an electrician's step as "Call the electrician", never its text.
-5. **Blocked, not guessed.** A card is blocked when a code or sign on it is one the two readers did not agree on
-   (`document_page.unsure`), when its row is `restricted` (ADR 0166), or when it names a guard or interlock being
+5. **Blocked, not guessed.** A card is blocked when a code on it (its own alarm number included) or a code's = or ≠ sign is one the
+   two readers did not agree on (`document_page.unsure`), when its row is `restricted` (ADR 0166), or when it names a guard or interlock being
    switched off. A blocked card needs a person to release it.
 6. **Nothing reorders by itself.** Which check found a fault is logged on close (a later step); the maintenance head
    decides any change of order. 23 tool-changer tickets over several years is too little for automatic ranking.
