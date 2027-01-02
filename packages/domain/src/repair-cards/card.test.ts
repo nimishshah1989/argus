@@ -119,7 +119,7 @@ describe('blockReasons', () => {
     expect(blockReasons(card, { unsure: ['1234'], restricted: false })).toEqual(['codes_unsure']);
   });
 
-  it('blocks a card when the readers read a code's sign differently', () => {
+  it("blocks a card when the readers read a code's sign differently", () => {
     expect(blockReasons(card, { unsure: [], unsureSigns: ['X20.1'], restricted: false })).toEqual(['sign_unsure']);
   });
 
