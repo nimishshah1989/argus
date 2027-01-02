@@ -47,6 +47,14 @@
 - Unverified: the real time per passage on Cosmos (about 3 s is inferred from the 72 s failures, not measured).
 - Cosmos consent (ADR 0472, on its own plan PR): on Nimish's written confirmation of 2 Jan 2027, it is recorded with a one-page record in place of the signed letter, which we have not seen (`/mnt/project-files/manuals-release/consent-confirmation-record-cosmos.pdf`). It is run once, from Nimish's Mac (his Mac asks him to allow it), and records the consent at once. Replace the record with the signed letter when it arrives.
 
+## Follow-up (2 Jan 2027): alarm rows split wrongly on Cosmos
+
+- Nimish found the alarm 1090 / 1100 answers odd. Checked against the scans of pages 26 and 27: the odd English ("sane time", "RIGTH POSTION", "MAGAZIN") is printed in the manual itself. Two faults were ours:
+  - Alarm 1100's cause ran on into the Chinese half's steps ("1.80TOOL ... X15.0=X15.4=X14.7=1 ..."), because the Chinese "處理方式" label is dropped with the Chinese and "1.80TOOL" was not seen as step 1. Now the label leaves a mark that ends the cause, and "1.80 TOOL" reads as step 1 "(80-tool magazine) ...".
+  - Alarm 1090's last 80-tool line sat at the top of alarm 1095's row in the reader's table. `codeRows` now moves numbered lines found before a row's cause back to the row above.
+- Test: `apps/server/test/manual-alarm-rows.test.ts` (plan branch `plan/manual-alarm-rows-seed`, made-up rows). After release, re-save each manual's words (PATCH, same words): a words save now cuts the rows again too (before, it only cleared vectors). The slipped-step repair runs over the whole manual, so it also works across a page break.
+- Still open (thread "Turn manuals into guided repair help" owns the design): Chinese-only steps, telling conditions from actions, signal codes as code + value, and the exact alarm alone at the top.
+
 ## Follow-up (2 Jan 2027): every written answer refused as redaction_failed
 
 - After consent, all 9 written-answer tries on Cosmos settled as `redaction_failed` with nothing sent to Sarvam. Cause (found read-only on the server, terms never printed): Cosmos holds stand-in people names of the form "Person N", so `firstNamesOf` took "Person" as a first name, and our own fixed instructions ("a maintenance person") then read as a leak. It would also have blanked the word "person" in manual passages.

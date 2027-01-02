@@ -69,6 +69,9 @@ export interface AlarmParts {
 const ALARM_HEAD =
   /^\s*((?:[A-Z]{2,3})?\d{3,5})\s+(.*?)\s*(?:\(\s?[A-Z]\s?\d{1,4}\s?\.\s?\d\s?\)|[A-Z]\(\d{1,4}\.\d\)|(?=Causes?\s*\(?s?\)?\s*:))/;
 const CAUSE = /Causes?\s*\(?s?\)?\s*:/i;
+/** The Chinese half's "what to do" label, and the Latin mark it leaves so the cause can stop there. */
+const ZH_STEPS = /處理方式\s*[:：]?/gu;
+const ZH_MARK = 'ZHSTEPS:';
 const FIX = /Troubleshooting\s*:/i;
 const MARKER = /(?:^|\s)\d{1,2}\s*[.:：](?!\d)\s*/;
 const GROUP = /(\d{2,3}\s*TOOLS\s*:?)/i;
@@ -142,7 +145,10 @@ function causeOf(raw: string): string | null {
 
 /** A split that still holds another alarm or a heading was not clean. */
 const clean = (s: string): boolean =>
-  !CAUSE.test(s) && !FIX.test(s) && !/\b\d{4}\s+[A-Z]{3,}\s+[A-Z]{3,}/.test(s);
+  !s.includes(ZH_MARK) &&
+  !CAUSE.test(s) &&
+  !FIX.test(s) &&
+  !/\b\d{4}\s+[A-Z]{3,}\s+[A-Z]{3,}/.test(s);
 
 /**
  * An alarm row split into title, cause and steps, or null when it is not one alarm row. The title is the alarm number
@@ -150,7 +156,12 @@ const clean = (s: string): boolean =>
  * cleanly gives its title alone.
  */
 export function alarmParts(text: string): AlarmParts | null {
-  const flat = englishOf(text).replace(/\n/g, ' ');
+  // The Chinese half's steps label ends the cause even after the Chinese itself is dropped; a step that names a
+  // magazine size ("1.80TOOL Check ...") keeps its number.
+  const marked = text.replace(ZH_STEPS, ` ${ZH_MARK} `);
+  const flat = englishOf(marked)
+    .replace(/\n/g, ' ')
+    .replace(/(^|[\s:])(\d{1,2})\s*\.\s*(\d{2,3})\s*TOOLS?\b\s*:?/gi, '$1$2. ($3-tool magazine) ');
   const head = ALARM_HEAD.exec(flat);
   if (!head) return null;
   const { cause, steps } = bodyOf(flat.slice(head[0].length));
@@ -173,7 +184,9 @@ function titleOf(raw: string): string {
 function causePart(rest: string, fix: RegExpExecArray | null): string {
   const cause = CAUSE.exec(rest);
   if (!cause || (fix && fix.index < cause.index)) return '';
-  return rest.slice(cause.index + cause[0].length, fix?.index ?? rest.length);
+  const end = fix?.index ?? rest.length;
+  const zh = rest.indexOf(ZH_MARK, cause.index);
+  return rest.slice(cause.index + cause[0].length, zh >= 0 && zh < end ? zh : end);
 }
 
 /** What follows the title: the text after "Cause(s):" and the steps after "Troubleshooting:". */
