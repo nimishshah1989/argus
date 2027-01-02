@@ -22,7 +22,7 @@ person checked or typed in, the rows a person hid from mechanics and the repair 
 1. **"Read again" on the manual's own page**, for the maintenance head and admin (`manuals.manage`):
    `POST /api/v1/manuals/:id/read-again`. It is refused (409) when the server has no reader, when the manual was never
    read by the reader (a text PDF has no pages to read again), when it is not ready, is replaced, or is being read
-   again already.
+   again already. The manual shows `scanned` (it has stored pages), so the button is offered only where it can work.
 2. **The manual stays in use while it is read.** Its status stays `ready`; mechanics keep its current rows, search and
    cards. Progress is `pagesRead` counted from 0 again, and the manual shows `readingAgain: true` (a ready manual with
    stored pages and fewer pages read than it has). No new column: a reading that ends always sets `pagesRead` to the
@@ -31,8 +31,9 @@ person checked or typed in, the rows a person hid from mechanics and the repair 
    - The plant's words are not touched.
    - A page a person checked (`status = 'checked'`, with or without typed text) keeps its text and its check; the new
      reading of that page is dropped. Every other page takes the new reading, with its codes, unsure codes and status.
-   - A page the reader cannot read in its time, or any failure of the reader, keeps the page as it was read before.
-     A reading again never blanks a page and never marks the manual failed.
+   - A page the reader cannot read in its time keeps the page as it was read before. If the reader refuses the file as
+     a whole, the reading again ends there and the rows are cut from the pages as they now are. A reading again never
+     blanks a page and never marks the manual failed; if no row can be cut at all, the earlier rows stay.
    - At the end the rows are cut again the way saving the words cuts them (`replaceChunks`): rows hidden from
      mechanics stay hidden and a repair card a person checked keeps its checks when its words did not change. Vectors
      are rebuilt as after any cut.
@@ -41,7 +42,7 @@ person checked or typed in, the rows a person hid from mechanics and the repair 
 
 ## Consequences
 
-- The 61 blocked cards on the live FMH-500 manual can be unblocked through the app, without a database write.
+- The 61 blocked cards on the live FMH-500 manual can be unblocked by pressing a button in the app, with no re-upload, no hand-made database change and no migration.
 - A reading again of a 90-page manual takes about as long as the first reading (roughly 40 to 65 minutes on Cosmos,
   measured at 1.4 to 2.3 pages a minute) and then about 20 minutes of vectors, during which meaning search is partial,
   as after saving the words.
