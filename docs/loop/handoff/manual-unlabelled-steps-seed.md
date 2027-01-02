@@ -10,5 +10,6 @@ Build: `bodyOf` in packages/shared/src/manual-text.ts.
 
 - manual-text.ts `bodyOf`: with no steps label, the cause ends at the first numbered line that starts with an action word
   (`ACTION_ITEM`); that line and the rest become steps. Numbered causes without action words stay the cause.
-- Checks: 372 shared/web/alarm-row tests and 87 manual + repair-card tests pass, typecheck 0, lint clean.
+- Checks: `pnpm exec vitest run packages/shared apps/web/src/screens/v2/manual` and
+  `pnpm exec vitest run apps/server/test/*manual* packages/domain/src/repair-cards` pass; `pnpm typecheck` 0; eslint clean.
 - After release: re-cut both manuals on Cosmos (re-save words), then count 0-step alarm rows (was 53 of 141 with main).

@@ -195,7 +195,7 @@ function causePart(rest: string, fix: RegExpExecArray | null): string {
 
 /** A numbered line that starts with an action word: "1. Check ...", "2: Press RESET ...". */
 const ACTION_ITEM =
-  /(?:^|\s)\d{1,2}\s*[.:：](?!\d)\s*(?:check|press|confirm|replace|adjust|clean|fill|refer|release|reset|execute|run|turn|switch|inspect|verify|tighten|remove|repair|contact|make sure|set|move|wait|restart|open|close|push|measure|lubricate|add|change|call)\b/i;
+  /(?:^|\s)\d{1,2}\s*[.:：](?!\d)\s*(?:please\s+)?(?:check|confirm|inspect|verify|test|measure|replace|change|adjust|clean|press|reset|turn|tighten|re-?tighten|loosen|make sure|ensure|lubricate|grease|fill|refill|top up|release|move|rotate|jog|set|repair|correct|restart|remove|install|reinstall|reconnect|reseat|refit|re-?check|drain|switch|open|close|push|pull|wait|call|contact|refer|execute|run|use|add|supply)\b/i;
 
 /** What follows the title: the text after "Cause(s):" and the steps after "Troubleshooting:". */
 function bodyOf(rest: string): { cause: string | null; steps: string[] } {
