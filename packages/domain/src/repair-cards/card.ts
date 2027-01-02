@@ -57,7 +57,7 @@ export interface AlarmRow {
   steps: string[];
 }
 
-const SIGNAL = /([XYFGR])\s?(\d{1,4})\s?\.\s?(\d)(?![0-9])/g;
+const SIGNAL = /(?<![A-Z0-9])([XYFGR])\s?(\d{1,4})\s?\.\s?(\d)(?![0-9A-Z])/g;
 const JOIN = /^\s*[=≠]\s*$/;
 const VALUE = /^\s*([=≠])\s*"?([01])"?(?![0-9.])/;
 
