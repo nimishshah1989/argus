@@ -10,6 +10,7 @@ const manual = (extra: object = {}) =>
     pages: 10,
     pagesRead: 10,
     readingAgain: false,
+    scanned: true,
     ...extra,
   }) as never;
 
@@ -22,11 +23,13 @@ describe('reading a manual again', () => {
     expect(readingState(manual()).key).toBe('manual.set.ready');
   });
 
-  it('offers the button only on a ready manual that is not being read and not replaced', () => {
+  it('offers the button only on a ready, scanned manual that is not being read and not replaced', () => {
     expect(readAgainOffered(manual())).toBe(true);
     expect(readAgainOffered(manual({ readingAgain: true, pagesRead: 2 }))).toBe(false);
     expect(readAgainOffered(manual({ status: 'reading', pagesRead: 2 }))).toBe(false);
     expect(readAgainOffered(manual({ status: 'failed' }))).toBe(false);
     expect(readAgainOffered(manual({ replaced: true }))).toBe(false);
+    // A text PDF has no scanned pages to read again.
+    expect(readAgainOffered(manual({ scanned: false }))).toBe(false);
   });
 });

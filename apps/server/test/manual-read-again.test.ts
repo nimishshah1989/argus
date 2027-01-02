@@ -38,7 +38,10 @@ const FIRST = [
 ];
 // Second reading: the better second reader sees it.
 const AGAIN = [
-  page(1, 'COOLANT 1 M1 X1.1 K1'),
+  {
+    ...page(1, 'COOLANT 1 M1 X1.1 K1'),
+    markdown: 'COOLANT 1\nA new reading of page 1 that must not be kept.',
+  },
   page(2, 'MAGAZINE ALARMS 3100 GRIPPER SENSOR ERROR A7.4 X21.0 X21.4 X22.6 X23.0'),
   page(3, 'COOLANT 3 M3 X3.1 K3'),
 ];
@@ -87,7 +90,14 @@ beforeAll(async () => {
   id = (res.json() as Manual).id;
   expect(await runIngest(f.db.app, job(), deps())).toBe('reading');
   expect(await runReadBatch(deps(), { ...job(), first: 1 })).toBe('ready');
-  // The plant's words, and a page a person typed in by hand.
+  // A row hidden from mechanics by a person, the plant's words, and a page a person typed in by hand.
+  const row = (
+    await f.admin.query(
+      `SELECT id FROM document_chunk WHERE document_id = $1 AND page = 1 ORDER BY seq LIMIT 1`,
+      [id],
+    )
+  ).rows[0].id as string;
+  await f.call('PUT', `/api/v1/manual-rows/${row}`, f.tokens.head!, { withheld: true });
   await f.call('PATCH', `/api/v1/manuals/${id}`, f.tokens.head!, {
     words: { 'coolant pump': 'coolant motor' },
   });
@@ -148,11 +158,11 @@ describe('reading a manual again', () => {
         id,
       ])
     ).rows[0].body as string;
-    expect(body).toMatch(/^COOLANT 1/);
+    expect(body).toBe(FIRST[0]!.markdown);
     expect((await manual()).pagesRead).toBe(1);
   });
 
-  it('reads the rest, clears the unsure code, and keeps words, checked pages and hidden rows', async () => {
+  it('reads the rest, clears the unsure code, and keeps words, checked pages and a hidden row', async () => {
     const d = { ...deps(), batch: 2 };
     expect(await runReadBatch(d, { ...job(), first: 2, again: true })).toBe('ready');
     const m = await manual();
@@ -174,6 +184,33 @@ describe('reading a manual again', () => {
       ])
     ).rows[0].unsure as string[];
     expect(unsure).toEqual([]);
+    const hidden = await f.admin.query(
+      `SELECT count(*)::int AS n FROM document_chunk WHERE document_id = $1 AND page = 1 AND restricted`,
+      [id],
+    );
+    expect(hidden.rows[0].n).toBeGreaterThan(0);
+  });
+
+  it('ends a reading again the reader refuses as a whole, re-cutting from the pages read so far', async () => {
+    expect(await startReadAgain({ pool: f.db.app, boss: f.boss! }, job())).toBe('started');
+    const refusing: Reader = {
+      ...reader,
+      async read() {
+        throw new ReaderError('unreadable', 'not a PDF the reader can open');
+      },
+    };
+    const out = await runReadBatch(
+      { ...deps(), reader: refusing },
+      { ...job(), first: 1, again: true },
+    );
+    expect(out).toBe('ready');
+    const m = await manual();
+    expect(m).toMatchObject({ status: 'ready', readingAgain: false, pagesRead: 3 });
+    expect(await card3100()).toEqual({ card_status: 'read', card_blocked: [] });
+  });
+
+  it('offers a reading again only on a manual with stored pages', async () => {
+    expect((await manual()).scanned).toBe(true);
   });
 
   it('can be started again once the reading has finished', async () => {
