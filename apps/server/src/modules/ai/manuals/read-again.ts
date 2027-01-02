@@ -3,7 +3,7 @@ import type { Pool, PoolClient } from 'pg';
 import type { PgBoss } from 'pg-boss';
 import { canManageManuals } from '@uptimo/domain';
 import { apiError } from '@uptimo/shared';
-import { idOrNotFound, jobDb, withTenant, type AppConfig } from '../../../kernel/index.js';
+import { NO_BODY, idOrNotFound, jobDb, withTenant, type AppConfig } from '../../../kernel/index.js';
 import { requireAuth } from '../../identity/index.js';
 import { actorOf, forbidden } from '../../plant/index.js';
 import { setProgress } from '../repo/library.js';
@@ -59,7 +59,7 @@ export function registerReadAgain(
   reader: Reader | null,
 ): void {
   const { pool } = config;
-  app.post('/api/v1/manuals/:id/read-again', async (request, reply) => {
+  app.post('/api/v1/manuals/:id/read-again', NO_BODY, async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
     if (!canManageManuals(actorOf(ctx))) return forbidden(reply);
