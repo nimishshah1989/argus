@@ -85,7 +85,7 @@ export function shownRows(hits: readonly ManualHit[], most = SHOWN_ROWS): ShownR
   });
   // Beside an alarm row, the alarm list's introduction and table pieces the reader could not cut into rows only
   // repeat other alarms (seen on Cosmos, 2 Jan 2027).
-  const hasAlarm = rows.some((r) => r.kind === 'alarm');
+  const hasAlarm = rows.slice(0, most).some((r) => r.kind === 'alarm');
   return rows
     .filter((r) => !(hasAlarm && r.kind === 'text' && aboutOtherAlarms(r.text)))
     .slice(0, most);
@@ -95,10 +95,10 @@ export function shownRows(hits: readonly ManualHit[], most = SHOWN_ROWS): ShownR
 const emptyAndGarbled = (alarm: AlarmParts, text: string): boolean =>
   alarm.cause === null && alarm.steps.length === 0 && wordShare(text) < MIN_WORDS;
 
-/** An introduction to a range of alarms ("alarm No. 1000~1999"), or alarm table pieces not cut into rows. */
+/** An introduction to a range of alarms ("alarm No. 1000~1999"), or alarm table pieces not cut into rows (a cause and steps). */
 const aboutOtherAlarms = (text: string): boolean =>
-  /\b\d{4}\s*[~～-]\s*\d{4}\b/.test(text) ||
-  /Causes?\s*\(?s?\)?\s*:|Troubleshooting\s*:/i.test(text);
+  /\balarms?\b[^\n]{0,12}?\b\d{4}\s*[~～-]\s*\d{4}\b/i.test(text) ||
+  (/Causes?\s*\(?s?\)?\s*:/i.test(text) && /Troubleshooting\s*:/i.test(text));
 
 /** A passage on a page whose alarm row is already listed says the same thing again: the alarm row stays, once. */
 export function withoutRepeats(hits: readonly ManualHit[]): ManualHit[] {
