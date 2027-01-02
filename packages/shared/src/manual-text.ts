@@ -17,7 +17,11 @@ function tidy(text: string): string {
     .replace(/(\p{L})'(?=\s|$)/gu, '$1')
     .replace(/"\s*([^"\n]{1,40}?)\s*"/g, ' "$1" ');
   // A quote left without its pair is a scan mark.
-  if ((t.match(/"/g)?.length ?? 0) % 2 === 1) t = t.replace(/(?<=\p{L})"|"(?=\p{L})/u, '');
+  // Between a value and a signal ('1"X15.0') it leaves a space, so the two stay apart.
+  if ((t.match(/"/g)?.length ?? 0) % 2 === 1)
+    t = t.replace(/(?<=\p{L})"|"(?=\p{L})/u, (_m, at: number) =>
+      /\d/.test(t[at - 1] ?? '') ? ' ' : '',
+    );
   return t
     .replace(/[ \t]+/g, ' ')
     .replace(/\s+([.,;:)])/g, '$1')
@@ -189,10 +193,21 @@ function causePart(rest: string, fix: RegExpExecArray | null): string {
   return rest.slice(cause.index + cause[0].length, zh >= 0 && zh < end ? zh : end);
 }
 
+/** A numbered line that starts with an action word: "1. Check ...", "2: Press RESET ...". */
+const ACTION_ITEM =
+  /(?:^|\s)\d{1,2}\s*[.:：](?!\d)\s*(?:please\s+)?(?:check|confirm|inspect|verify|test|measure|replace|change|adjust|clean|press|reset|turn|tighten|re-?tighten|loosen|make sure|ensure|lubricate|grease|fill|refill|top up|release|move|rotate|jog|set|repair|correct|restart|remove|install|reinstall|reconnect|reseat|refit|re-?check|drain|switch|open|close|push|pull|wait|call|contact|refer|execute|run|use|add|supply)\b/i;
+
 /** What follows the title: the text after "Cause(s):" and the steps after "Troubleshooting:". */
 function bodyOf(rest: string): { cause: string | null; steps: string[] } {
   const fix = FIX.exec(rest);
-  const causeRaw = causePart(rest, fix);
+  const causeAll = causePart(rest, fix);
+  // Many alarm tables give no steps label: the numbered lines after the cause that say what to do are the steps.
+  const act = fix ? null : ACTION_ITEM.exec(causeAll);
+  if (act) {
+    const steps = numbered(causeAll.slice(act.index)).steps;
+    if (steps.length > 0) return { cause: causeOf(causeAll.slice(0, act.index)), steps };
+  }
+  const causeRaw = causeAll;
   const after = fix ? numbered(rest.slice(fix.index + fix[0].length)) : { before: '', steps: [] };
   const lead = letters(after.before) >= 4 ? after.before : '';
   const causeText = causeOf(causeRaw) ?? (lead ? causeOf(lead) : null);
