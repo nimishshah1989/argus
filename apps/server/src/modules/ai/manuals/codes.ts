@@ -84,10 +84,32 @@ const MAX_ROW = 4000;
  * address ("X2.6"), as in a terminal list. Everything else stays an ordinary passage.
  */
 export function codeRows(markdown: string): CodeRow[] {
-  return markdown.split(/\r?\n/).flatMap((line) => {
+  const rows = markdown.split(/\r?\n/).flatMap((line) => {
     const row = rowOf(line);
     return row ? [row] : [];
   });
+  rows.forEach((row, i) => {
+    const before = rows[i - 1];
+    if (row.kind === 'alarm' && before?.kind === 'alarm') slipBack(before, row);
+  });
+  return rows;
+}
+
+/**
+ * The reader sometimes puts the last step of one alarm at the top of the next alarm's row, before its cause (on
+ * Cosmos, alarm 1090's "4. ATC ARM NOT AT IN POSITION" sat in alarm 1095's row, 2 Jan 2027). Numbered steps found
+ * between a row's code cell and its cause go back to the row above.
+ */
+function slipBack(before: CodeRow, row: CodeRow): void {
+  const [head, ...rest] = row.body.split(' | ');
+  if (head === undefined || rest.length === 0) return;
+  const body = rest.join(' | ');
+  const cause = /發生原因|Causes?\s*\(?s?\)?\s*:/i.exec(body);
+  if (!cause || cause.index === 0) return;
+  const lead = body.slice(0, cause.index);
+  if (!/^\s*\d{1,2}\s*[.:](?!\d)\s*[A-Za-z]{2,}/.test(lead)) return;
+  before.body = `${before.body} ${lead.trim()}`.slice(0, MAX_ROW);
+  row.body = `${head} | ${body.slice(cause.index)}`;
 }
 
 function rowOf(line: string): CodeRow | null {
