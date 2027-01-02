@@ -108,7 +108,7 @@ export const manualAnswerOutputV1Schema = z
     v: z.literal(1),
     found: z.boolean(),
     safety: z.array(manualPointSchema).max(5),
-    steps: z.array(manualPointSchema).max(8),
+    steps: z.array(manualPointSchema).max(10),
     closest: z.array(manualPageSchema).max(3),
   })
   .strict();

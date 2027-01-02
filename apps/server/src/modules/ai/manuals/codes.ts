@@ -106,15 +106,19 @@ export function mendSlips<T extends CodeRow>(rows: T[]): T[] {
  * between a row's code cell and its cause go back to the row above.
  */
 function slipBack(before: CodeRow, row: CodeRow): void {
-  const [head, ...rest] = row.body.split(' | ');
-  if (head === undefined || rest.length === 0) return;
-  const body = rest.join(' | ');
+  const [head, ...cellsAfter] = row.body.split(' | ');
+  if (head === undefined) return;
+  // The reader repeats a merged code cell, so the row can start with its code cell twice.
+  const repeats = cellsAfter.findIndex((c) => c.trim() !== head.trim());
+  if (repeats < 0) return;
+  const title = [head, ...cellsAfter.slice(0, repeats)].join(' | ');
+  const body = cellsAfter.slice(repeats).join(' | ');
   const cause = /發生原因|Causes?\s*\(?s?\)?\s*:/i.exec(body);
   if (!cause || cause.index === 0) return;
   const lead = body.slice(0, cause.index);
   if (!/^\s*\d{1,2}\s*[.:：](?!\d)\s*[A-Za-z]{2,}/.test(lead)) return;
   before.body = `${before.body} ${lead.trim()}`.slice(0, MAX_ROW);
-  row.body = `${head} | ${body.slice(cause.index)}`;
+  row.body = `${title} | ${body.slice(cause.index)}`;
 }
 
 function rowOf(line: string): CodeRow | null {
