@@ -116,6 +116,15 @@ describe('reading a scanned manual', () => {
     expect(read.withheld).toBeGreaterThan(0);
     // Page 3 was read weakly: a person checks it against its picture.
     expect(read.pagesToCheck).toBe(1);
+    // Each alarm row gets its repair card (ADR 0167), unchecked; passages get none.
+    const cards = (
+      await f.admin.query(
+        `SELECT kind, card->>'code' AS code, card_status FROM document_chunk
+          WHERE document_id = $1 AND (kind = 'alarm' OR card IS NOT NULL) ORDER BY seq`,
+        [manualId],
+      )
+    ).rows;
+    expect(cards).toEqual([{ kind: 'alarm', code: '2105', card_status: 'read' }]);
   });
 });
 

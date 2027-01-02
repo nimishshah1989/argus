@@ -1,6 +1,7 @@
 import type { PoolClient } from 'pg';
 import type { ManualStatus } from '@uptimo/shared';
 import { modelKey } from '@uptimo/shared/machine-specs';
+import { pageUnsure, withCard } from './cards.js';
 
 type Db = Pick<PoolClient, 'query'>;
 
@@ -188,17 +189,21 @@ export async function storeReading(
   reading: Reading,
 ): Promise<void> {
   const { chunks } = reading;
+  const unsure = await pageUnsure(tx, tenantId, id);
   await tx.query('DELETE FROM document_chunk WHERE tenant_id = $1 AND document_id = $2', [
     tenantId,
     id,
   ]);
   for (let start = 0; start < chunks.length; start += 200) {
-    const part = chunks.slice(start, start + 200);
+    const part = chunks.slice(start, start + 200).map((c) => withCard(c, unsure.get(c.page) ?? []));
     await tx.query(
-      `INSERT INTO document_chunk (tenant_id, document_id, page, seq, section, body, kind, code, restricted)
-       SELECT $1, $2, c.page, c.seq, c.section, c.body, coalesce(c.kind, 'passage'), c.code, coalesce(c.restricted, false)
+      `INSERT INTO document_chunk (tenant_id, document_id, page, seq, section, body, kind, code, restricted,
+                                   card, card_status, card_blocked)
+       SELECT $1, $2, c.page, c.seq, c.section, c.body, coalesce(c.kind, 'passage'), c.code, coalesce(c.restricted, false),
+              NULLIF(c.card, 'null'::jsonb), c.card_status, c.card_blocked
          FROM jsonb_to_recordset($3::jsonb)
-           AS c(page int, seq int, section text, body text, kind text, code text, restricted boolean)`,
+           AS c(page int, seq int, section text, body text, kind text, code text, restricted boolean, card jsonb,
+                card_status text, card_blocked text[])`,
       [tenantId, id, JSON.stringify(part)],
     );
   }

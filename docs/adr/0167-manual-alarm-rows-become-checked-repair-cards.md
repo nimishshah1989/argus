@@ -43,4 +43,8 @@ first: a fault, its conditions, its checks and remedies, who may do them, and wh
   with 2–3 fitters on 10 past tickets before any signal, terminal or check screens. Screens need approved real-app
   pictures first.
 - A manual uploaded again gets new rows; a later step carries a person's checks over to rows whose card did not change.
+  Done 2 Jan 2027 (`apps/server/src/modules/ai/manuals/cards.ts`): cards are written whenever rows are cut, scanned or
+  text. A check is kept only when the card's words and signals are the same apart from its page, and never on a card
+  that is now blocked. A scan's cards use the page's unsure codes; a text page has none. An alarm row whose
+  "(80-tool magazine)" prefix alarmParts wrote keeps that step as a step for the 80-tool magazine.
 - Cards are per company, as manuals are. Sharing checked Fanuc control alarms across companies is a separate decision.
