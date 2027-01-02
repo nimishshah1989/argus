@@ -35,6 +35,7 @@ import {
 } from '../repo/library-admin.js';
 import { clearVectors, pageTexts, replaceChunks, type LibraryHit } from '../repo/library.js';
 import { documentById, documentsForMachine } from '../repo/manuals.js';
+import { registerCardRoutes } from './card-routes.js';
 import { codesAsked } from './codes.js';
 import { chunksOf } from './library.js';
 import { manualOf } from './manual-view.js';
@@ -386,4 +387,5 @@ export function registerLibraryRoutes(
   registerPages(app, config.pool);
   registerCheck(app, config);
   registerWithheld(app, config);
+  registerCardRoutes(app, config.pool);
 }

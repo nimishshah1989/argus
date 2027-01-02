@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardOf, type CheckedBefore } from '../src/modules/ai/manuals/cards.js';
+import { cardOf, withCheck, type CheckedBefore } from '../src/modules/ai/manuals/cards.js';
 
 /**
  * Repair cards written when a manual's rows are cut (ADR 0167). Made-up rows shaped like a bilingual alarm table;
@@ -78,6 +78,21 @@ describe('the card written for a cut row', () => {
       expect(k.checkedAt).toBe(checked.checkedAt);
     });
 
+    it('keeps the check on a card read back from the database, whose keys come back in another order', () => {
+      const reorder = (v: unknown): unknown =>
+        Array.isArray(v)
+          ? v.map(reorder)
+          : v !== null && typeof v === 'object'
+            ? Object.fromEntries(
+                Object.entries(v)
+                  .reverse()
+                  .map(([k, x]) => [k, reorder(x)]),
+              )
+            : v;
+      const stored = { ...checked, card: reorder(checked.card) as CheckedBefore['card'] };
+      expect(cardOf(alarm, [], [stored]).status).toBe('checked');
+    });
+
     it('starts again unchecked when the words changed', () => {
       const k = cardOf(
         { ...alarm, body: BODY.replace('gripper left', 'gripper right') },
@@ -94,5 +109,44 @@ describe('the card written for a cut row', () => {
         machineIds: [],
       });
     });
+  });
+});
+
+describe('a person checking a card', () => {
+  const card = cardOf(alarm, []).card!;
+  const set = {
+    power: 'locked_out' as const,
+    role: 'electrician' as const,
+    hazard: ' Live terminals ',
+  };
+
+  it('sets power state, role and hazard on every step, in order', () => {
+    const two = cardOf(
+      {
+        ...alarm,
+        body: '| 3100 GRIPPER SENSOR ERROR (A7.4) | Cause(s): GRIPPER SENSOR ERROR Troubleshooting: 1. Check the gripper sensor X21.0 2. Replace the sensor cable |',
+      },
+      [],
+    ).card!;
+    expect(two.steps).toHaveLength(2);
+    const checked = withCheck(two, [
+      { power: 'powered_guards_closed', role: 'fitter', hazard: 'Moving gripper' },
+      { power: 'locked_out', role: 'electrician', hazard: ' Live terminals ' },
+    ]);
+    expect(checked?.steps.map((s) => [s.text, s.power, s.role, s.hazard])).toEqual([
+      [two.steps[0]!.text, 'powered_guards_closed', 'fitter', 'Moving gripper'],
+      [two.steps[1]!.text, 'locked_out', 'electrician', 'Live terminals'],
+    ]);
+  });
+
+  it('refuses a check that misses a step, names one too many, or leaves a hazard blank', () => {
+    expect(withCheck(card, [])).toBeNull();
+    expect(withCheck(card, [...card.steps.map(() => set), set])).toBeNull();
+    expect(
+      withCheck(
+        card,
+        card.steps.map(() => ({ ...set, hazard: '   ' })),
+      ),
+    ).toBeNull();
   });
 });

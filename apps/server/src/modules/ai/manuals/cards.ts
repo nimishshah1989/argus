@@ -8,7 +8,9 @@ import {
   isChecked,
   type AlarmCard,
   type BlockReason,
+  type CardRole,
   type CardStatus,
+  type PowerState,
 } from '@uptimo/domain/repair-cards';
 import { alarmParts, wordShare } from '@uptimo/shared/manual-text';
 import type { LibraryChunk } from './library.js';
@@ -43,13 +45,28 @@ const NONE: ChunkCard = {
   checkedAt: null,
 };
 
+/** JSON with keys in one order: a card read back from jsonb has its keys reordered. */
+const sorted = (v: unknown): unknown =>
+  Array.isArray(v)
+    ? v.map(sorted)
+    : v !== null && typeof v === 'object'
+      ? Object.fromEntries(
+          Object.entries(v)
+            .filter(([, x]) => x !== undefined)
+            .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+            .map(([k, x]) => [k, sorted(x)]),
+        )
+      : v;
+
 /** A card's words and signals without its page or what a person set on its steps, to tell whether two cards say the same. */
 const words = (card: AlarmCard): string =>
-  JSON.stringify({
-    ...card,
-    page: null,
-    steps: card.steps.map((s) => ({ ...s, power: null, role: null, hazard: null })),
-  });
+  JSON.stringify(
+    sorted({
+      ...card,
+      page: null,
+      steps: card.steps.map((s) => ({ ...s, power: null, role: null, hazard: null })),
+    }),
+  );
 
 /**
  * The card for one cut row: none for a passage or signal row, an alarm row the reader could not split, or a garbled row with only a title. A card
@@ -80,4 +97,25 @@ export function cardOf(
       checkedAt: same.checkedAt,
     };
   return { ...NONE, card: fresh };
+}
+
+/**
+ * The card with a person's safety settings on its steps, in order; null when the check does not name every step
+ * exactly once (a card read again since the screen opened has different steps).
+ */
+export function withCheck(
+  card: AlarmCard,
+  steps: readonly { power: PowerState; role: CardRole; hazard: string }[],
+): AlarmCard | null {
+  if (steps.length !== card.steps.length) return null;
+  const checked = {
+    ...card,
+    steps: card.steps.map((s, i) => ({
+      ...s,
+      power: steps[i]!.power,
+      role: steps[i]!.role,
+      hazard: steps[i]!.hazard.trim(),
+    })),
+  };
+  return isChecked(checked) ? checked : null;
 }

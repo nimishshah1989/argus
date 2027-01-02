@@ -7,6 +7,7 @@ import {
   manualWithheldReplySchema,
   ticketManualReplySchema,
 } from './manual-library.js';
+import { manualCardSchema } from './repair-cards.js';
 
 /**
  * Machine manuals that answer floor questions (ADR 0165). A manual belongs to a make and model, or to one machine.
@@ -178,4 +179,7 @@ export const MANUAL_REPLIES = {
   [`PUT ${P}/manuals/:id/pages/:page/check`]: manualPageTextSchema,
   [`GET ${P}/manuals/:id/withheld`]: manualWithheldReplySchema,
   [`PUT ${P}/manual-rows/:id`]: null,
+  // ADR 0167: repair cards.
+  [`GET ${P}/manual-cards/:id`]: manualCardSchema,
+  [`PUT ${P}/manual-cards/:id/check`]: manualCardSchema,
 } as const;

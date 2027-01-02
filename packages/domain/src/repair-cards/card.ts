@@ -4,10 +4,12 @@
  * the reading job builds a card, the screens ask `visibleCard` what a person may see.
  */
 
+import { CARD_POWER_STATES, CARD_ROLES } from '@uptimo/shared';
+
 /** The power states a person may set on a step, safest first: the order a check screen lists them in. */
-export const POWER_STATES = ['locked_out', 'powered_guards_closed', 'powered_guard_open'] as const;
+export const POWER_STATES = CARD_POWER_STATES;
 export type PowerState = (typeof POWER_STATES)[number];
-export const CARD_ROLES = ['fitter', 'electrician'] as const;
+export { CARD_ROLES };
 export type CardRole = (typeof CARD_ROLES)[number];
 export type CardLang = 'en' | 'zh';
 export type CardStatus = 'read' | 'checked' | 'blocked';

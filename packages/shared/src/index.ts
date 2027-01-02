@@ -68,6 +68,7 @@ export * from './setup-workbook.js';
 export * from './setup-sheet.js';
 export * from './manuals.js';
 export * from './manual-library.js';
+export * from './repair-cards.js';
 export * from './machine-files.js';
 export * from './planner.js';
 export * from './response-repair.js';
