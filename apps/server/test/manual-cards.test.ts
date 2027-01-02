@@ -106,14 +106,22 @@ describe('a person checking a card', () => {
   };
 
   it('sets power state, role and hazard on every step, in order', () => {
-    const checked = withCheck(
-      card,
-      card.steps.map(() => set),
-    );
-    expect(checked?.steps.map((s) => [s.power, s.role, s.hazard])).toEqual(
-      card.steps.map(() => ['locked_out', 'electrician', 'Live terminals']),
-    );
-    expect(checked?.steps[0]?.text).toBe(card.steps[0]?.text);
+    const two = cardOf(
+      {
+        ...alarm,
+        body: '| 3100 GRIPPER SENSOR ERROR (A7.4) | Cause(s): GRIPPER SENSOR ERROR Troubleshooting: 1. Check the gripper sensor X21.0 2. Replace the sensor cable |',
+      },
+      [],
+    ).card!;
+    expect(two.steps).toHaveLength(2);
+    const checked = withCheck(two, [
+      { power: 'powered_guards_closed', role: 'fitter', hazard: 'Moving gripper' },
+      { power: 'locked_out', role: 'electrician', hazard: ' Live terminals ' },
+    ]);
+    expect(checked?.steps.map((s) => [s.text, s.power, s.role, s.hazard])).toEqual([
+      [two.steps[0]!.text, 'powered_guards_closed', 'fitter', 'Moving gripper'],
+      [two.steps[1]!.text, 'locked_out', 'electrician', 'Live terminals'],
+    ]);
   });
 
   it('refuses a check that misses a step, names one too many, or leaves a hazard blank', () => {
