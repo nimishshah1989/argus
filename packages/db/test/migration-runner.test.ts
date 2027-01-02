@@ -149,6 +149,10 @@ const ARTIFACTS: Record<string, string> = {
        WHERE table_schema = 'public' AND table_name = 'ticket' AND column_name = 'pm_draft') AS installed`,
   '0095_emergency.sql': `SELECT to_regclass('public.emergency') IS NOT NULL
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_emergency') AS installed`,
+  '0087_repair_cards.sql': `SELECT EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'document_chunk' AND column_name = 'card')
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'document_chunk_card_machines') AS installed`,
   '0086_manual_library.sql': `SELECT to_regclass('public.document_page') IS NOT NULL
     AND EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector')
     AND EXISTS (
@@ -302,6 +306,10 @@ async function revertBatch1(pool: Pool): Promise<void> {
   );
   await pool.query(
     readFileSync(new URL('../migrations/down/0095_emergency.down.sql', import.meta.url), 'utf8'),
+  );
+  // 0087 (ADR 0167) adds card columns to 0086's document_chunk: it goes before 0086.
+  await pool.query(
+    readFileSync(new URL('../migrations/down/0087_repair_cards.down.sql', import.meta.url), 'utf8'),
   );
   // 0086 (ADR 0166) hangs document_page and the library columns on 0085's tables: it goes first.
   await pool.query(
