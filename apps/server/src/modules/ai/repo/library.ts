@@ -2,7 +2,7 @@ import type { PoolClient } from 'pg';
 import type { AlarmCard } from '@uptimo/domain/repair-cards';
 import { cardOf, type CheckedBefore } from '../manuals/cards.js';
 import { keepWithheld, type LibraryChunk } from '../manuals/library.js';
-import { pageUnsure } from './manuals.js';
+import { pageUnsure } from './cards.js';
 
 type Db = Pick<PoolClient, 'query'>;
 
