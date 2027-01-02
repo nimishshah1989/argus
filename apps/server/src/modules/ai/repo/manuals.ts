@@ -1,6 +1,7 @@
 import type { PoolClient } from 'pg';
 import type { ManualStatus } from '@uptimo/shared';
 import { modelKey } from '@uptimo/shared/machine-specs';
+import { cardOf } from '../manuals/cards.js';
 
 type Db = Pick<PoolClient, 'query'>;
 
@@ -169,6 +170,21 @@ export interface NewChunk {
   restricted?: boolean;
 }
 
+/** A text page was read exactly, so no code on it is unsure: each alarm row gets its repair card (ADR 0167). */
+function withCard(c: NewChunk) {
+  const k = cardOf(
+    {
+      kind: c.kind ?? 'passage',
+      code: c.code ?? null,
+      body: c.body,
+      page: c.page,
+      restricted: c.restricted ?? false,
+    },
+    [],
+  );
+  return { ...c, card: k.card, card_status: k.status, card_blocked: k.blocked };
+}
+
 /**
  * The result of a reading: the passages replace any earlier ones, the counts and status are set, and when the manual
  * is ready every older manual for the same machines is marked replaced.
@@ -193,12 +209,15 @@ export async function storeReading(
     id,
   ]);
   for (let start = 0; start < chunks.length; start += 200) {
-    const part = chunks.slice(start, start + 200);
+    const part = chunks.slice(start, start + 200).map(withCard);
     await tx.query(
-      `INSERT INTO document_chunk (tenant_id, document_id, page, seq, section, body, kind, code, restricted)
-       SELECT $1, $2, c.page, c.seq, c.section, c.body, coalesce(c.kind, 'passage'), c.code, coalesce(c.restricted, false)
+      `INSERT INTO document_chunk (tenant_id, document_id, page, seq, section, body, kind, code, restricted,
+                                   card, card_status, card_blocked)
+       SELECT $1, $2, c.page, c.seq, c.section, c.body, coalesce(c.kind, 'passage'), c.code, coalesce(c.restricted, false),
+              NULLIF(c.card, 'null'::jsonb), c.card_status, c.card_blocked
          FROM jsonb_to_recordset($3::jsonb)
-           AS c(page int, seq int, section text, body text, kind text, code text, restricted boolean)`,
+           AS c(page int, seq int, section text, body text, kind text, code text, restricted boolean, card jsonb,
+                card_status text, card_blocked text[])`,
       [tenantId, id, JSON.stringify(part)],
     );
   }

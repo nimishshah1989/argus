@@ -1,4 +1,6 @@
 import type { PoolClient } from 'pg';
+import type { AlarmCard } from '@uptimo/domain/repair-cards';
+import { cardOf, type CheckedBefore } from '../manuals/cards.js';
 import { keepWithheld, type LibraryChunk } from '../manuals/library.js';
 
 type Db = Pick<PoolClient, 'query'>;
@@ -90,9 +92,49 @@ export async function readPageCount(tx: Db, tenantId: string, documentId: string
   return Number(row?.n ?? 0);
 }
 
+/** Each row with its repair card (cardOf), from its page's unsure codes and the cards a person checked before. */
+async function withCards(tx: Db, tenantId: string, documentId: string, chunks: LibraryChunk[]) {
+  const unsure = new Map(
+    (
+      await tx.query(
+        `SELECT page, unsure FROM document_page WHERE tenant_id = $1 AND document_id = $2`,
+        [tenantId, documentId],
+      )
+    ).rows.map((r) => [r.page as number, r.unsure as string[]]),
+  );
+  const checked: CheckedBefore[] = (
+    await tx.query(
+      `SELECT code, card, card_machine_ids, card_checked_by_login_id, card_checked_at
+         FROM document_chunk
+        WHERE tenant_id = $1 AND document_id = $2 AND card_status = 'checked' AND code IS NOT NULL`,
+      [tenantId, documentId],
+    )
+  ).rows.map((r) => ({
+    code: r.code as string,
+    card: r.card as AlarmCard,
+    machineIds: r.card_machine_ids as string[],
+    checkedBy: (r.card_checked_by_login_id as string | null) ?? null,
+    checkedAt: r.card_checked_at ? new Date(r.card_checked_at as string).toISOString() : null,
+  }));
+  const rows = chunks.map((c) => {
+    const k = cardOf(c, unsure.get(c.page) ?? [], checked);
+    return {
+      ...c,
+      card: k.card,
+      card_status: k.status,
+      card_blocked: k.blocked,
+      card_machine_ids: k.machineIds,
+      card_checked_by_login_id: k.checkedBy,
+      card_checked_at: k.checkedAt,
+    };
+  });
+  return rows;
+}
+
 /**
  * A manual's searched rows, replacing any earlier ones; their vectors are filled in afterwards. Rows withheld before
- * (by the rule or by a person) stay withheld (keepWithheld).
+ * (by the rule or by a person) stay withheld (keepWithheld). Each alarm row gets its repair card (ADR 0167), blocked
+ * while a code on its page is unsure; a card a person checked keeps its checks when its words did not change.
  */
 export async function replaceChunks(
   tx: Db,
@@ -108,17 +150,23 @@ export async function replaceChunks(
     )
   ).rows as { page: number; code: string | null; body: string }[];
   const chunks = keepWithheld(before, cut);
+  const rows = await withCards(tx, tenantId, documentId, chunks);
   await tx.query('DELETE FROM document_chunk WHERE tenant_id = $1 AND document_id = $2', [
     tenantId,
     documentId,
   ]);
-  for (let start = 0; start < chunks.length; start += 200) {
+  for (let start = 0; start < rows.length; start += 200) {
     await tx.query(
-      `INSERT INTO document_chunk (tenant_id, document_id, page, seq, kind, code, section, body, restricted)
-       SELECT $1, $2, c.page, c.seq, c.kind, c.code, c.section, c.body, c.restricted
+      `INSERT INTO document_chunk (tenant_id, document_id, page, seq, kind, code, section, body, restricted,
+                                   card, card_status, card_blocked, card_machine_ids, card_checked_by_login_id,
+                                   card_checked_at)
+       SELECT $1, $2, c.page, c.seq, c.kind, c.code, c.section, c.body, c.restricted,
+              NULLIF(c.card, 'null'::jsonb), c.card_status, c.card_blocked, c.card_machine_ids, c.card_checked_by_login_id, c.card_checked_at
          FROM jsonb_to_recordset($3::jsonb)
-           AS c(page int, seq int, kind text, code text, section text, body text, restricted boolean)`,
-      [tenantId, documentId, JSON.stringify(chunks.slice(start, start + 200))],
+           AS c(page int, seq int, kind text, code text, section text, body text, restricted boolean, card jsonb,
+                card_status text, card_blocked text[], card_machine_ids uuid[], card_checked_by_login_id uuid,
+                card_checked_at timestamptz)`,
+      [tenantId, documentId, JSON.stringify(rows.slice(start, start + 200))],
     );
   }
 }

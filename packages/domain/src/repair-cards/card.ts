@@ -88,7 +88,8 @@ export function signalsIn(text: string): SignalExpect[] {
   return out;
 }
 
-const GROUP = /^\s*(\d{2,3})\s*tools?\s*:\s*/i;
+// "40 tools: ..." as the manual writes it, or "(40-tool magazine) ..." as alarmParts rewrites a numbered step.
+const GROUP = /^\s*(?:(\d{2,3})\s*tools?\s*:|\((\d{2,3})-tool magazine\))\s*/i;
 /** A line that tells someone to do something starts with what to do. */
 const ACTION =
   /^(?:please\s+)?(check|confirm|inspect|replace|change|adjust|clean|press|reset|turn|tighten|loosen|measure|make sure|ensure|lubricate|grease|release|move|set|repair|restart|remove|install|verify|call|contact|open|refill|fill|top up|test|bypass|jumper|drain|switch|power|reconnect|reinstall|reseat|refit|re-?tighten|re-?check|wait|rotate|push|pull|jog|manually|use|correct|add|supply|increase|decrease|modify)\b/i;
@@ -98,7 +99,7 @@ function line(text: string, lang: CardLang, translated: boolean): CardLine {
   const body = (g ? text.slice(g[0].length) : text).trim();
   return {
     text: body,
-    group: g ? `${g[1]} tools` : null,
+    group: g ? `${g[1] ?? g[2]} tools` : null,
     lang,
     translated,
     signals: signalsIn(body),

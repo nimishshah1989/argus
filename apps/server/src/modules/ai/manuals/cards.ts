@@ -1,0 +1,78 @@
+/**
+ * Repair cards for a manual's alarm rows (ADR 0167): built when the rows are cut, blocked while a code on the page is
+ * unsure or the row is withheld, and a person's checks kept when a row is cut again with the same card.
+ */
+import {
+  blockReasons,
+  cardFromAlarm,
+  isChecked,
+  type AlarmCard,
+  type BlockReason,
+  type CardStatus,
+} from '@uptimo/domain/repair-cards';
+import { alarmParts } from '@uptimo/shared/manual-text';
+import type { LibraryChunk } from './library.js';
+
+export interface ChunkCard {
+  card: AlarmCard | null;
+  status: CardStatus;
+  blocked: BlockReason[];
+  machineIds: string[];
+  checkedBy: string | null;
+  checkedAt: string | null;
+}
+
+/** A card a person checked before the rows were cut again. */
+export interface CheckedBefore {
+  code: string;
+  card: AlarmCard;
+  machineIds: string[];
+  checkedBy: string | null;
+  checkedAt: string | null;
+}
+
+const NONE: ChunkCard = {
+  card: null,
+  status: 'read',
+  blocked: [],
+  machineIds: [],
+  checkedBy: null,
+  checkedAt: null,
+};
+
+/** A card's words and signals without its page or what a person set on its steps, to tell whether two cards say the same. */
+const words = (card: AlarmCard): string =>
+  JSON.stringify({
+    ...card,
+    page: null,
+    steps: card.steps.map((s) => ({ ...s, power: null, role: null, hazard: null })),
+  });
+
+/**
+ * The card for one cut row: none for a passage or signal row, or an alarm row the reader could not split. A card
+ * whose words match one a person checked before takes that card's safety settings and machines; anything new starts
+ * unchecked. A blocked card is never checked, whatever was checked before.
+ */
+export function cardOf(
+  chunk: Pick<LibraryChunk, 'kind' | 'code' | 'body' | 'page' | 'restricted'>,
+  unsure: readonly string[],
+  before: readonly CheckedBefore[] = [],
+): ChunkCard {
+  if (chunk.kind !== 'alarm') return NONE;
+  const row = alarmParts(chunk.body);
+  if (!row) return NONE;
+  const fresh = cardFromAlarm(row, { page: chunk.page });
+  const blocked = blockReasons(fresh, { unsure, restricted: chunk.restricted });
+  if (blocked.length > 0) return { ...NONE, card: fresh, status: 'blocked', blocked };
+  const same = before.find((b) => b.code === fresh.code && words(b.card) === words(fresh));
+  if (same && isChecked(same.card) && same.checkedAt !== null)
+    return {
+      card: { ...same.card, page: fresh.page },
+      status: 'checked',
+      blocked: [],
+      machineIds: same.machineIds,
+      checkedBy: same.checkedBy,
+      checkedAt: same.checkedAt,
+    };
+  return { ...NONE, card: fresh };
+}

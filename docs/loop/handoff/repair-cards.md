@@ -1,10 +1,15 @@
 # Handoff: repair cards (thread "Turn manuals into guided repair help", 2 Jan 2027)
 
-Done: migration 0087 (card columns on `document_chunk`), ADR 0167, pure rules in `packages/domain/src/repair-cards`
-(conditions vs steps, signals with sign and value, block reasons, what each role sees per machine), 20 tests.
+Done: PR 1369 merged (migration 0087, ADR 0167, rules in `packages/domain/src/repair-cards`). This PR writes a card
+on every alarm row whenever a manual's rows are cut: scans (`replaceChunks`, with the page's `unsure` codes) and
+text PDFs (`storeReading`, nothing unsure). A card a person checked keeps its checks when its words and signals are
+unchanged; a blocked card is never checked. Card groups now also read alarmParts' "(80-tool magazine)" prefix, so those
+steps stay steps.
 
-Next: after PR 1367 merges, the reading job writes a card per alarm row (`cardFromAlarm` + `blockReasons` with the
-page's `unsure` codes and the row's `restricted`); a route to set power state, role and hazard and check a card on a
-machine; ticket history join. Screens wait for approved real-app pictures. Then the 10-ticket fitter test.
+Next: cards on Cosmos appear the next time each manual's rows are cut (a page correction or `PATCH /manuals/:id` with
+its words); a route to set power state, role and hazard and check a card on a machine; ticket history join. Screens
+wait for approved real-app pictures. Then the 10-ticket fitter test.
+
+Unverified here: the DB test in `manual-library.test.ts` (no Docker in this sandbox; CI runs it).
 
 Blocked: nothing. Open with Nimish: who checks cards at Cosmos; can fitters open the Fanuc diagnosis screen.
