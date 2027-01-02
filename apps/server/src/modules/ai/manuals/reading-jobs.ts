@@ -4,12 +4,14 @@ import { withTenant } from '../../../kernel/index.js';
 import { manualContent } from '../../files/index.js';
 import {
   chunksWithoutVector,
+  replaceChunks,
   documentWords,
   pageTexts,
   readPageCount,
   setEmbedModel,
   setProgress,
   storePages,
+  storePagesKeepingChecks,
   storeVectors,
 } from '../repo/library.js';
 import { documentById, storeReading } from '../repo/manuals.js';
@@ -49,7 +51,8 @@ const readPayloadOk = (raw: unknown): raw is ReadPayload => {
     UUID.test(String(p.documentId)) &&
     Number.isInteger(p.first) &&
     p.first! >= 1 &&
-    (p.size === undefined || (Number.isInteger(p.size) && p.size >= 1))
+    (p.size === undefined || (Number.isInteger(p.size) && p.size >= 1)) &&
+    (p.again === undefined || typeof p.again === 'boolean')
   );
 };
 const NOTHING_READ =
@@ -68,6 +71,8 @@ interface ReadPayload {
   first: number;
   /** Pages asked for at once; smaller after the reader ran out of time (batch when absent). */
   size?: number;
+  /** A ready manual read again (ADR 0473): it stays in use, and a person's checks and earlier readings are kept. */
+  again?: boolean;
 }
 
 /** The PDF of a manual still being read, with its page count so far (0 before the first batch). */
@@ -77,7 +82,10 @@ async function pdfWaiting(
 ): Promise<{ bytes: Buffer; pages: number } | null> {
   return withTenant(deps.pool, p.tenantId, async (tx) => {
     const doc = await documentById(tx, p.tenantId, p.documentId);
-    if (!doc || doc.status !== 'reading') return null;
+    const wanted = p.again
+      ? doc?.status === 'ready' && doc.replacedAt === null
+      : doc?.status === 'reading';
+    if (!doc || !wanted) return null;
     const bytes = await manualContent(tx, p.tenantId, doc.fileId);
     return bytes ? { bytes, pages: doc.pages } : null;
   });
@@ -108,6 +116,24 @@ async function storeUnread(deps: BatchDeps, p: ReadPayload, pages: number): Prom
   console.log(JSON.stringify({ job: READ_QUEUE, ...p, unread: p.first }));
 }
 
+/** Read again, a page the reader could not read in its time keeps its earlier reading (ADR 0473). */
+async function keepEarlier(deps: BatchDeps, p: ReadPayload, pages: number): Promise<void> {
+  await withTenant(deps.pool, p.tenantId, (tx) =>
+    setProgress(tx, p.tenantId, p.documentId, { pages, pagesRead: p.first }),
+  );
+  console.log(JSON.stringify({ job: READ_QUEUE, ...p, kept: p.first }));
+}
+
+/** A reading again that cannot go on ends where it is; the manual keeps every earlier reading (ADR 0473). */
+async function endAgain(deps: BatchDeps, p: ReadPayload, pages: number): Promise<'failed'> {
+  await withTenant(deps.pool, p.tenantId, async (tx) => {
+    const doc = await documentById(tx, p.tenantId, p.documentId);
+    await setProgress(tx, p.tenantId, p.documentId, { pages, pagesRead: doc?.pages ?? pages });
+  });
+  console.log(JSON.stringify({ job: READ_QUEUE, ...p, ended: 'unreadable' }));
+  return 'failed';
+}
+
 /**
  * The reader ran out of time: the same pages are asked for in halves, down to one page; a single page that still
  * takes too long is kept as not read and reading goes on one page at a time. Before the page count is known there
@@ -120,7 +146,8 @@ async function slowPages(deps: BatchDeps, job: ReadPayload, pages: number, error
     return 'next' as const;
   }
   if (pages === 0) throw error;
-  await storeUnread(deps, job, pages);
+  if (job.again) await keepEarlier(deps, job, pages);
+  else await storeUnread(deps, job, pages);
   if (job.first >= pages) return finish(deps, job, pages);
   await deps.boss.send(READ_QUEUE, { ...job, first: job.first + 1, size: 1 }, BATCH_JOB);
   return 'next' as const;
@@ -145,8 +172,10 @@ async function storeBatch(
   result: Awaited<ReturnType<Reader['read']>>,
   last: number,
 ): Promise<void> {
+  // Read again (ADR 0473), a page a person checked keeps its text and check.
+  const store = p.again ? storePagesKeepingChecks : storePages;
   await withTenant(deps.pool, p.tenantId, async (tx) => {
-    await storePages(
+    await store(
       tx,
       p.tenantId,
       p.documentId,
@@ -166,8 +195,23 @@ async function storeBatch(
   });
 }
 
+/**
+ * After the last batch of a reading again (ADR 0473): the rows are cut again as saving the words cuts them, so hidden
+ * rows stay hidden and checked repair cards keep their checks; the reading ends and vectors follow.
+ */
+async function finishAgain(deps: BatchDeps, p: ReadPayload, pages: number): Promise<'ready'> {
+  await withTenant(deps.pool, p.tenantId, async (tx) => {
+    const chunks = chunksOf(await pageTexts(tx, p.tenantId, p.documentId));
+    if (chunks.length > 0) await replaceChunks(tx, p.tenantId, p.documentId, chunks);
+    await setProgress(tx, p.tenantId, p.documentId, { pages, pagesRead: pages });
+  });
+  await deps.boss.send(EMBED_QUEUE, { tenantId: p.tenantId, documentId: p.documentId }, BATCH_JOB);
+  return 'ready';
+}
+
 /** After the last batch: the passages are cut, the manual is ready (word search works at once), vectors follow. */
 async function finish(deps: BatchDeps, p: ReadPayload, pages: number): Promise<'ready' | 'failed'> {
+  if (p.again) return finishAgain(deps, p, pages);
   const cut = await withTenant(deps.pool, p.tenantId, async (tx) => {
     const chunks = chunksOf(await pageTexts(tx, p.tenantId, p.documentId));
     if (chunks.length === 0) return false;
@@ -193,7 +237,8 @@ async function readFailed(
   pages: number,
   error: unknown,
 ): Promise<'next' | 'ready' | 'failed'> {
-  if (error instanceof ReaderError && error.code === 'unreadable') return fail(deps, job, 0);
+  if (error instanceof ReaderError && error.code === 'unreadable')
+    return job.again ? endAgain(deps, job, pages) : fail(deps, job, 0);
   if (error instanceof ReaderError && error.code === 'slow')
     return slowPages(deps, job, pages, error);
   if (error instanceof ReaderError && error.code === 'busy') {

@@ -17,6 +17,7 @@ import { usePagePicture } from './use-page-picture.js';
 import { CheckLines } from './CheckLines.js';
 import { checkOrder, shortDate } from './check-model.js';
 import { WordPairs } from './WordPairs.js';
+import { ReadAgain } from './ReadAgain.js';
 import { readingState } from './settings-model.js';
 import './manual.css';
 
@@ -30,7 +31,12 @@ export function ManualSettingsPage(): ReactNode {
   const navigate = useNavigate();
   const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
   const nav = useNav('today', role).map((item) => ({ ...item, current: false }));
-  const manual = useQuery({ queryKey: ['manual', id], queryFn: () => oneManual(id) });
+  // While a reading again runs, its page count moves: ask again every 10 s (ADR 0473).
+  const manual = useQuery({
+    queryKey: ['manual', id],
+    queryFn: () => oneManual(id),
+    refetchInterval: (q) => (q.state.data?.readingAgain ? 10_000 : false),
+  });
   const m = manual.data;
   const allowed = holds(role, 'manuals.manage');
   return (
@@ -64,6 +70,7 @@ export function ManualSettingsPage(): ReactNode {
               <PageCheck id={id} />
               <WordPairs id={id} words={m.words} />
               <Hidden id={id} />
+              <ReadAgain manual={m} />
             </>
           ) : null}
         </div>

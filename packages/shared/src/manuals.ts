@@ -37,8 +37,10 @@ export const manualSchema = z
     /** ADR 0166: the kind, and the machine models it serves (model keys, "FMH500"). */
     kind: z.enum(MANUAL_KINDS).nullable(),
     models: z.array(z.string()),
-    /** Pages read so far while `status` is reading. */
+    /** Pages read so far while `status` is reading, or while a ready manual is read again. */
     pagesRead: z.number().int().min(0),
+    /** ADR 0473: a ready manual whose pages are being read again; mechanics keep using it meanwhile. */
+    readingAgain: z.boolean(),
     /** Pages where the two readers disagree on a code, or the reading is unsure: a person checks them. */
     pagesToCheck: z.number().int().min(0),
     checkedAt: z.string().datetime({ offset: true }).nullable(),
@@ -182,4 +184,6 @@ export const MANUAL_REPLIES = {
   // ADR 0167: repair cards.
   [`GET ${P}/manual-cards/:id`]: manualCardSchema,
   [`PUT ${P}/manual-cards/:id/check`]: manualCardSchema,
+  // ADR 0473: read a manual again, keeping words and checks.
+  [`POST ${P}/manuals/:id/read-again`]: manualSchema,
 } as const;
