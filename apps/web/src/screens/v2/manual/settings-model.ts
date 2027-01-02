@@ -18,7 +18,7 @@ export function readingState(m: Manual): { key: string; values?: Record<string, 
   return { key: 'manual.set.progress', values: { read: m.pagesRead, pages: m.pages } };
 }
 
-/** "Read again" (ADR 0473) is offered on a ready manual that is not replaced and not being read again already. */
+/** "Read again" (ADR 0473) is offered on a ready, scanned manual that is not replaced and not being read already. */
 export function readAgainOffered(m: Manual): boolean {
-  return m.status === 'ready' && !m.replaced && !m.readingAgain;
+  return m.status === 'ready' && m.scanned && !m.replaced && !m.readingAgain;
 }

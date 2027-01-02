@@ -10,6 +10,7 @@ import {
   readPageCount,
   setEmbedModel,
   setProgress,
+  setTextPages,
   storePages,
   storePagesKeepingChecks,
   storeVectors,
@@ -124,16 +125,6 @@ async function keepEarlier(deps: BatchDeps, p: ReadPayload, pages: number): Prom
   console.log(JSON.stringify({ job: READ_QUEUE, ...p, kept: p.first }));
 }
 
-/** A reading again that cannot go on ends where it is; the manual keeps every earlier reading (ADR 0473). */
-async function endAgain(deps: BatchDeps, p: ReadPayload, pages: number): Promise<'failed'> {
-  await withTenant(deps.pool, p.tenantId, async (tx) => {
-    const doc = await documentById(tx, p.tenantId, p.documentId);
-    await setProgress(tx, p.tenantId, p.documentId, { pages, pagesRead: doc?.pages ?? pages });
-  });
-  console.log(JSON.stringify({ job: READ_QUEUE, ...p, ended: 'unreadable' }));
-  return 'failed';
-}
-
 /**
  * The reader ran out of time: the same pages are asked for in halves, down to one page; a single page that still
  * takes too long is kept as not read and reading goes on one page at a time. Before the page count is known there
@@ -202,7 +193,14 @@ async function storeBatch(
 async function finishAgain(deps: BatchDeps, p: ReadPayload, pages: number): Promise<'ready'> {
   await withTenant(deps.pool, p.tenantId, async (tx) => {
     const chunks = chunksOf(await pageTexts(tx, p.tenantId, p.documentId));
+    // No row at all means the reader returned nothing usable: the earlier rows stay rather than a blank manual.
     if (chunks.length > 0) await replaceChunks(tx, p.tenantId, p.documentId, chunks);
+    await setTextPages(
+      tx,
+      p.tenantId,
+      p.documentId,
+      await readPageCount(tx, p.tenantId, p.documentId),
+    );
     await setProgress(tx, p.tenantId, p.documentId, { pages, pagesRead: pages });
   });
   await deps.boss.send(EMBED_QUEUE, { tenantId: p.tenantId, documentId: p.documentId }, BATCH_JOB);
@@ -238,7 +236,8 @@ async function readFailed(
   error: unknown,
 ): Promise<'next' | 'ready' | 'failed'> {
   if (error instanceof ReaderError && error.code === 'unreadable')
-    return job.again ? endAgain(deps, job, pages) : fail(deps, job, 0);
+    // Read again, the pages read so far are kept and the rows are cut from them (ADR 0473).
+    return job.again ? finishAgain(deps, job, pages) : fail(deps, job, 0);
   if (error instanceof ReaderError && error.code === 'slow')
     return slowPages(deps, job, pages, error);
   if (error instanceof ReaderError && error.code === 'busy') {

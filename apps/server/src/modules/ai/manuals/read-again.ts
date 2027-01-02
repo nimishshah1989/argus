@@ -7,7 +7,7 @@ import { idOrNotFound, jobDb, withTenant, type AppConfig } from '../../../kernel
 import { requireAuth } from '../../identity/index.js';
 import { actorOf, forbidden } from '../../plant/index.js';
 import { setProgress } from '../repo/library.js';
-import { documentById } from '../repo/manuals.js';
+import { documentById, lockDocument } from '../repo/manuals.js';
 import { ensureIngestQueue } from './ingest.js';
 import { isReadingAgain, manualOf } from './manual-view.js';
 import type { Reader } from './reader.js';
@@ -26,6 +26,7 @@ export async function startReadAgain(
 ): Promise<ReadAgainOutcome> {
   await ensureIngestQueue(deps.boss);
   return withTenant(deps.pool, ids.tenantId, async (tx) => {
+    await lockDocument(tx, ids.tenantId, ids.documentId);
     const doc = await documentById(tx, ids.tenantId, ids.documentId);
     if (!doc) return 'not_found';
     if (doc.status !== 'ready' || doc.replacedAt !== null) return 'not_ready';

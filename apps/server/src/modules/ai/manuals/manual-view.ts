@@ -26,6 +26,7 @@ export const manualOf = (d: DocumentRow): Manual => ({
   // Only a ready manual has read every page, unless it is being read again; a failed one stopped where it stopped.
   pagesRead: d.status === 'ready' && !isReadingAgain(d) ? d.pages : d.pagesRead,
   readingAgain: isReadingAgain(d),
+  scanned: d.readPages > 0,
   pagesToCheck: d.pagesToCheck,
   checkedAt: d.checkedAt?.toISOString() ?? null,
   withheld: d.withheld,

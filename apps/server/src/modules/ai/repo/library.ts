@@ -89,6 +89,19 @@ export async function setProgress(
   );
 }
 
+/** Pages with text after a reading again (ADR 0473). */
+export async function setTextPages(
+  tx: Db,
+  tenantId: string,
+  documentId: string,
+  textPages: number,
+): Promise<void> {
+  await tx.query(
+    `UPDATE document SET text_pages = $3, updated_at = now() WHERE tenant_id = $1 AND id = $2`,
+    [tenantId, documentId, textPages],
+  );
+}
+
 export async function pageTexts(
   tx: Db,
   tenantId: string,

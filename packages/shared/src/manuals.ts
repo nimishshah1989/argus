@@ -41,6 +41,8 @@ export const manualSchema = z
     pagesRead: z.number().int().min(0),
     /** ADR 0473: a ready manual whose pages are being read again; mechanics keep using it meanwhile. */
     readingAgain: z.boolean(),
+    /** ADR 0473: the reader stored its pages, so the manual can be read again (false for a text PDF). */
+    scanned: z.boolean(),
     /** Pages where the two readers disagree on a code, or the reading is unsure: a person checks them. */
     pagesToCheck: z.number().int().min(0),
     checkedAt: z.string().datetime({ offset: true }).nullable(),

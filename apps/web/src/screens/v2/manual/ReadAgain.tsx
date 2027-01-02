@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { Manual } from '@uptimo/shared/manuals';
@@ -19,7 +19,14 @@ export function ReadAgain({ manual }: { manual: Manual }): ReactNode {
     mutationFn: () => readAgain(manual.id),
     onSuccess: (m) => client.setQueryData(['manual', manual.id], m),
   });
-  if (manual.status !== 'ready' || manual.replaced) return null;
+  // When a reading again ends, the pages to check have changed: load them again.
+  const was = useRef(manual.readingAgain);
+  useEffect(() => {
+    if (was.current && !manual.readingAgain)
+      void client.invalidateQueries({ queryKey: ['manual-pages', manual.id] });
+    was.current = manual.readingAgain;
+  }, [client, manual.id, manual.readingAgain]);
+  if (manual.status !== 'ready' || manual.replaced || !manual.scanned) return null;
   return (
     <Panel title={t('manual.admin.readAgain')} sub={t('manual.admin.readAgainLead')}>
       {manual.readingAgain ? (

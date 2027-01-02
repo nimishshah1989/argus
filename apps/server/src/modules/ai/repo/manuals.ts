@@ -375,3 +375,11 @@ export async function setHelped(
   );
   return (result.rowCount ?? 0) > 0;
 }
+
+/** Holds a manual's row until the transaction ends, so two starts of a reading again cannot both pass (ADR 0473). */
+export async function lockDocument(tx: Db, tenantId: string, id: string): Promise<void> {
+  await tx.query('SELECT 1 FROM document WHERE tenant_id = $1 AND id = $2 FOR UPDATE', [
+    tenantId,
+    id,
+  ]);
+}
