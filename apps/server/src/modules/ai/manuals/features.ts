@@ -16,7 +16,7 @@ import { isFound, mergedWords, searchLibrary } from './search.js';
 type Db = Pick<PoolClient, 'query'>;
 
 /** Answers from a machine's manuals, page-checked (ADR 0165). The version changes whenever the task text changes. */
-export const MANUAL_PROMPT_VERSION = 'manual.5';
+export const MANUAL_PROMPT_VERSION = 'manual.6';
 const MAX_PASSAGES = 8;
 
 const TASK = [
@@ -27,6 +27,8 @@ const TASK = [
   'Then return `matches`: the keys of the passages about that same fault of that same part, and nothing else. A passage that only shares a word is not a match: "spindle drive overload" is not "spindle tool unclamp" or "conveyor motor overload"; a noise, leak, heat or wear question is not answered by a sensor or time-out alarm unless the passage speaks of that noise, leak, heat or wear; "air pressure low" is not "lubricant air pressure". Each alarm is its own fault: keep the one alarm the person means, and a second only when the question names both ("pallet clamp" is not "pallet down"). When no passage matches, `matches` is empty and `found` is false.',
   'Return `steps`: what to check or do, in order, at most 10. Each step `text` is one short instruction in your own words, at most 25 words, never a copy of the passage. Each step names the `key` of the one matching passage it comes from and copies a `quote` of 5 to 25 words from that passage, word for word, that supports it.',
   'Use only passages about the same fault, alarm or part the person asked about; leave out passages about another alarm or mechanism even when they share words. Never repeat a point.',
+  'When a passage groups its steps by machine variant (for example "40 TOOLS" and "80 TOOLS"), give every group\'s steps and start each step with its group ("40 tools:", "80 tools:"); the same check in two groups is two steps, not a repeat.',
+  'When a step names signals and their values (for example X21.0=X21.4=1), keep those codes and values in the step text exactly as written, with = or ≠ unchanged.',
   'Return `safety`: only real warnings, cautions, lockout, isolation or protective-equipment notes (a risk to people or the machine) in the passages that apply, at most 5, each with its `key` and an exact `quote`. An operating step such as pressing RESET or running an M code is a step, never a safety note. Give none when the passages have none.',
   'Never suggest bypassing, removing or defeating a guard, interlock, safety switch or lockout, whatever is asked.',
   'If the passages do not answer it, return `found` false and no steps. That is a good answer, not a failure.',
@@ -222,6 +224,19 @@ const QUOTE_TAIL = /[,;(\s]*\b(quote|quoted|manual says)\s*[:=][\s\S]*$/i;
 const MAX_STEPS = 10;
 const MAX_WORDS = 40;
 
+/**
+ * The signal expressions a text gives ("X21.0=X21.4=1", "X22.6≠1"), in one form: no spaces, no leading zeros, "!=" as
+ * "≠". A step may only repeat the expression its passage gives: a flipped sign or value sends a mechanic the wrong way.
+ */
+export function signalValuesIn(text: string): string[] {
+  const flat = text
+    .toUpperCase()
+    .replace(/!=/g, '≠')
+    .replace(/\s+/g, '')
+    .replace(/([XYFGR])0+(\d)/g, '$1$2');
+  return flat.match(/[XYFGR]\d{1,4}\.\d(?:[=≠][XYFGR]\d{1,4}\.\d)*[=≠][01]/g) ?? [];
+}
+
 /** What the model returns; `asked` and `matches` are optional only for answers stored before manual.5. */
 type Answered = Omit<ManualAnswer, 'asked' | 'matches'> & { asked?: string; matches?: string[] };
 
@@ -244,7 +259,11 @@ export function groundManualAnswer(answer: Answered, facts: Facts): AiGrounded {
     // ADR 0166: every code or signal a step names must be in the passage it cites, and no step may tell how to
     // switch off a guard, whatever the passage says.
     const inPassage = new Set(codesIn(passage.body));
-    return !codesIn(p.text).some((c) => !inPassage.has(c)) && !isRestricted(p.text);
+    return (
+      !codesIn(p.text).some((c) => !inPassage.has(c)) &&
+      signalValuesIn(p.text).every((v) => signalValuesIn(passage.body).includes(v)) &&
+      !isRestricted(p.text)
+    );
   };
   const keep = (points: ManualAnswer['steps']): ManualPoint[] =>
     points.flatMap((raw) => {
