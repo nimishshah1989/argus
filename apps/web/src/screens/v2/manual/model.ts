@@ -74,15 +74,31 @@ export type ShownRow =
  * alarm with no name are left out; a passage whose page already has its alarm row listed is left out; at most three.
  */
 export function shownRows(hits: readonly ManualHit[], most = SHOWN_ROWS): ShownRow[] {
-  return withoutRepeats(hits)
-    .flatMap((hit): ShownRow[] => {
-      const alarm = hit.kind === 'alarm' ? alarmParts(hit.text) : null;
-      if (alarm) return alarm.title ? [{ hit, kind: 'alarm', alarm }] : [];
-      if (wordShare(hit.text) < MIN_WORDS) return [];
-      return [{ hit, kind: 'text', text: englishOf(hit.text) }];
-    })
+  const rows = withoutRepeats(hits).flatMap((hit): ShownRow[] => {
+    const alarm = hit.kind === 'alarm' ? alarmParts(hit.text) : null;
+    if (alarm)
+      return alarm.title && !emptyAndGarbled(alarm, hit.text)
+        ? [{ hit, kind: 'alarm', alarm }]
+        : [];
+    if (wordShare(hit.text) < MIN_WORDS) return [];
+    return [{ hit, kind: 'text', text: englishOf(hit.text) }];
+  });
+  // Beside an alarm row, the alarm list's introduction and table pieces the reader could not cut into rows only
+  // repeat other alarms (seen on Cosmos, 2 Jan 2027).
+  const hasAlarm = rows.slice(0, most).some((r) => r.kind === 'alarm');
+  return rows
+    .filter((r) => !(hasAlarm && r.kind === 'text' && aboutOtherAlarms(r.text)))
     .slice(0, most);
 }
+
+/** An alarm row with nothing but a title that reads as scattered letters: a badly read table page. */
+const emptyAndGarbled = (alarm: AlarmParts, text: string): boolean =>
+  alarm.cause === null && alarm.steps.length === 0 && wordShare(text) < MIN_WORDS;
+
+/** An introduction to a range of alarms ("alarm No. 1000~1999"), or alarm table pieces not cut into rows (a cause and steps). */
+const aboutOtherAlarms = (text: string): boolean =>
+  /\balarms?\b[^\n]{0,12}?\b\d{4}\s*[~～-]\s*\d{4}\b/i.test(text) ||
+  (/Causes?\s*\(?s?\)?\s*:/i.test(text) && /Troubleshooting\s*:/i.test(text));
 
 /** A passage on a page whose alarm row is already listed says the same thing again: the alarm row stays, once. */
 export function withoutRepeats(hits: readonly ManualHit[]): ManualHit[] {
