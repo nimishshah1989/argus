@@ -25,7 +25,10 @@ describe('long alarms keep every step', () => {
 
   it('shows up to 10 grounded steps, so an alarm with 9 checks is not cut short', () => {
     const doc = '00000000-0000-4000-8000-000000000001';
-    const body = Array.from({ length: 9 }, (_, i) => `Step ${i + 1} check gripper sensor number ${i + 1} now.`).join(' ');
+    const body = Array.from(
+      { length: 9 },
+      (_, i) => `Step ${i + 1} check gripper sensor number ${i + 1} now.`,
+    ).join(' ');
     const g = groundManualAnswer(
       {
         found: true,
