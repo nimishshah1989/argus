@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { blockReasons, cardFromAlarm, isChecked, signalsIn, visibleCard, type AlarmCard } from './index.js';
+import {
+  blockReasons,
+  cardFromAlarm,
+  isChecked,
+  signalsIn,
+  visibleCard,
+  type AlarmCard,
+} from './index.js';
 
 // Made-up rows in the shape of a machine builder's alarm table (ADR 0167). No maker's text is kept in the repo.
 const row = {
@@ -19,7 +26,12 @@ describe('cardFromAlarm', () => {
   const card = cardFromAlarm(row, { page: 26 });
 
   it('keeps code, title and page', () => {
-    expect([card.version, card.code, card.title, card.page]).toEqual([1, '1234', 'Changer arm not ready', 26]);
+    expect([card.version, card.code, card.title, card.page]).toEqual([
+      1,
+      '1234',
+      'Changer arm not ready',
+      26,
+    ]);
   });
 
   it('puts states under conditions and instructions under steps', () => {
@@ -35,7 +47,10 @@ describe('cardFromAlarm', () => {
   });
 
   it('reads a state that starts like a verb as a condition', () => {
-    const c = cardFromAlarm({ ...row, steps: ['Ready signal from the magazine is off', 'Reconnect the sensor cable'] }, { page: 1 });
+    const c = cardFromAlarm(
+      { ...row, steps: ['Ready signal from the magazine is off', 'Reconnect the sensor cable'] },
+      { page: 1 },
+    );
     expect([c.conditions.map((l) => l.text), c.steps.map((l) => l.text)]).toEqual([
       ['Ready signal from the magazine is off'],
       ['Reconnect the sensor cable'],
@@ -47,14 +62,23 @@ describe('cardFromAlarm', () => {
   });
 
   it('leaves power state, role and hazard empty for a person to set', () => {
-    expect(card.steps.every((s) => s.power === null && s.role === null && s.hazard === null)).toBe(true);
+    expect(card.steps.every((s) => s.power === null && s.role === null && s.hazard === null)).toBe(
+      true,
+    );
     expect(isChecked(card)).toBe(false);
   });
 
   it('marks a line translated from the Chinese and keeps its language', () => {
-    const more = cardFromAlarm(row, { page: 26, translated: ['Check the magazine lock pin sensor'] });
+    const more = cardFromAlarm(row, {
+      page: 26,
+      translated: ['Check the magazine lock pin sensor'],
+    });
     const last = more.steps.at(-1)!;
-    expect([last.text, last.lang, last.translated]).toEqual(['Check the magazine lock pin sensor', 'zh', true]);
+    expect([last.text, last.lang, last.translated]).toEqual([
+      'Check the magazine lock pin sensor',
+      'zh',
+      true,
+    ]);
     expect(more.steps[0]!.translated).toBe(false);
   });
 });
@@ -100,7 +124,9 @@ describe('isChecked', () => {
   it('is true only when every step has power state, role and hazard', () => {
     const card = checked(cardFromAlarm(row, { page: 26 }));
     expect(isChecked(card)).toBe(true);
-    expect(isChecked({ ...card, steps: [{ ...card.steps[0]!, hazard: '' }, card.steps[1]!] })).toBe(false);
+    expect(isChecked({ ...card, steps: [{ ...card.steps[0]!, hazard: '' }, card.steps[1]!] })).toBe(
+      false,
+    );
   });
 });
 
@@ -120,7 +146,9 @@ describe('blockReasons', () => {
   });
 
   it("blocks a card when the readers read a code's sign differently", () => {
-    expect(blockReasons(card, { unsure: [], unsureSigns: ['X20.1'], restricted: false })).toEqual(['sign_unsure']);
+    expect(blockReasons(card, { unsure: [], unsureSigns: ['X20.1'], restricted: false })).toEqual([
+      'sign_unsure',
+    ]);
   });
 
   it('blocks a restricted row', () => {
@@ -128,7 +156,10 @@ describe('blockReasons', () => {
   });
 
   it('blocks a step that switches off a guard or interlock', () => {
-    const bad = cardFromAlarm({ ...row, steps: ['Bypass the door interlock with a jumper'] }, { page: 1 });
+    const bad = cardFromAlarm(
+      { ...row, steps: ['Bypass the door interlock with a jumper'] },
+      { page: 1 },
+    );
     expect(blockReasons(bad, { unsure: [], restricted: false })).toEqual(['interlock']);
     const off = cardFromAlarm({ ...row, steps: ['Set the door check ineffective'] }, { page: 1 });
     expect(blockReasons(off, { unsure: [], restricted: false })).toEqual(['interlock']);
@@ -140,23 +171,39 @@ describe('visibleCard', () => {
   const base = checked(cardFromAlarm(row, { page: 26 }));
 
   it('shows a blocked card as title and page only', () => {
-    const v = visibleCard(base, { status: 'blocked', machineIds: [machine] }, { role: 'fitter', machineId: machine });
+    const v = visibleCard(
+      base,
+      { status: 'blocked', machineIds: [machine] },
+      { role: 'fitter', machineId: machine },
+    );
     expect([v.blocked, v.conditions.length, v.steps.length, v.page]).toEqual([true, 0, 0, 26]);
   });
 
   it('shows meaning and conditions of a card only read by machine, with no steps', () => {
-    const v = visibleCard(base, { status: 'read', machineIds: [] }, { role: 'fitter', machineId: machine });
+    const v = visibleCard(
+      base,
+      { status: 'read', machineIds: [] },
+      { role: 'fitter', machineId: machine },
+    );
     expect([v.unchecked, v.conditions.length, v.steps.length]).toEqual([true, 3, 0]);
   });
 
   it('shows no steps on a machine the card was not checked on', () => {
-    const v = visibleCard(base, { status: 'checked', machineIds: ['m-hmc3'] }, { role: 'fitter', machineId: machine });
+    const v = visibleCard(
+      base,
+      { status: 'checked', machineIds: ['m-hmc3'] },
+      { role: 'fitter', machineId: machine },
+    );
     expect(v.steps).toEqual([]);
     expect(v.notCheckedHere).toBe(true);
   });
 
   it('shows a fitter an electrician step as a call, without its text', () => {
-    const v = visibleCard(base, { status: 'checked', machineIds: [machine] }, { role: 'fitter', machineId: machine });
+    const v = visibleCard(
+      base,
+      { status: 'checked', machineIds: [machine] },
+      { role: 'fitter', machineId: machine },
+    );
     expect(v.steps.map((s) => ('call' in s ? s : s.text))).toEqual([
       'Check the arm left proximity sensor and its cable',
       { call: 'electrician' },
@@ -164,13 +211,24 @@ describe('visibleCard', () => {
   });
 
   it('shows an electrician every step with its power state and hazard', () => {
-    const v = visibleCard(base, { status: 'checked', machineIds: [machine] }, { role: 'electrician', machineId: machine });
-    expect(v.steps.map((s) => ('call' in s ? null : s.power))).toEqual(['locked_out', 'powered_guards_closed']);
+    const v = visibleCard(
+      base,
+      { status: 'checked', machineIds: [machine] },
+      { role: 'electrician', machineId: machine },
+    );
+    expect(v.steps.map((s) => ('call' in s ? null : s.power))).toEqual([
+      'locked_out',
+      'powered_guards_closed',
+    ]);
   });
 
   it('shows no steps while any step lacks its safety fields, even if marked checked', () => {
     const raw = cardFromAlarm(row, { page: 26 });
-    const v = visibleCard(raw, { status: 'checked', machineIds: [machine] }, { role: 'electrician', machineId: machine });
+    const v = visibleCard(
+      raw,
+      { status: 'checked', machineIds: [machine] },
+      { role: 'electrician', machineId: machine },
+    );
     expect(v.steps).toEqual([]);
   });
 });
