@@ -78,6 +78,21 @@ describe('the card written for a cut row', () => {
       expect(k.checkedAt).toBe(checked.checkedAt);
     });
 
+    it('keeps the check on a card read back from the database, whose keys come back in another order', () => {
+      const reorder = (v: unknown): unknown =>
+        Array.isArray(v)
+          ? v.map(reorder)
+          : v !== null && typeof v === 'object'
+            ? Object.fromEntries(
+                Object.entries(v)
+                  .reverse()
+                  .map(([k, x]) => [k, reorder(x)]),
+              )
+            : v;
+      const stored = { ...checked, card: reorder(checked.card) as CheckedBefore['card'] };
+      expect(cardOf(alarm, [], [stored]).status).toBe('checked');
+    });
+
     it('starts again unchecked when the words changed', () => {
       const k = cardOf(
         { ...alarm, body: BODY.replace('gripper left', 'gripper right') },
