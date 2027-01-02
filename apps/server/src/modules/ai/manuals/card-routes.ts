@@ -26,6 +26,19 @@ const reply = (c: StoredCard): ManualCard => ({
 /** Postgres's code for a foreign key failure: the card trigger raises it for a machine outside the tenant. */
 const FOREIGN_KEY = '23503';
 
+/** Migration 0087 caps a stored card at 64 KB of jsonb text. Indented JSON is never shorter than that text. */
+const CARD_BYTES = 65_536;
+function tooLong(card: unknown): boolean {
+  return Buffer.byteLength(JSON.stringify(card, null, 1), 'utf8') > CARD_BYTES;
+}
+
+const REFUSALS = {
+  missing: [404, 'not_found', 'Unknown card', 'id'],
+  blocked: [409, 'conflict', 'This card is held back until its page is checked', 'id'],
+  steps: [400, 'validation', 'Set power state, role and hazard on every step', 'steps'],
+  size: [400, 'validation', 'The hazard notes make this card too long', 'steps'],
+} as const;
+
 export function registerCardRoutes(app: FastifyInstance, pool: Pool): void {
   app.get('/api/v1/manual-cards/:id', async (request, res) => {
     const ctx = await requireAuth(pool, request, res);
@@ -59,24 +72,17 @@ export function registerCardRoutes(app: FastifyInstance, pool: Pool): void {
           if (stored.status === 'blocked') return 'blocked' as const;
           const card = withCheck(stored.card, body.data.steps);
           if (!card) return 'steps' as const;
+          if (tooLong(card)) return 'size' as const;
           const machineIds = [...new Set(body.data.machineIds)];
           return (
             (await saveCheck(tx, ctx.tenantId, id, { card, machineIds, loginId: ctx.loginId })) ??
             ('blocked' as const)
           );
         });
-        if (out === 'missing')
-          return res.code(404).send(apiError('not_found', 'Unknown card', 'id'));
-        if (out === 'blocked')
-          return res
-            .code(409)
-            .send(apiError('conflict', 'This card is held back until its page is checked', 'id'));
-        if (out === 'steps')
-          return res
-            .code(400)
-            .send(
-              apiError('validation', 'Set power state, role and hazard on every step', 'steps'),
-            );
+        if (typeof out === 'string') {
+          const [status, code, message, field] = REFUSALS[out];
+          return res.code(status).send(apiError(code, message, field));
+        }
         return reply(out);
       } catch (e) {
         if ((e as { code?: string }).code === FOREIGN_KEY)
