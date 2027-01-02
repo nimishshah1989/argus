@@ -2,7 +2,7 @@
 
 Done: PR 1369 merged (migration 0087, ADR 0167, rules in `packages/domain/src/repair-cards`). This PR writes a card
 on every alarm row that `alarmParts` can split, whenever a manual's rows are cut (`storeReading` on first reading,
-`replaceChunks` on a recut), blocked while a code on its page is unsure. A card a person checked keeps its checks when its words and signals are
+`replaceChunks` on a recut), blocked by `blockReasons` (row withheld, a code on its page unsure, a guard switched off). A card a person checked keeps its checks when its words and signals are
 unchanged; a blocked card is never checked. Card groups now also read alarmParts' "(80-tool magazine)" prefix, so those
 steps stay steps.
 
