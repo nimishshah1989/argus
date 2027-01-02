@@ -204,3 +204,61 @@ describe('looking after a manual', () => {
     expect(found.hits.some((h: { page: number }) => h.page === 3)).toBe(true);
   });
 });
+
+describe('checking a repair card (ADR 0167)', () => {
+  const STEP = { power: 'locked_out', role: 'fitter', hazard: 'Pinch point at the clamp' };
+  const cardId = async (): Promise<string> =>
+    (
+      await f.admin.query(
+        `SELECT id FROM document_chunk WHERE document_id = $1 AND card IS NOT NULL ORDER BY seq`,
+        [manualId],
+      )
+    ).rows[0].id as string;
+
+  it('shows a card whole to a manager only', async () => {
+    const id = await cardId();
+    expect((await get(`/api/v1/manual-cards/${id}`, f.tokens.technician!)).statusCode).toBe(403);
+    const res = await get(`/api/v1/manual-cards/${id}`, f.tokens.head!);
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ status: 'read', blocked: [], card: { code: '2105' } });
+  });
+
+  it('refuses a check that does not match the steps or names an unknown machine', async () => {
+    const id = await cardId();
+    const card = (await get(`/api/v1/manual-cards/${id}`, f.tokens.head!)).json();
+    const steps = card.card.steps.map(() => STEP);
+    const extra = await f.call('PUT', `/api/v1/manual-cards/${id}/check`, f.tokens.head!, {
+      steps: [...steps, STEP],
+      machineIds: [M_FREE],
+    });
+    expect(extra.statusCode).toBe(400);
+    const unknown = await f.call('PUT', `/api/v1/manual-cards/${id}/check`, f.tokens.head!, {
+      steps,
+      machineIds: ['00000000-0000-4000-8000-0000000000ff'],
+    });
+    expect(unknown.statusCode).toBe(400);
+    expect((await get(`/api/v1/manual-cards/${id}`, f.tokens.head!)).json().status).toBe('read');
+  });
+
+  it('checks a card for a machine, and keeps the check when the rows are cut again', async () => {
+    const id = await cardId();
+    const card = (await get(`/api/v1/manual-cards/${id}`, f.tokens.head!)).json();
+    const res = await f.call('PUT', `/api/v1/manual-cards/${id}/check`, f.tokens.head!, {
+      steps: card.card.steps.map(() => STEP),
+      machineIds: [M_FREE],
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ status: 'checked', machineIds: [M_FREE] });
+    const words = (await get(`/api/v1/manuals/${manualId}`, f.tokens.head!)).json().words;
+    const patched = await f.call('PATCH', `/api/v1/manuals/${manualId}`, f.tokens.head!, {
+      words,
+    });
+    expect(patched.statusCode).toBe(200);
+    const after = (await get(`/api/v1/manual-cards/${await cardId()}`, f.tokens.head!)).json();
+    expect(after).toMatchObject({
+      status: 'checked',
+      machineIds: [M_FREE],
+      card: { code: '2105' },
+    });
+  });
+});

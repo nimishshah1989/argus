@@ -48,3 +48,7 @@ first: a fault, its conditions, its checks and remedies, who may do them, and wh
   that is now blocked. A scan's cards use the page's unsure codes; a text page has none. An alarm row whose
   "(80-tool magazine)" prefix alarmParts wrote keeps that step as a step for the 80-tool magazine.
 - Cards are per company, as manuals are. Sharing checked Fanuc control alarms across companies is a separate decision.
+- Checking a card (2 Jan 2027): `PUT /api/v1/manual-cards/:id/check` takes power state, role and hazard for every
+  step, in order, and the machines the check holds for; `GET /api/v1/manual-cards/:id` shows the card whole. Both need
+  `manuals.manage` (the maintenance head) until the plant says who checks cards. A blocked card is refused (409); a
+  check that does not name every step exactly once, or leaves a hazard blank, is refused (400).

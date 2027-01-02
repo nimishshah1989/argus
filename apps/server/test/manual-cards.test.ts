@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardOf, type CheckedBefore } from '../src/modules/ai/manuals/cards.js';
+import { cardOf, withCheck, type CheckedBefore } from '../src/modules/ai/manuals/cards.js';
 
 /**
  * Repair cards written when a manual's rows are cut (ADR 0167). Made-up rows shaped like a bilingual alarm table;
@@ -94,5 +94,36 @@ describe('the card written for a cut row', () => {
         machineIds: [],
       });
     });
+  });
+});
+
+describe('a person checking a card', () => {
+  const card = cardOf(alarm, []).card!;
+  const set = {
+    power: 'locked_out' as const,
+    role: 'electrician' as const,
+    hazard: ' Live terminals ',
+  };
+
+  it('sets power state, role and hazard on every step, in order', () => {
+    const checked = withCheck(
+      card,
+      card.steps.map(() => set),
+    );
+    expect(checked?.steps.map((s) => [s.power, s.role, s.hazard])).toEqual(
+      card.steps.map(() => ['locked_out', 'electrician', 'Live terminals']),
+    );
+    expect(checked?.steps[0]?.text).toBe(card.steps[0]?.text);
+  });
+
+  it('refuses a check that misses a step, names one too many, or leaves a hazard blank', () => {
+    expect(withCheck(card, [])).toBeNull();
+    expect(withCheck(card, [...card.steps.map(() => set), set])).toBeNull();
+    expect(
+      withCheck(
+        card,
+        card.steps.map(() => ({ ...set, hazard: '   ' })),
+      ),
+    ).toBeNull();
   });
 });
